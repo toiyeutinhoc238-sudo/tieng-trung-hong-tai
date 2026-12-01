@@ -112,6 +112,8 @@ const ICON_SVG = {
   can: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="16" y="24" width="28" height="28" rx="6" fill="#4fc3f7" stroke="#0277bd" stroke-width="3"/><path d="M44 32l14-12" stroke="#0277bd" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="19" r="4" fill="#0277bd"/><path d="M22 24c0-10 16-10 16 0" fill="none" stroke="#0277bd" stroke-width="4"/></svg>',
   sack_y: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 18h28l4 36c0 4-36 4-36 0z" fill="#ffe082" stroke="#b28704" stroke-width="3"/><path d="M20 18c4-8 20-8 24 0" fill="#fff3c4" stroke="#b28704" stroke-width="3"/><circle cx="32" cy="38" r="7" fill="#f9a825"/></svg>',
   sack_p: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 18h28l4 36c0 4-36 4-36 0z" fill="#f8bbd0" stroke="#ad1457" stroke-width="3"/><path d="M20 18c4-8 20-8 24 0" fill="#fce4ec" stroke="#ad1457" stroke-width="3"/><circle cx="32" cy="38" r="7" fill="#ec407a"/></svg>',
+  sack_g: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 18h28l4 36c0 4-36 4-36 0z" fill="#c8e6c9" stroke="#2e7d32" stroke-width="3"/><path d="M20 18c4-8 20-8 24 0" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3"/><path d="M25 43c2-9 6-13 7-13s5 4 7 13c-5-2-9-2-14 0z" fill="#43a047"/></svg>',
+  sack_c: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 18h28l4 36c0 4-36 4-36 0z" fill="#d7ccc8" stroke="#5d4037" stroke-width="3"/><path d="M20 18c4-8 20-8 24 0" fill="#efebe9" stroke="#5d4037" stroke-width="3"/><circle cx="28" cy="36" r="5" fill="#6d4c41"/><circle cx="37" cy="41" r="4" fill="#6d4c41"/></svg>',
   sack_b: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M18 18h28l4 36c0 4-36 4-36 0z" fill="#b3e5fc" stroke="#0277bd" stroke-width="3"/><path d="M20 18c4-8 20-8 24 0" fill="#e1f5fe" stroke="#0277bd" stroke-width="3"/><path d="M24 38c6-6 12-6 16 0-4 6-10 6-16 0zM40 38l6-4v8z" fill="#29b6f6"/></svg>',
   hay: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="30" rx="6" fill="#e6c25a" stroke="#a07a18" stroke-width="3"/><path d="M14 28h36M14 36h36M14 44h36" stroke="#c9a23a" stroke-width="2"/><path d="M24 20v30M40 20v30" stroke="#8d5a1a" stroke-width="3"/></svg>',
   rice: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M16 16h32l3 38H13z" fill="#fff" stroke="#9e9e9e" stroke-width="3"/><text x="32" y="44" font-size="20" text-anchor="middle" fill="#d32f2f" font-family="sans-serif">米</text></svg>',
@@ -238,7 +240,7 @@ const ANIMALS = {
   sheep: mkAni('ANI03', { id: 'sheep', icon: '🐑', q: '只', price: 180, sell: 130, pen: { chn: '羊舍', pin: 'yángshè', vi: 'chuồng cừu', cost: 500 }, product: 'wool', cycle: 3, slots: 6 }),
   cow: mkAni('ANI04', { id: 'cow', icon: '🐄', q: '头', price: 280, sell: 200, pen: { chn: '牛舍', pin: 'niúshè', vi: 'chuồng bò', cost: 800 }, product: 'milk', cycle: 2, slots: 6 })
 };
-Object.values(ANIMALS).forEach(a => { a.pen.lvl = a.lvl; a.food = 'feed'; });
+Object.values(ANIMALS).forEach(a => { a.pen.lvl = a.lvl; a.food = `feed_${a.id}`; });
 const ANIMAL_IDS = ['chicken', 'pig', 'sheep', 'cow'];
 const PETS = {
   dog: mkAni('ANI05', { id: 'dog', icon: '🐕', price: 400 }),
@@ -277,7 +279,10 @@ const tool = (code, id, icon, buy, kind = 'tool') => { const [, chn, pin, vi, gr
   { id: 'pork', chn: '猪肉', pin: 'zhūròu', vi: 'thịt heo', icon: '🥩', q: '块', kind: 'product', sell: 55, group: 'food' },
   { id: 'milk', chn: '牛奶', pin: 'niúnǎi', vi: 'sữa bò', icon: '🥛', q: '瓶', kind: 'product', sell: 40, group: 'food' },
   { id: 'wool', chn: '羊毛', pin: 'yángmáo', vi: 'lông cừu', icon: 'svg:wool', q: '团', kind: 'product', sell: 60, group: 'animal' },
-  { ...tool('S04', 'feed', 'svg:sack_y', 3, 'feed'), q: '份' },
+  { id: 'feed_chicken', chn: '鸡饲料', pin: 'jī sìliào', vi: 'thức ăn cho gà', icon: 'svg:sack_y', q: '份', kind: 'feed', buy: 3, lvl: ANIMALS.chicken.lvl, group: 'animal' },
+  { id: 'feed_pig', chn: '猪饲料', pin: 'zhū sìliào', vi: 'thức ăn cho heo', icon: 'svg:sack_p', q: '份', kind: 'feed', buy: 8, lvl: ANIMALS.pig.lvl, group: 'animal' },
+  { id: 'feed_sheep', chn: '羊饲料', pin: 'yáng sìliào', vi: 'thức ăn cho cừu', icon: 'svg:sack_g', q: '份', kind: 'feed', buy: 12, lvl: ANIMALS.sheep.lvl, group: 'animal' },
+  { id: 'feed_cow', chn: '牛饲料', pin: 'niú sìliào', vi: 'thức ăn cho bò', icon: 'svg:sack_c', q: '份', kind: 'feed', buy: 18, lvl: ANIMALS.cow.lvl, group: 'animal' },
   { id: 'fishfood', chn: '鱼食', pin: 'yúshí', vi: 'thức ăn cho cá', icon: 'svg:sack_b', q: '份', kind: 'feed', buy: 6, lvl: BACKYARD_LVL, group: 'fish' },
   { id: 'rice', chn: '大米', pin: 'dàmǐ', vi: 'gạo', icon: 'svg:rice', q: '份', kind: 'food', buy: 4, lvl: 1, group: 'food' },
   { id: 'oil', chn: '食用油', pin: 'shíyòngyóu', vi: 'dầu ăn', icon: 'svg:oil', q: '份', kind: 'food', buy: 6, lvl: 1, group: 'food' },
@@ -336,7 +341,9 @@ const TOOLS = {
   feed: { chn: '饲料', pin: 'sìliào', vi: 'Thức ăn', icon: 'svg:sack_y', tip: 'Nhấp vào máng thức ăn để đổ vào.' },
   water: { chn: '水', pin: 'shuǐ', vi: 'Nước', icon: '💧', tip: 'Nhấp vào máng nước để đổ vào.' },
   basket: { chn: '篮子', pin: 'lánzi', vi: 'Giỏ', icon: '🧺', tip: 'Nhấp vào ổ trứng hoặc vật nuôi có sản phẩm để thu.' },
-  broom: { chn: '扫把', pin: 'sǎobǎ', vi: 'Chổi', icon: '🧹', tip: 'Nhấp vào đống phân trong chuồng để quét dọn.' }
+  broom: { chn: '扫把', pin: 'sǎobǎ', vi: 'Chổi', icon: '🧹', tip: 'Nhấp vào đống phân trong chuồng để quét dọn.' },
+  syringe: { chn: '注射器', pin: 'zhùshèqì', vi: 'Kim tiêm', icon: '💉', tip: 'Nhấp vào vật nuôi bị bệnh/yếu để tiêm chữa bệnh.' },
+  medbox: { chn: '药箱', pin: 'yàoxiāng', vi: 'Hộp thuốc', icon: '💊', tip: 'Nhấp vào vật nuôi bị bệnh/yếu để chữa bệnh nhanh.' }
 };
 const FREE_TOOLS = ['gloves', 'basket', 'broom'];   // bao tay & giỏ: ai cũng có, không cần mua
 const FRIDGE_CAP = 300;
@@ -376,7 +383,7 @@ const bedsAllowed = (L) => Math.min(BED_POS.length, 2 + Math.floor(L / 3));
 const PIG_MEAT = 4;                                    // 1 heo lớn → 4 miếng 猪肉
 const pigGrown = (an) => !!an && an.growth >= ANIMALS.pig.growDays;
 const ORCHARD_POS = [[3, 3], [6, 3], [3, 6], [6, 6], [3, 9], [6, 9], [3, 12], [6, 12]];
-const START = { money: 100, bag: { hoe: 1, can: 1, water: 5, seed_veg01: 8, feed: 6, rice: 2 } };
+const START = { money: 100, bag: { hoe: 1, can: 1, water: 5, seed_veg01: 8, feed_chicken: 6, rice: 2 } };
 
 // Mẫu câu (Excel) & hội thoại NPC (Excel)
 const SENTENCES = XLS_SENT.map(([topic, zh, pin, vi, len], i) => ({ i, topic, zh, pin, vi, len }));
@@ -398,7 +405,7 @@ const NPC_DLG = XLS_NPC.map(([topic, zh, pin, vi, choices, pins, ok], i) => ({ i
 const V = (chn, pin, vi) => ({ chn, pin, vi });
 const VOCAB_GROUPS = [
   { id: 'plant', chn: '植物', pin: 'zhíwù', vi: 'Thực vật', words: [V('植物', 'zhíwù', 'thực vật'), V('种子', 'zhǒngzi', 'hạt giống'), V('树苗', 'shùmiáo', 'cây giống'), V('果树', 'guǒshù', 'cây ăn quả'), V('树', 'shù', 'cây'), V('草地', 'cǎodì', 'bãi cỏ'), V('花', 'huā', 'hoa'), V('菜地', 'càidì', 'luống rau'), V('菜园', 'càiyuán', 'vườn rau'), V('发芽', 'fāyá', 'nảy mầm'), V('成熟', 'chéngshú', 'chín, trưởng thành'), V('枯萎', 'kūwěi', 'héo khô')] },
-  { id: 'animal', chn: '动物', pin: 'dòngwù', vi: 'Động vật', words: [V('动物', 'dòngwù', 'động vật'), ...ANIMAL_IDS.map(k => V(ANIMALS[k].chn, ANIMALS[k].pin, ANIMALS[k].vi.toLowerCase())), ...Object.values(PETS).map(p => V(p.chn, p.pin, p.vi.toLowerCase())), V('老鼠', 'lǎoshǔ', 'con chuột'), V('鸡舍', 'jīshè', 'chuồng gà'), V('猪舍', 'zhūshè', 'chuồng heo'), V('羊舍', 'yángshè', 'chuồng cừu'), V('牛舍', 'niúshè', 'chuồng bò'), V('鸡窝', 'jīwō', 'ổ gà'), V('食槽', 'shícáo', 'máng thức ăn'), V('水槽', 'shuǐcáo', 'máng nước'), V('饲料', 'sìliào', 'thức ăn chăn nuôi'), V('羊毛', 'yángmáo', 'lông cừu'), V('粪便', 'fènbiàn', 'phân'), V('健康', 'jiànkāng', 'khỏe mạnh'), V('饿', 'è', 'đói')] },
+  { id: 'animal', chn: '动物', pin: 'dòngwù', vi: 'Động vật', words: [V('动物', 'dòngwù', 'động vật'), ...ANIMAL_IDS.map(k => V(ANIMALS[k].chn, ANIMALS[k].pin, ANIMALS[k].vi.toLowerCase())), ...Object.values(PETS).map(p => V(p.chn, p.pin, p.vi.toLowerCase())), V('老鼠', 'lǎoshǔ', 'con chuột'), V('鸡舍', 'jīshè', 'chuồng gà'), V('猪舍', 'zhūshè', 'chuồng heo'), V('羊舍', 'yángshè', 'chuồng cừu'), V('牛舍', 'niúshè', 'chuồng bò'), V('鸡窝', 'jīwō', 'ổ gà'), V('食槽', 'shícáo', 'máng thức ăn'), V('水槽', 'shuǐcáo', 'máng nước'), V('饲料', 'sìliào', 'thức ăn chăn nuôi'), V('鸡饲料', 'jī sìliào', 'thức ăn cho gà'), V('猪饲料', 'zhū sìliào', 'thức ăn cho heo'), V('羊饲料', 'yáng sìliào', 'thức ăn cho cừu'), V('牛饲料', 'niú sìliào', 'thức ăn cho bò'), V('注射器', 'zhùshèqì', 'kim tiêm chữa bệnh'), V('药箱', 'yàoxiāng', 'hộp thuốc'), V('羊毛', 'yángmáo', 'lông cừu'), V('粪便', 'fènbiàn', 'phân'), V('健康', 'jiànkāng', 'khỏe mạnh'), V('饿', 'è', 'đói')] },
   { id: 'fruit', chn: '水果', pin: 'shuǐguǒ', vi: 'Trái cây', words: [V('水果', 'shuǐguǒ', 'trái cây'), ...FRUITS.map(f => V(f.chn, f.pin, f.vi.toLowerCase())), V('果园', 'guǒyuán', 'vườn cây ăn quả')] },
   { id: 'veg', chn: '蔬菜', pin: 'shūcài', vi: 'Rau củ', words: [V('蔬菜', 'shūcài', 'rau củ'), ...CROPS.map(c => V(c.chn, c.pin, c.vi.toLowerCase()))] },
   { id: 'fish', chn: '鱼类', pin: 'yúlèi', vi: 'Các loài cá', words: [V('鱼', 'yú', 'cá'), ...FISH.map(f => V(f.chn, f.pin, f.vi.toLowerCase())), V('鱼苗', 'yúmiáo', 'cá giống'), V('鱼塘', 'yútáng', 'ao cá'), V('鱼食', 'yúshí', 'thức ăn cho cá'), V('钓鱼', 'diàoyú', 'câu cá')] },
@@ -1309,6 +1316,11 @@ class FarmGame {
     this.todaySent = Array.isArray(s.todaySent) ? s.todaySent.filter(i => SENTENCES[i]) : [];
     if (Array.isArray(s.sentSeen)) s.sentSeen.forEach(i => { if (SENTENCES[i]) this.sentSeen.add(i); });
     this.bag = counts(s.bag, 9999);
+    // Save cũ dùng chung 'feed' → chuyển sang 'feed_chicken' để không mất đồ
+    if (s.bag && typeof s.bag === 'object' && s.bag.feed) {
+      const oldFeed = int(s.bag.feed, 0, 9999, 0);
+      if (oldFeed) this.bag.feed_chicken = (this.bag.feed_chicken || 0) + oldFeed;
+    }
     this.fridge = {};
     // Tủ lạnh nay chỉ để trang trí: đồ cũ cất trong tủ được trả về túi (không mất gì)
     Object.entries(counts(s.fridge, 9999)).forEach(([k, n]) => { this.bag[k] = (this.bag[k] || 0) + n; });
@@ -1529,7 +1541,12 @@ class FarmGame {
     if (!this.inspect && fx != null) {
       if (this.sceneId === 'pen_chicken' && this.chickSpots) {
         const i = this.chickSpots.findIndex(sp => sp && Math.hypot(fx - sp.x, fy - sp.y) < 0.55);
-        if (i >= 0) return this.openAnimalInfo('chicken', i);
+        if (i >= 0) {
+          if (this.tool === 'syringe' || this.tool === 'medbox') {
+            return this.useMedicineOnAnimal('chicken', i, this.tool);
+          }
+          return this.openAnimalInfo('chicken', i);
+        }
       }
       const pet = this.hitPet(fx, fy);
       if (pet) { this.audio.pop(); const K = PET_KINDS[pet.kind]; this.showCard(K.chn, pet.kind === 'dog' ? 'Chó chơi ở sân nông trại.' : 'Mèo ở trong nhà.'); return; }
@@ -1911,8 +1928,11 @@ class FarmGame {
     const arr = isFood ? pen.food : pen.water;
     if (arr[o.slot]) return this.showToast(isFood ? '🍽️' : '💧', `${isFood ? '食槽 máng thức ăn' : '水槽 máng nước'} số ${o.slot + 1} đã đầy cho hôm nay.`);
     if (this.tool !== (isFood ? 'feed' : 'water')) return this.toolNeed(isFood ? 'feed' : 'water', isFood ? 'Máng thức ăn đang trống' : 'Máng nước đang trống');
-    const need = isFood ? 'feed' : 'water';
-    if (!this.has(need)) return this.warn(isFood ? '🌾' : '💧', isFood ? 'Túi hết 饲料 (thức ăn chăn nuôi) — mua ở 商店.' : 'Túi hết nước — ra 水井 múc nước.');
+    const need = isFood ? a.food : 'water';
+    if (!this.has(need)) {
+      const fi = itemOf(need);
+      return this.warn(isFood ? '🌾' : '💧', isFood ? `Túi hết ${fi.chn} (${fi.vi}) — mua ở 商店 → 饲料.` : 'Túi hết nước — ra 水井 múc nước.');
+    }
     if (!this.needEnergy(ENERGY.fill)) return;
     return this.goDo(o, () => {
       if (arr[o.slot] || !this.take(need, 1) || !this.needEnergy(ENERGY.fill)) return;
@@ -1949,6 +1969,10 @@ class FarmGame {
     const an = pen.animals[o.slot];
     if (!an) return;
     this.learn(a.chn);
+    if (this.tool === 'syringe' || this.tool === 'medbox') {
+      const med = this.tool;
+      return this.goDo(o, () => this.useMedicineOnAnimal(a.id, o.slot, med));
+    }
     if (an.ready && a.product) {
       const prod = itemOf(a.product);
       if (this.tool !== 'basket') return this.toolNeed('basket', `${a.chn} đã có ${prod.chn}`);
@@ -1996,17 +2020,19 @@ class FarmGame {
     const S = ANI_STATES[st];
     const fed = pen.food[i] && pen.water[i];
     const guide = {
-      normal: fed ? 'Gà khỏe và đã được ăn & uống đủ hôm nay. Sáng mai sẽ có trứng.' : 'Hôm nay chưa cho ăn/uống: đổ 饲料 vào 食槽 và nước vào 水槽 trước khi đi ngủ. Bỏ đói gà sẽ đói → mệt → bệnh.',
+      normal: fed ? 'Gà khỏe và đã được ăn & uống đủ hôm nay. Sáng mai sẽ có trứng.' : `Hôm nay chưa cho ăn/uống: đổ ${itemOf(a.food).chn} vào 食槽 và nước vào 水槽 trước khi đi ngủ. Bỏ đói gà sẽ đói → mệt → bệnh.`,
       hungry: 'Gà đang ĐÓI và không đẻ trứng. Cho ăn & uống ngay! Bỏ đói thêm 1 ngày nữa gà sẽ mệt mỏi, đến ngày thứ 3 sẽ mắc bệnh.',
       tired: 'Gà MỆT MỎI vì bị bỏ đói 2 ngày. Cho ăn & uống ngay hôm nay, nếu không sang ngày sau gà sẽ mắc bệnh.',
-      sick: `Gà BỊ BỆNH, không đẻ trứng. Dùng 注射器 (kim tiêm) hoặc 药箱 (hộp thuốc) để chữa. Nếu không chữa, gà sẽ chết sau ${Math.max(1, DEAD_AFTER + 1 - an.sickDays)} đêm nữa.`,
+      sick: `Gà BỊ BỆNH, không đẻ trứng. Chọn 💉 注射器 (kim tiêm) hoặc 💊 药箱 (hộp thuốc) trên thanh công cụ phía dưới rồi nhấp vào gà để chữa! Nếu không chữa, gà sẽ chết sau ${Math.max(1, DEAD_AFTER + 1 - an.sickDays)} đêm nữa.`,
       recover: `Gà đang HỒI PHỤC, còn ${an.rec} ngày (qua ${an.rec} đêm ngủ). Chưa đẻ trứng; vẫn nhớ cho ăn & uống.`,
       dead: 'Gà đã chết vì bệnh kéo dài không điều trị. Bấm "Chôn" để dọn chỗ cho gà mới.'
     }[st];
     const hp = Math.max(0, Math.min(100, an.health));
     const syr = this.bag.syringe || 0;
     const med = this.bag.medbox || 0;
-    const treat = st === 'sick' ? `<div class="an-treat"><button type="button" class="g-btn-primary" data-treat="syringe" ${syr ? '' : 'disabled'}>💉 注射器 Tiêm (có ${syr}) · hồi phục 2-3 ngày</button><button type="button" class="g-btn-primary" data-treat="medbox" ${med ? '' : 'disabled'}>💊 药箱 Hộp thuốc (có ${med}) · hồi phục 1 ngày</button>${syr || med ? '' : '<small class="farm-note">Hết thuốc — mua ở 商店 → 饲料.</small>'}</div>` : '';
+    const treat = st === 'sick'
+      ? `<div class="an-treat"><p class="farm-note">💉 Kim tiêm: <b>${syr}</b> · 💊 Hộp thuốc: <b>${med}</b>. ${syr || med ? 'Đóng cửa sổ này, chọn 💉 注射器 hoặc 💊 药箱 trên thanh công cụ rồi bấm vào gà để tiêm/chữa.' : 'Hết thuốc — mua ở 商店 → 工具 (Dụng cụ).'}</p></div>`
+      : '';
     const bury = st === 'dead' ? '<div class="an-treat"><button type="button" class="g-btn-ghost" data-bury="1">🪦 Chôn gà</button></div>' : '';
     this.$('an-body').innerHTML = `
       <div class="an-head"><span class="an-ico">${a.icon}</span><div><b class="zh">${a.chn}</b> <small>${this.showPinyin ? escapeHtml(a.pin) + ' · ' : ''}${escapeHtml(a.vi)} số ${i + 1}</small>
@@ -2016,22 +2042,43 @@ class FarmGame {
       ${an.rec > 0 ? `<div class="an-row">Hồi phục còn: <b>${an.rec} ngày</b></div>` : ''}
       <p class="farm-note an-guide">${guide}</p>${treat}${bury}`;
   }
-  treatChicken(i, kind) {
-    const an = this.pens.chicken.animals[i];
-    if (!an || an.dead || !an.sick || an.rec > 0) return;
+  useMedicineOnAnimal(animalId, i, kind) {
+    const a = ANIMALS[animalId];
+    const pen = a && this.pens[animalId];
+    const an = pen && pen.animals[i];
+    if (!an) return;
     const item = kind === 'medbox' ? 'medbox' : 'syringe';
-    if (!this.take(item, 1)) return this.warn('💊', 'Hết thuốc — mua ở 商店.');
-    an.sick = false;
-    an.sickDays = 0;
-    an.hunger = 0;
-    an.rec = item === 'medbox' ? 1 : (Math.random() < 0.5 ? 2 : 3);
-    an.health = Math.max(an.health, 50);
-    this.learn(ITEMS[item].chn);
-    this.audio.unlock();
-    this.showToast(ITEMS[item].icon, `Đã chữa cho gà số ${i + 1}: hồi phục sau ${an.rec} ngày (chưa đẻ trứng trong lúc này).`);
-    this.renderAnimalInfo();
+    const it = ITEMS[item];
+    if (an.dead) return this.warn('🪦', `${a.vi} số ${i + 1} đã chết — bỏ chọn thuốc rồi bấm vào để chôn.`);
+    if (animalId === 'chicken') {
+      if (an.rec > 0) return this.showToast('💊', `Gà số ${i + 1} đang hồi phục (còn ${an.rec} ngày), chưa cần dùng thêm thuốc.`);
+      if (!an.sick) return this.showToast(a.icon, `Gà số ${i + 1} đang khỏe mạnh, không cần dùng ${it.chn} (${it.vi}).`);
+      if (!this.take(item, 1)) return this.warn(it.icon, `Hết ${it.chn} (${it.vi}) — mua ở 商店 → 工具 (Dụng cụ).`);
+      an.sick = false;
+      an.sickDays = 0;
+      an.hunger = 0;
+      an.rec = item === 'medbox' ? 1 : (Math.random() < 0.5 ? 2 : 3);
+      an.health = Math.max(an.health, 50);
+      this.learn(it.chn);
+      this.audio.unlock();
+      this.showToast(it.icon, `Đã dùng ${it.chn} chữa cho gà số ${i + 1}: hồi phục sau ${an.rec} ngày.`);
+    } else {
+      if (!an.sick && an.health >= 70) return this.showToast(a.icon, `${a.vi} số ${i + 1} đang khỏe mạnh (${an.health}%), không cần dùng ${it.chn}.`);
+      if (!this.take(item, 1)) return this.warn(it.icon, `Hết ${it.chn} (${it.vi}) — mua ở 商店 → 工具 (Dụng cụ).`);
+      an.sick = false;
+      an.sickDays = 0;
+      an.hunger = 0;
+      an.health = item === 'medbox' ? 100 : Math.min(100, an.health + 45);
+      this.learn(it.chn);
+      this.audio.unlock();
+      this.showToast(it.icon, `Đã dùng ${it.chn} chăm sóc ${a.vi.toLowerCase()} số ${i + 1} (sức khỏe ${an.health}%).`);
+    }
+    if (!this.bag[item]) this.tool = null;
     this.renderHUD();
     this.markDirty();
+  }
+  treatChicken(i, kind) {
+    return this.useMedicineOnAnimal('chicken', i, kind);
   }
   buryChicken(i) {
     const pen = this.pens.chicken;
@@ -2281,7 +2328,7 @@ class FarmGame {
           if (id === 'chicken') { if (!pen.nests[i]) { pen.nests[i] = true; made += 1; } } else if (!an.ready) { an.ready = true; made += 1; }
         }
       });
-      if (newSick) sum.push(`🤒 <span class="bad">${newSick} gà mắc bệnh</span> — bấm vào gà, dùng 注射器 hoặc 药箱 để chữa (sau ${DEAD_AFTER} ngày không chữa gà sẽ chết).`);
+      if (newSick) sum.push(`🤒 <span class="bad">${newSick} gà mắc bệnh</span> — chọn 💉 注射器 hoặc 💊 药箱 trên thanh công cụ rồi bấm vào gà để chữa (mua ở 商店 → 工具; sau ${DEAD_AFTER} ngày không chữa gà sẽ chết).`);
       if (newDead) sum.push(`🪦 <span class="bad">${newDead} gà đã chết</span> vì bệnh không được điều trị.`);
       if (hungryN) sum.push(`🍽️ ${hungryN} gà đói/mệt vì hôm qua chưa được cho ăn đủ.`);
       if (recovered) sum.push(`💊 ${recovered} gà đã hồi phục.`);
@@ -2430,8 +2477,8 @@ class FarmGame {
         const btns = !pen.owned ? `<em>Cần xây ${a.pen.chn} (bấm chuồng trên bản đồ)</em>` : `<button type="button" class="g-btn-chip" data-buyanimal="${id}" ${n < MAX_PER_PEN && this.money >= a.price ? '' : 'disabled'}>买 1</button>`;
         return card({ icon: a.icon, chn: a.chn, pin: a.pin, vi: `${a.vi} · ${n}/${MAX_PER_PEN} con`, price: `${a.price}元/${a.q}`, locked, lvl: a.lvl, btns });
       });
-      Object.values(PETS).forEach(p => rows.push(card({ icon: p.icon, chn: p.chn, pin: p.pin, vi: `${p.vi} · thú cưng`, price: `${p.price}元`, locked: lock(p.lvl), lvl: p.lvl,
-        btns: (this.pets[p.id] || 0) >= MAX_PET_EACH ? `<em class="ok">✔ Đủ ${MAX_PET_EACH} con</em>` : `<button type="button" class="g-btn-chip" data-buypet="${p.id}" ${this.money >= p.price ? '' : 'disabled'}>买${this.pets[p.id] ? ` thêm (đang có ${this.pets[p.id]})` : ''}</button>` })));
+      Object.values(PETS).forEach(p => rows.push(card({ icon: p.icon, chn: p.chn, pin: p.pin, vi: `${p.vi} · thú cưng (tối đa ${MAX_PET_EACH} con)`, price: `${p.price}元`, locked: lock(p.lvl), lvl: p.lvl,
+        btns: (this.pets[p.id] || 0) >= MAX_PET_EACH ? '<em class="ok">✔ Đã sở hữu</em>' : `<button type="button" class="g-btn-chip" data-buypet="${p.id}" ${this.money >= p.price ? '' : 'disabled'}>买 Mua</button>` })));
       ANIMAL_IDS.forEach(id => {
         const a = ANIMALS[id];
         if (id === 'pig') return;   // heo: thu hoạch thịt trong chuồng, không bán cả con
@@ -2479,12 +2526,12 @@ class FarmGame {
     }
     let items = [];
     if (t === 'seed') items = Object.values(ITEMS).filter(i => ['seed', 'sapling', 'fry'].includes(i.kind)).sort((a, b) => a.lvl - b.lvl);
-    if (t === 'feed') items = ['feed', 'fishfood', 'rice', 'oil', 'syringe', 'medbox'].map(k => ITEMS[k]);
-    if (t === 'tool') items = ['hoe', 'can', 'fert', 'rod', 'bait'].map(k => ITEMS[k]);
+    if (t === 'feed') items = ['feed_chicken', 'feed_pig', 'feed_sheep', 'feed_cow', 'fishfood', 'rice', 'oil'].map(k => ITEMS[k]);
+    if (t === 'tool') items = ['hoe', 'can', 'fert', 'rod', 'bait', 'syringe', 'medbox'].map(k => ITEMS[k]);
     grid.innerHTML = items.map(it => {
       const isTool = it.kind === 'tool';
       const owned = isTool && this.has(it.id);
-      const extra = it.kind === 'seed' ? ` · ${itemOf(it.seedOf).waits[0]} ngày, ${itemOf(it.seedOf).harvests} lứa` : it.id === 'basket' ? ` · túi +${BASKET_BONUS} chỗ` : it.id === 'fert' ? ' · cây lớn nhanh 1 ngày' : it.id === 'gloves' ? ' · dọn luống héo nhẹ hơn' : it.id === 'syringe' ? ' · chữa gà bệnh, hồi phục 2-3 ngày' : it.id === 'medbox' ? ' · chữa gà bệnh, hồi phục sau 1 ngày' : '';
+      const extra = it.kind === 'seed' ? ` · ${itemOf(it.seedOf).waits[0]} ngày, ${itemOf(it.seedOf).harvests} lứa` : it.id === 'basket' ? ` · túi +${BASKET_BONUS} chỗ` : it.id === 'fert' ? ' · cây lớn nhanh 1 ngày' : it.id === 'gloves' ? ' · dọn luống héo nhẹ hơn' : it.id === 'syringe' ? ' · chọn trên thanh công cụ rồi bấm vật nuôi, hồi phục 2-3 ngày' : it.id === 'medbox' ? ' · chọn trên thanh công cụ rồi bấm vật nuôi, hồi phục sau 1 ngày' : '';
       return card({ icon: it.kind === 'seed' ? itemOf(it.seedOf).icon : it.icon, chn: it.chn, pin: it.pin, vi: `${it.vi}${extra}${this.bag[it.id] && !isTool ? ` · có ${this.bag[it.id]}` : ''}`, price: `${it.buy}元/${it.q}`, locked: lock(it.lvl || 1), lvl: it.lvl,
         btns: owned ? '<em class="ok">✔ Đã có</em>' : isTool ? `<button type="button" class="g-btn-chip" data-buy="${it.id}:1" ${this.money >= it.buy ? '' : 'disabled'}>买</button>`
           : `<button type="button" class="g-btn-chip" data-buy="${it.id}:1" ${this.money >= it.buy ? '' : 'disabled'}>买 1</button><button type="button" class="g-btn-chip" data-buy="${it.id}:5" ${this.money >= it.buy * 5 ? '' : 'disabled'}>买 5</button>` });
@@ -2536,7 +2583,7 @@ class FarmGame {
     this.audio.unlock();
     this.boothTalk = { zh: `这只${p.chn}很可爱，${p.price}元。`, pin: `Zhè zhī ${p.pin} hěn kě'ài, ${p.price} yuán.`, vi: `Con ${p.vi.toLowerCase()} này đáng yêu lắm, ${p.price} tệ.` };
     this.say(this.boothTalk.zh);
-    this.showToast(p.icon, id === 'dog' ? `Đã có 狗 chó thứ ${this.pets.dog}! Chó chạy chơi ở sân nông trại (bên trái vườn rau).` : `Đã có 猫 mèo thứ ${this.pets.cat}! Mèo ở trong nhà — vào nhà xem nhé.`);
+    this.showToast(p.icon, id === 'dog' ? 'Đã có 狗 chó! Chó chạy chơi ở sân nông trại (bên trái vườn rau).' : 'Đã có 猫 mèo! Mèo ở trong nhà — vào nhà xem nhé.');
     this.renderHUD();
     this.renderMarket();
     this.markDirty();
@@ -2959,16 +3006,22 @@ class FarmGame {
   // Thanh trên, màn hình chờ, sự kiện DOM
   // --------------------------------------------------------------------------
   // ---- thanh công cụ
+  penFeedId() {
+    const here = this.penHere();
+    return here ? here.a.food : 'feed_chicken';
+  }
   toolsHere() {
     if (this.sceneId === 'farm') return ['hoe', 'gloves', 'seed', 'can'];
-    if (this.sceneId.startsWith('pen_')) return ['feed', 'water', 'basket', 'broom'];
+    if (this.sceneId.startsWith('pen_')) return ['feed', 'water', 'basket', 'broom', 'syringe', 'medbox'];
     return [];
   }
   seedKinds() { return Object.keys(this.bag).filter(k => ITEMS[k] && ITEMS[k].kind === 'seed'); }
   toolCount(id) {
     if (id === 'seed') return this.seedKinds().reduce((n, k) => n + this.bag[k], 0);
     if (id === 'can' || id === 'water') return this.bag.water || 0;
-    if (id === 'feed') return this.bag.feed || 0;
+    if (id === 'feed') return this.bag[this.penFeedId()] || 0;
+    if (id === 'syringe') return this.bag.syringe || 0;
+    if (id === 'medbox') return this.bag.medbox || 0;
     return null;
   }
   toolReady(id) {
@@ -2976,12 +3029,19 @@ class FarmGame {
     if (id === 'hoe' || id === 'can') return this.has(id);
     return (this.toolCount(id) || 0) > 0;
   }
+  toolMeta(id) {
+    if (id === 'feed') {
+      const fi = ITEMS[this.penFeedId()];
+      if (fi) return { chn: fi.chn, pin: fi.pin, vi: fi.vi, icon: fi.icon, tip: TOOLS.feed.tip };
+    }
+    return TOOLS[id];
+  }
   renderToolDock() {
     const list = this.$('tool-list');
     if (!list) return;
     const ids = this.toolsHere();
     list.innerHTML = ids.map(id => {
-      const t = TOOLS[id];
+      const t = this.toolMeta(id);
       const n = this.toolCount(id);
       const cnt = n === null ? '' : `<b class="tool-n">${id === 'can' || id === 'water' ? `${n}/${WATER_CAP}` : n}</b>`;
       return `<button type="button" class="tool-btn ${this.tool === id ? 'on' : ''} ${this.toolReady(id) ? '' : 'empty'}" data-tool="${id}" title="${escapeHtml(t.vi)}">${iconHtml(t.icon, 'tool-ic')}<span class="tool-name"><span class="zh">${t.chn}</span>${this.showPinyin ? `<small>${t.pin}</small>` : ''}<small>${t.vi}</small></span>${cnt}</button>`;
@@ -2989,7 +3049,7 @@ class FarmGame {
   }
   selectTool(id) {
     if (!this.toolsHere().includes(id)) return;
-    const t = TOOLS[id];
+    const t = this.toolMeta(id);
     if (this.tool === id) { this.tool = null; this.audio.pop(); this.renderToolDock(); return; }   // bấm lại = bỏ chọn
     const chosen = () => {
       this.tool = id;
@@ -3006,14 +3066,22 @@ class FarmGame {
       return this.pick('🌱 <span class="zh">种子</span> · Chọn hạt giống', seeds.map(sid => { const c = itemOf(ITEMS[sid].seedOf); return { id: sid, icon: c.icon, chn: c.chn, pin: c.pin, vi: c.vi, note: `×${this.bag[sid]}` }; }), use);
     }
     if (!this.toolReady(id)) {
-      const msg = { hoe: 'Chưa có 锄头 (cuốc) — mua ở 商店.', can: 'Chưa có 水壶 (bình tưới) — mua ở 商店.', water: 'Hết nước — ra 水井 (giếng) múc nước.', feed: 'Hết 饲料 (thức ăn) — mua ở 商店.' }[id];
+      const fi = ITEMS[this.penFeedId()];
+      const msg = {
+        hoe: 'Chưa có 锄头 (cuốc) — mua ở 商店 → 工具.',
+        can: 'Chưa có 水壶 (bình tưới) — mua ở 商店 → 工具.',
+        water: 'Hết nước — ra 水井 (giếng) múc nước.',
+        feed: `Hết ${fi.chn} (${fi.vi}) — mua ở 商店 → 饲料.`,
+        syringe: 'Chưa có 注射器 (kim tiêm) — mua ở 商店 → 工具 (Dụng cụ).',
+        medbox: 'Chưa có 药箱 (hộp thuốc) — mua ở 商店 → 工具 (Dụng cụ).'
+      }[id];
       return this.warn('🧰', msg || 'Chưa dùng được dụng cụ này.');
     }
     chosen();
   }
   // Nhắc người chơi chọn đúng công cụ và nháy nút đó trên thanh công cụ
   toolNeed(need, why) {
-    const t = TOOLS[need];
+    const t = this.toolMeta(need);
     this.audio.error();
     this.showToast(t.icon.startsWith('svg:') ? '🧰' : t.icon, `${why} — chọn ${t.chn} (${t.vi.toLowerCase()}) ở thanh công cụ phía dưới.`, 'warn');
     const b = this.$('tool-list') && this.$('tool-list').querySelector(`[data-tool="${need}"]`);

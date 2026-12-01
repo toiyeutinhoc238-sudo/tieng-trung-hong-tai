@@ -9,7 +9,7 @@ export const PET_KINDS = {
   dog: { icon: '🐕', home: 'farm', walk: 1.5, run: 3.6, chn: '狗' },
   cat: { icon: '🐈', home: 'house', walk: 1.2, run: 3.0, chn: '猫' }
 };
-export const MAX_PET_EACH = 3;
+export const MAX_PET_EACH = 1;
 
 // khu sân cho chó (nông trại): bên trái vườn rau, dưới giếng
 const YARD = { x0: 1, x1: 5, y0: 8, y1: 15 };
@@ -88,7 +88,7 @@ export function updatePet(pet, dt, tiles, others) {
     let ny = pet.y;
     if (Math.abs(dx) >= Math.abs(dy) * 0.5 && Math.abs(dx) > 0.06) nx += dx * k; else ny += dy * k;
     const okTile = (x, y) => tiles.some(([tx, ty]) => tx === Math.round(x) && ty === Math.round(y));
-    if (okTile(nx, ny)) { if (Math.abs(nx - pet.x) > 0.001) pet.face = nx > pet.x ? 1 : -1; pet.x = nx; pet.y = ny; }
+    if (okTile(nx, ny)) { if (Math.abs(nx - pet.x) > 0.01) pet.face = nx > pet.x ? 1 : -1; pet.x = nx; pet.y = ny; }
     else { pet.state = 'idle'; pet.t = rnd(0.5, 1.2); pet.tx = null; }
     return;
   }
@@ -106,26 +106,298 @@ export function updatePet(pet, dt, tiles, others) {
   else { pet.state = 'idle'; pet.t = rnd(1, 3); }
 }
 
-// vẽ bằng emoji + biến đổi: lật theo hướng đi, nảy khi đi/chạy, thu nhỏ khi ngồi, bẹt khi nằm (kèm "z")
-export function drawPet(ctx, drawIcon, pet, px, py, T, t) {
-  const K = PET_KINDS[pet.kind];
-  const moving = pet.state === 'walk' || pet.state === 'run';
-  const bob = moving ? Math.abs(Math.sin(t / (pet.state === 'run' ? 90 : 150) + pet.seed)) * (pet.state === 'run' ? 5 : 3) : 0;
+// Vẽ chó/mèo bằng vector Canvas 2D sắc nét (tránh lỗi mờ & nhấp nháy của emoji khi lật/co giãn)
+function drawDogVector(ctx, r, state, phase, t, seed) {
+  const moving = state === 'walk' || state === 'run';
+  const lie = state === 'lie';
+  const sit = state === 'sit';
+  const wag = Math.sin(t / (moving ? 90 : 180) + seed) * (moving ? 0.45 : 0.3);
+  const stride = moving ? Math.sin(phase) * r * 0.22 : 0;
+
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Đuôi cong vẫy nhẹ (phía sau: bên trái vì mặt hướng phải theo mặc định)
   ctx.save();
-  ctx.translate(px, py - bob);
-  ctx.scale(-pet.face, 1);
-  if (pet.state === 'lie') { ctx.translate(0, T * 0.1); ctx.scale(1.12, 0.72); }
-  else if (pet.state === 'sit') { ctx.translate(0, T * 0.04); ctx.scale(0.92, 0.9); }
-  else if (pet.state === 'run') ctx.scale(1.1, 0.95);
-  drawIcon(ctx, K.icon, 0, 0, T * 0.62);
+  ctx.translate(-r * 0.52, lie ? r * 0.14 : -r * 0.06);
+  ctx.rotate(wag - 0.35);
+  ctx.strokeStyle = '#d9822b';
+  ctx.lineWidth = Math.max(2.5, r * 0.18);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-r * 0.26, -r * 0.22, -r * 0.14, -r * 0.42);
+  ctx.stroke();
+  ctx.strokeStyle = '#fff5e0';
+  ctx.lineWidth = Math.max(1.5, r * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.17, -r * 0.34);
+  ctx.lineTo(-r * 0.14, -r * 0.42);
+  ctx.stroke();
   ctx.restore();
+
+  // Chân sau & chân trước
+  if (!lie) {
+    ctx.strokeStyle = '#6d3b14';
+    ctx.lineWidth = Math.max(1.4, r * 0.07);
+    const legs = sit
+      ? [[-r * 0.32, r * 0.22, r * 0.16, r * 0.24], [r * 0.22, r * 0.26, r * 0.12, r * 0.28]]
+      : [
+          [-r * 0.34 - stride, r * 0.2, r * 0.11, r * 0.3],
+          [-r * 0.16 + stride, r * 0.2, r * 0.11, r * 0.3],
+          [r * 0.14 - stride, r * 0.2, r * 0.11, r * 0.3],
+          [r * 0.32 + stride, r * 0.2, r * 0.11, r * 0.3]
+        ];
+    legs.forEach(([lx, ly, lw, lh]) => {
+      ctx.fillStyle = '#e5943c';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(lx - lw / 2, ly, lw, lh, lw / 2) : ctx.rect(lx - lw / 2, ly, lw, lh);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff5e0';
+      ctx.beginPath();
+      ctx.arc(lx, ly + lh - lw * 0.35, lw * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  // Thân (cam Shiba + bụng kem)
+  ctx.fillStyle = '#f29f44';
+  ctx.strokeStyle = '#6d3b14';
+  ctx.lineWidth = Math.max(1.5, r * 0.08);
+  ctx.beginPath();
+  if (lie) ctx.ellipse(-r * 0.05, r * 0.22, r * 0.56, r * 0.27, 0, 0, Math.PI * 2);
+  else if (sit) ctx.ellipse(-r * 0.08, r * 0.1, r * 0.42, r * 0.34, -0.25, 0, Math.PI * 2);
+  else ctx.ellipse(-r * 0.04, r * 0.08, r * 0.5, r * 0.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Bụng kem
+  ctx.fillStyle = '#fff4dc';
+  ctx.beginPath();
+  ctx.ellipse(r * 0.06, lie ? r * 0.28 : r * 0.16, r * 0.28, r * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Vòng cổ đỏ + chuông vàng
+  const hx = lie ? r * 0.36 : sit ? r * 0.22 : r * 0.34;
+  const hy = lie ? r * 0.06 : sit ? -r * 0.24 : -r * 0.16;
+  ctx.strokeStyle = '#e53935';
+  ctx.lineWidth = Math.max(2.2, r * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(hx - r * 0.22, hy + r * 0.24);
+  ctx.lineTo(hx + r * 0.1, hy + r * 0.28);
+  ctx.stroke();
+  ctx.fillStyle = '#ffca28';
+  ctx.beginPath();
+  ctx.arc(hx + r * 0.06, hy + r * 0.32, r * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Đầu tròn đáng yêu
+  ctx.fillStyle = '#f5a64c';
+  ctx.strokeStyle = '#6d3b14';
+  ctx.lineWidth = Math.max(1.5, r * 0.08);
+  ctx.beginPath();
+  ctx.arc(hx, hy, r * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Tai vểnh tam giác (2 tai)
+  [[-r * 0.2, -r * 0.22, -r * 0.3, -r * 0.54, -r * 0.02, -r * 0.32],
+   [r * 0.06, -r * 0.3, r * 0.22, -r * 0.54, r * 0.28, -r * 0.2]].forEach(([x1, y1, x2, y2, x3, y3]) => {
+    ctx.fillStyle = '#e5943c';
+    ctx.beginPath();
+    ctx.moveTo(hx + x1, hy + y1);
+    ctx.lineTo(hx + x2, hy + y2);
+    ctx.lineTo(hx + x3, hy + y3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Mõm trắng + mũi đen
+  ctx.fillStyle = '#fff5e0';
+  ctx.beginPath();
+  ctx.ellipse(hx + r * 0.2, hy + r * 0.08, r * 0.19, r * 0.14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3e2723';
+  ctx.beginPath();
+  ctx.ellipse(hx + r * 0.33, hy + r * 0.03, r * 0.07, r * 0.055, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mắt (nhắm khi nằm ngủ, mở to long lanh khi thức)
+  if (lie) {
+    ctx.strokeStyle = '#3e2723';
+    ctx.lineWidth = Math.max(1.5, r * 0.07);
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.1, hy - r * 0.04, r * 0.07, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#2d1a0e';
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.12, hy - r * 0.05, r * 0.065, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.14, hy - r * 0.07, r * 0.025, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Chân trước đặt ra phía trước khi nằm
+  if (lie) {
+    ctx.fillStyle = '#fff5e0';
+    ctx.strokeStyle = '#6d3b14';
+    ctx.lineWidth = Math.max(1.3, r * 0.065);
+    ctx.beginPath();
+    ctx.ellipse(hx + r * 0.26, r * 0.34, r * 0.16, r * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function drawCatVector(ctx, r, state, phase, t, seed) {
+  const moving = state === 'walk' || state === 'run';
+  const lie = state === 'lie';
+  const sit = state === 'sit';
+  const sway = Math.sin(t / 280 + seed) * 0.25;
+  const stride = moving ? Math.sin(phase) * r * 0.2 : 0;
+
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Đuôi dài uyển chuyển
+  ctx.save();
+  ctx.translate(-r * 0.45, lie ? r * 0.2 : r * 0.02);
+  ctx.rotate(sway);
+  ctx.strokeStyle = '#f4a261';
+  ctx.lineWidth = Math.max(2.2, r * 0.14);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-r * 0.3, -r * 0.1, -r * 0.35, -r * 0.45, -r * 0.12, -r * 0.48);
+  ctx.stroke();
+  ctx.restore();
+
+  // Chân
+  if (!lie) {
+    ctx.strokeStyle = '#5d4037';
+    ctx.lineWidth = Math.max(1.3, r * 0.065);
+    const legs = sit
+      ? [[r * 0.18, r * 0.22, r * 0.1, r * 0.26]]
+      : [
+          [-r * 0.28 - stride, r * 0.2, r * 0.1, r * 0.26],
+          [-r * 0.12 + stride, r * 0.2, r * 0.1, r * 0.26],
+          [r * 0.12 - stride, r * 0.2, r * 0.1, r * 0.26],
+          [r * 0.28 + stride, r * 0.2, r * 0.1, r * 0.26]
+        ];
+    legs.forEach(([lx, ly, lw, lh]) => {
+      ctx.fillStyle = '#fff8ee';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(lx - lw / 2, ly, lw, lh, lw / 2) : ctx.rect(lx - lw / 2, ly, lw, lh);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // Thân tam thể kem-cam
+  ctx.fillStyle = '#fff5e4';
+  ctx.strokeStyle = '#5d4037';
+  ctx.lineWidth = Math.max(1.5, r * 0.075);
+  ctx.beginPath();
+  if (lie) ctx.ellipse(-r * 0.02, r * 0.24, r * 0.5, r * 0.24, 0, 0, Math.PI * 2);
+  else if (sit) ctx.ellipse(-r * 0.06, r * 0.12, r * 0.36, r * 0.32, -0.15, 0, Math.PI * 2);
+  else ctx.ellipse(-r * 0.04, r * 0.08, r * 0.44, r * 0.26, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Đốm cam trên lưng
+  ctx.fillStyle = '#f4a261';
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.12, lie ? r * 0.14 : -r * 0.02, r * 0.2, r * 0.12, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  const hx = lie ? r * 0.32 : sit ? r * 0.18 : r * 0.3;
+  const hy = lie ? r * 0.1 : sit ? -r * 0.22 : -r * 0.14;
+
+  // Đầu
+  ctx.fillStyle = '#fff8ee';
+  ctx.strokeStyle = '#5d4037';
+  ctx.lineWidth = Math.max(1.5, r * 0.075);
+  ctx.beginPath();
+  ctx.arc(hx, hy, r * 0.31, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Tai nhọn hồng
+  [[-r * 0.2, -r * 0.2, -r * 0.26, -r * 0.5, -r * 0.04, -r * 0.28],
+   [r * 0.06, -r * 0.28, r * 0.2, -r * 0.5, r * 0.25, -r * 0.18]].forEach(([x1, y1, x2, y2, x3, y3]) => {
+    ctx.fillStyle = '#f4a261';
+    ctx.beginPath();
+    ctx.moveTo(hx + x1, hy + y1);
+    ctx.lineTo(hx + x2, hy + y2);
+    ctx.lineTo(hx + x3, hy + y3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // Mũi hồng & mắt
+  ctx.fillStyle = '#f48fb1';
+  ctx.beginPath();
+  ctx.arc(hx + r * 0.22, hy + r * 0.04, r * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  if (lie) {
+    ctx.strokeStyle = '#4e342e';
+    ctx.lineWidth = Math.max(1.4, r * 0.065);
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.1, hy - r * 0.04, r * 0.06, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#2e7d32';
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.1, hy - r * 0.05, r * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1b1b1b';
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.11, hy - r * 0.05, r * 0.032, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(hx + r * 0.12, hy - r * 0.065, r * 0.02, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawPet(ctx, drawIcon, pet, px, py, T, t) {
+  const moving = pet.state === 'walk' || pet.state === 'run';
+  const phase = t / (pet.state === 'run' ? 95 : 150) + pet.seed;
+  const bob = moving ? Math.abs(Math.sin(phase)) * (pet.state === 'run' ? 3.5 : 2) : 0;
+  const rx = Math.round(px);
+  const ry = Math.round(py);
+  const r = T * 0.42;
+
+  ctx.save();
+  // Bóng tiếp đất rõ nét
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(rx, ry + r * 0.44, r * 0.56, r * 0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lật theo hướng di chuyển (mặt vẽ gốc hướng phải)
+  ctx.translate(rx, Math.round(ry - bob));
+  ctx.scale(pet.face >= 0 ? 1 : -1, 1);
+  if (pet.kind === 'dog') drawDogVector(ctx, r, pet.state, phase, t, pet.seed);
+  else drawCatVector(ctx, r, pet.state, phase, t, pet.seed);
+  ctx.restore();
+
   if (pet.state === 'lie') {
     ctx.save();
-    ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t / 500 + pet.seed);
+    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t / 500 + pet.seed);
     ctx.fillStyle = '#fff';
-    ctx.font = `bold ${Math.round(T * 0.26)}px sans-serif`;
+    ctx.strokeStyle = '#5d3a1a';
+    ctx.lineWidth = 2;
+    ctx.font = `bold ${Math.round(T * 0.25)}px sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText('z', px + T * 0.3, py - T * 0.3 - ((t / 40) % 8));
+    const zy = Math.round(ry - T * 0.32 - ((t / 45) % 8));
+    ctx.strokeText('z', rx + T * 0.28, zy);
+    ctx.fillText('z', rx + T * 0.28, zy);
     ctx.restore();
   }
 }
