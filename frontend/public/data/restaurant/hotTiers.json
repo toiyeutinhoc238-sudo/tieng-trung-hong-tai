@@ -1,0 +1,58 @@
+[
+  {
+    "tier": 0,
+    "label": "Bậc 0 (Khởi đầu)",
+    "threshold": 0,
+    "needMore": 0,
+    "stepBonus": 0,
+    "totalBonus": 0
+  },
+  {
+    "tier": 1,
+    "label": "Bậc 1",
+    "threshold": 1000,
+    "needMore": 1000,
+    "stepBonus": 2,
+    "totalBonus": 2
+  },
+  {
+    "tier": 2,
+    "label": "Bậc 2",
+    "threshold": 3000,
+    "needMore": 2000,
+    "stepBonus": 1.5,
+    "totalBonus": 3.5
+  },
+  {
+    "tier": 3,
+    "label": "Bậc 3",
+    "threshold": 6000,
+    "needMore": 3000,
+    "stepBonus": 1.2,
+    "totalBonus": 4.7
+  },
+  {
+    "tier": 4,
+    "label": "Bậc 4",
+    "threshold": 10000,
+    "needMore": 4000,
+    "stepBonus": 1,
+    "totalBonus": 5.7
+  },
+  {
+    "tier": 5,
+    "label": "Bậc 5",
+    "threshold": 15000,
+    "needMore": 5000,
+    "stepBonus": 0.8,
+    "totalBonus": 6.5
+  },
+  {
+    "tier": 6,
+    "label": "Bậc 6 (Tối đa)",
+    "threshold": 21000,
+    "needMore": 6000,
+    "stepBonus": 0.5,
+    "totalBonus": 7
+  }
+]

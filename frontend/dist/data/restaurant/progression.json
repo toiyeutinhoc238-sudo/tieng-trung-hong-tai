@@ -1,0 +1,191 @@
+[
+  {
+    "level": 1,
+    "maxMenuSlots": 3,
+    "zones": "• Mở sẵn Tầng 1: Bàn 1, 2 (2 chỗ) & Bàn 3, 4 (4 chỗ).",
+    "dishes": "• Món: Trứng xào cà chua, Cơm chiên trứng.\n• Đồ uống: Nước suối.",
+    "staffUpgrades": "• Có sẵn: Nhân vật chính, Đầu bếp, Rửa chén (miễn phí).\n• Bếp 1, Kho cơ bản (60 phần)."
+  },
+  {
+    "level": 2,
+    "maxMenuSlots": 3,
+    "zones": "• Vận hành 4 bàn cơ bản Tầng 1.",
+    "dishes": "• Món: Cải thìa xào tỏi.",
+    "staffUpgrades": "• Mở khóa nâng cấp Tốc độ & Sức mang cho Nhân vật chính."
+  },
+  {
+    "level": 3,
+    "maxMenuSlots": 3,
+    "zones": "• Mở khóa mua Bàn 5 (4 chỗ) ở Tầng 1.",
+    "dishes": "• Duy trì danh mục hiện có (làm quen nhịp độ phục vụ).",
+    "staffUpgrades": "• Mở khóa nâng cấp Kho Cấp 2 (120 phần)."
+  },
+  {
+    "level": 4,
+    "maxMenuSlots": 3,
+    "zones": "• Vận hành 5 bàn Tầng 1.",
+    "dishes": "• Món: Mì thịt bằm cải xanh.\n• Đồ uống: Trà xanh ướp lạnh.",
+    "staffUpgrades": "• Mở khóa nâng cấp Bếp 2, Bàn gỗ sồi & Trang trí Cấp 2 (+3% Hot)."
+  },
+  {
+    "level": 5,
+    "maxMenuSlots": 3,
+    "zones": "• Mở khóa mua Bàn 6 (4 chỗ) ở Tầng 1.",
+    "dishes": "• Duy trì danh mục hiện có.",
+    "staffUpgrades": "• Mở khóa nâng cấp tốc độ nấu cho Đầu bếp & tốc độ rửa cho Rửa chén."
+  },
+  {
+    "level": 6,
+    "maxMenuSlots": 3,
+    "zones": "• Vận hành 6 bàn Tầng 1.",
+    "dishes": "• Món: Đậu phụ sốt Tứ Xuyên.",
+    "staffUpgrades": "• Mở khóa thuê: Nhân viên Phục vụ (tối đa 1 người)."
+  },
+  {
+    "level": 7,
+    "maxMenuSlots": 3,
+    "zones": "• Mở khóa mua Bàn 7 (8 chỗ) ở Tầng 1.",
+    "dishes": "• Duy trì danh mục hiện có.",
+    "staffUpgrades": "• Bắt đầu xuất hiện nhóm khách gia đình đi 5–8 người."
+  },
+  {
+    "level": 8,
+    "maxMenuSlots": 3,
+    "zones": "• Vận hành 7 bàn Tầng 1.",
+    "dishes": "• Món: Mì bò hầm Đài Loan.\n• Đồ uống: Coca-Cola.",
+    "staffUpgrades": "• Tối ưu vận hành thực đơn 3 món chủ lực trong ngày."
+  },
+  {
+    "level": 9,
+    "maxMenuSlots": 3,
+    "zones": "• Mở khóa mua Bàn 8 (8 chỗ) – Hoàn thiện 8 bàn Tầng 1.",
+    "dishes": "• Duy trì danh mục hiện có.",
+    "staffUpgrades": "• Hoàn thiện toàn bộ mặt bằng kinh doanh Tầng 1."
+  },
+  {
+    "level": 10,
+    "maxMenuSlots": 3,
+    "zones": "• Mở khóa không gian Tầng 2 (二楼) & mua Bàn 9 (2 chỗ).",
+    "dishes": "• Món: Thịt ba chỉ rang cháy cạnh.",
+    "staffUpgrades": "• Mở khóa thuê: Nhân viên Dọn dẹp (tối đa 1 người).\n• Mở khóa Bếp 3, Kho Cấp 3 (220 phần), Trang trí Cấp 3 (+6% Hot)."
+  },
+  {
+    "level": 12,
+    "maxMenuSlots": 4,
+    "zones": "• Mở khóa mua Bàn 10 (2 chỗ) ở Tầng 2.",
+    "dishes": "• Món: Canh trứng cà chua đậu non.",
+    "staffUpgrades": "• Tăng giới hạn thực đơn ngày lên 4 món bán cùng lúc."
+  },
+  {
+    "level": 14,
+    "maxMenuSlots": 4,
+    "zones": "• Mở khóa mua Bàn 11 (4 chỗ) ở Tầng 2.",
+    "dishes": "• Món: Gà xào nấm hương.\n• Đồ uống: Pepsi.",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 2 Nhân viên Phục vụ."
+  },
+  {
+    "level": 15,
+    "maxMenuSlots": 4,
+    "zones": "• Vận hành 11 bàn (8 bàn 1F + 3 bàn 2F).",
+    "dishes": "• Duy trì danh mục hiện có.",
+    "staffUpgrades": "• Mở khóa thuê: Nhân viên Thu ngân (tối đa 1 người)."
+  },
+  {
+    "level": 16,
+    "maxMenuSlots": 4,
+    "zones": "• Mở khóa mua Bàn 12 (4 chỗ) ở Tầng 2.",
+    "dishes": "• Món: Súp bò viên cải thảo.",
+    "staffUpgrades": "• Tự động hóa thanh toán Tiền mặt/QR/Thẻ khi có Thu ngân."
+  },
+  {
+    "level": 18,
+    "maxMenuSlots": 4,
+    "zones": "• Mở khóa mua Bàn 13 (8 chỗ) ở Tầng 2.",
+    "dishes": "• Duy trì danh mục hiện có.",
+    "staffUpgrades": "• Mở khóa nâng cấp Bếp 4, Kho Cấp 4 (380 phần), Trang trí Cấp 4 (+10% Hot)."
+  },
+  {
+    "level": 20,
+    "maxMenuSlots": 4,
+    "zones": "• Mở khóa mua Bàn 14 (8 chỗ) – Hoàn thiện 6 bàn Tầng 2.",
+    "dishes": "• Món: Thịt trâu xào sả ớt.\n• Đồ uống: 7Up.",
+    "staffUpgrades": "• Hoàn thiện toàn bộ 14 bàn trong nhà (Tầng 1 + Tầng 2)."
+  },
+  {
+    "level": 22,
+    "maxMenuSlots": 5,
+    "zones": "• Mở khóa Khu Sân vườn (花园) & mua Bàn 15 (2 chỗ).",
+    "dishes": "• Món: Thịt trâu nhúng cải thảo.",
+    "staffUpgrades": "• Mở lối mòn tự nhiên từ Tầng 1 ra sân vườn ngoài trời."
+  },
+  {
+    "level": 24,
+    "maxMenuSlots": 5,
+    "zones": "• Mở khóa mua Bàn 16 (2 chỗ) & Bàn 17 (4 chỗ) ở Sân vườn.",
+    "dishes": "• Món: Tôm xào cải thảo (Lv.25).\n• Đồ uống: Trà thảo mộc Vương Lão Cát (Lv.26).",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 2 Nhân viên Dọn dẹp."
+  },
+  {
+    "level": 28,
+    "maxMenuSlots": 5,
+    "zones": "• Mở khóa mua Bàn 18 (4 chỗ) & Bàn 19 (8 chỗ) ở Sân vườn.",
+    "dishes": "• Món: Mực xào chua ngọt (Lv.28).",
+    "staffUpgrades": "• Mở khóa Bếp 5, Kho Cấp 5 (600 phần), Trang trí Cấp 5 (+15% Hot)."
+  },
+  {
+    "level": 32,
+    "maxMenuSlots": 6,
+    "zones": "• Mở khóa mua Bàn 20 (8 chỗ) – Hoàn thiện tối đa 20 Bàn toàn quán (Lv.32).",
+    "dishes": "• Món: Mì hải sản thập cẩm (Lv.32), Sườn non xào chua ngọt (Lv.35).\n• Đồ uống: Nước mơ chua ngọt (Lv.34).",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 3 Nhân viên Phục vụ.\n• Đạt sức chứa tối đa 96 thực khách cùng lúc."
+  },
+  {
+    "level": 40,
+    "maxMenuSlots": 7,
+    "zones": "• Vận hành chuyên nghiệp toàn bộ 20 bàn.",
+    "dishes": "• Món: Mì vịt quay Bắc Kinh (Lv.40), Cá vược hấp xì dầu (Lv.45).\n• Đồ uống: Trà sữa trân châu (Lv.42).",
+    "staffUpgrades": "• Danh hiệu 'Tinh Hoa Ẩm Thực' (+8% điểm kinh nghiệm EXP mỗi đơn hàng)."
+  },
+  {
+    "level": 50,
+    "maxMenuSlots": 7,
+    "zones": "• Hoàn thiện toàn bộ danh mục thực đơn.",
+    "dishes": "• Món: Hải sản tổng hợp xào cay (Mở khóa 100% 19 món & 32 nguyên liệu).",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 4 Nhân viên Phục vụ.\n• Danh hiệu 'Bếp Trưởng Lừng Danh' (+10% giá trị tiền tip)."
+  },
+  {
+    "level": 51,
+    "maxMenuSlots": 8,
+    "zones": "• Giai đoạn Chinh phục Cấp cao.",
+    "dishes": "• Toàn bộ 19 món & 8 đồ uống đã mở.",
+    "staffUpgrades": "• Mở khóa tính năng Tự động đặt hàng nguyên liệu thiếu cuối ngày (Auto-Order)."
+  },
+  {
+    "level": 61,
+    "maxMenuSlots": 9,
+    "zones": "• Giai đoạn Chinh phục Cấp cao.",
+    "dishes": "• Toàn bộ 19 món & 8 đồ uống đã mở.",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 3 Nhân viên Dọn dẹp.\n• Danh hiệu 'Thương Hiệu Vàng' (+10% tổng doanh thu mỗi ngày)."
+  },
+  {
+    "level": 71,
+    "maxMenuSlots": 10,
+    "zones": "• Giai đoạn Chinh phục Cấp cao.",
+    "dishes": "• Toàn bộ 19 món & 8 đồ uống đã mở.",
+    "staffUpgrades": "• Tăng giới hạn thuê: Tối đa 5 Nhân viên Phục vụ.\n• Giảm 15% chi phí nhập toàn bộ nguyên liệu & đồ uống."
+  },
+  {
+    "level": 81,
+    "maxMenuSlots": 11,
+    "zones": "• Giai đoạn Huyền Thoại.",
+    "dishes": "• Toàn bộ 19 món & 8 đồ uống đã mở.",
+    "staffUpgrades": "• Danh hiệu 'Huyền Thoại Ẩm Thực' (+15% điểm đánh giá hài lòng của khách)."
+  },
+  {
+    "level": 91,
+    "maxMenuSlots": 12,
+    "zones": "• Cấp độ Tối đa (Lv.100 – Max Level).",
+    "dishes": "• Toàn bộ 19 món & 8 đồ uống đã mở.",
+    "staffUpgrades": "• Danh hiệu tối thượng: 'ĐẠI SƯ QUẢN LÝ NHÀ HÀNG | 餐厅大亨' (Mở khóa Huy chương Vàng & Chế độ Tự do vô tận)."
+  }
+]

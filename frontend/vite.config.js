@@ -44,7 +44,8 @@ export default defineConfig({
         banhmiGame: resolve(__dirname, 'banhmi-game.html'),
         cavienGame: resolve(__dirname, 'cavien-game.html'),
         myphamGame: resolve(__dirname, 'mypham-game.html'),
-        stationeryGame: resolve(__dirname, 'stationery-game.html')
+        stationeryGame: resolve(__dirname, 'stationery-game.html'),
+        restaurantGame: resolve(__dirname, 'restaurant-game.html')
       },
       output: {
         manualChunks(id) {

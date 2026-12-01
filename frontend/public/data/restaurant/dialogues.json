@@ -1,0 +1,100 @@
+[
+  {
+    "situation": "Đón nhóm khách",
+    "role": "Nhân viên",
+    "zh": "欢迎光临！请问一共几位？",
+    "pinyin": "Huānyíng guānglín! Qǐngwèn yīgòng jǐ wèi?",
+    "vi": "Hoan nghênh quý khách! Xin hỏi đi tất cả mấy người ạ?"
+  },
+  {
+    "situation": "Báo số người",
+    "role": "Khách hàng",
+    "zh": "我们四个人，还有空位吗？",
+    "pinyin": "Wǒmen sì gè rén, hái yǒu kòngwèi ma?",
+    "vi": "Chúng tôi 4 người, còn chỗ trống không?"
+  },
+  {
+    "situation": "Bấm [Xác nhận]",
+    "role": "Nhân viên",
+    "zh": "好的，里面请，请跟我来这边坐。",
+    "pinyin": "Hǎo de, lǐmiàn qǐng, qǐng gēn wǒ lái zhèbiān zuò.",
+    "vi": "Vâng ạ, mời vào trong, xin đi theo tôi sang bên này ngồi."
+  },
+  {
+    "situation": "Bấm [Yêu cầu đợi]",
+    "role": "Nhân viên",
+    "zh": "不好意思，现在客满，请您稍等一下。",
+    "pinyin": "Bù hǎoyìsi, xiànzài kèmǎn, qǐng nín shāoděng yīxià.",
+    "vi": "Xin lỗi quý khách, hiện đang kín bàn, xin vui lòng đợi một chút ạ."
+  },
+  {
+    "situation": "Gọi món & Bỏ",
+    "role": "Khách hàng",
+    "zh": "一碗红烧牛肉面，不要香菜，也不要葱。",
+    "pinyin": "Yī wǎn hóngshāo niúròumiàn, bùyào xiāngcài, yě bùyào cōng.",
+    "vi": "Một bát mì bò hầm, không cho rau mùi, cũng không hành."
+  },
+  {
+    "situation": "Thêm topping",
+    "role": "Khách hàng",
+    "zh": "蛋炒饭帮我多加一份鲜虾。",
+    "pinyin": "Dànchǎofàn bāng wǒ duō jiā yī fèn xiānxiā.",
+    "vi": "Cơm chiên trứng cho tôi thêm một phần tôm tươi nhé."
+  },
+  {
+    "situation": "Bong bóng Khát nước",
+    "role": "Khách hàng",
+    "zh": "服务员，我口渴了，请帮我倒杯水。",
+    "pinyin": "Fúwùyuán, wǒ kǒukě le, qǐng bāng wǒ dào bēi shuǐ.",
+    "vi": "Phục vụ ơi, tôi khát nước rồi, rót giúp tôi một ly nước với."
+  },
+  {
+    "situation": "Rót nước xong",
+    "role": "Nhân viên",
+    "zh": "好的，水来了，请慢用。",
+    "pinyin": "Hǎo de, shuǐ lái le, qǐng màn yòng.",
+    "vi": "Vâng, nước của quý khách đây ạ, chúc quý khách ngon miệng."
+  },
+  {
+    "situation": "Bong bóng Bể ly/chén",
+    "role": "Khách hàng",
+    "zh": "哎呀，不好意思！我不小心把杯子打碎了。",
+    "pinyin": "Āiyā, bù hǎoyìsi! Wǒ bù xiǎoxīn bǎ bēizi dǎsuì le.",
+    "vi": "Ôi, xin lỗi nhé! Tôi vô ý làm vỡ mất cái ly rồi."
+  },
+  {
+    "situation": "Dọn mảnh vỡ",
+    "role": "Nhân viên",
+    "zh": "没关系，您小心别伤到手，我马上来打扫。",
+    "pinyin": "Méi guānxi, nín xiǎoxīn bié shāng dào shǒu, wǒ mǎshàng lái dǎsǎo.",
+    "vi": "Không sao đâu ạ, quý khách cẩn thận kẻo đứt tay, tôi tới dọn ngay."
+  },
+  {
+    "situation": "Bong bóng Sàn dơ",
+    "role": "Khách hàng",
+    "zh": "服务员，地上洒了汤，麻烦过来擦一下。",
+    "pinyin": "Fúwùyuán, dìshàng sǎ le tāng, máfan guòlái cā yīxià.",
+    "vi": "Phục vụ ơi, dưới sàn bị đổ canh rồi, phiền bạn qua lau giúp một chút."
+  },
+  {
+    "situation": "Thanh toán Tiền mặt",
+    "role": "Khách hàng",
+    "zh": "买单！我用现金支付，这是给你的钱。",
+    "pinyin": "Mǎidān! Wǒ yòng xiànjīn zhīfù, zhè shì gěi nǐ de qián.",
+    "vi": "Tính tiền! Tôi trả bằng tiền mặt, đây là tiền gửi bạn."
+  },
+  {
+    "situation": "Thanh toán QR",
+    "role": "Khách hàng",
+    "zh": "我用手机扫码支付，请输一下金额。",
+    "pinyin": "Wǒ yòng shǒujī sǎomǎ zhīfù, qǐng shū yīxià jīn'é.",
+    "vi": "Tôi quét mã QR trên điện thoại để trả, bạn nhập số tiền giúp nhé."
+  },
+  {
+    "situation": "Thanh toán Thẻ",
+    "role": "Khách hàng",
+    "zh": "可以刷银行卡吗？",
+    "pinyin": "Kěyǐ shuā yínhángkǎ ma?",
+    "vi": "Có thể quẹt thẻ ngân hàng không?"
+  }
+]

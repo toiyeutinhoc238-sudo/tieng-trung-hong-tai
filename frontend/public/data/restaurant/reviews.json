@@ -1,0 +1,2402 @@
+[
+  {
+    "id": 1,
+    "stars": 5,
+    "zh": "这家店简直是宝藏店铺，红烧牛肉面yyds，汤浓肉烂！",
+    "pinyin": "Zhè jiā diàn jiǎnzhí shì bǎozàng diànpù, hóngshāo niúròumiàn yyds, tāng nóng ròu làn!",
+    "vi": "Quán này đúng là quán ăn kho báu, mì bò hầm đỉnh của chóp, nước đậm thịt mềm!",
+    "slang": "宝藏店铺 (quán ngon như kho báu); yyds (huyền thoại/đỉnh nhất)"
+  },
+  {
+    "id": 2,
+    "stars": 5,
+    "zh": "麻婆豆腐妥妥的下饭神器，我一个人直接狂炫了两碗米饭！",
+    "pinyin": "Mápó dòufu tuǒtuǒ de xiàfàn shénqì, wǒ yīgè rén zhíjiē kuáng xuàn le liǎng wǎn mǐfàn!",
+    "vi": "Đậu phụ sốt Tứ Xuyên chuẩn thần khí đưa cơm, một mình tôi chén sạch 2 bát cơm!",
+    "slang": "妥妥的 (chuẩn không cần chỉnh); 下饭神器 (món đưa cơm); 狂炫 (ăn lấy ăn để)"
+  },
+  {
+    "id": 3,
+    "stars": 5,
+    "zh": "花园里的氛围感直接拉满，随便一拍都很出片，绝绝子！",
+    "pinyin": "Huāyuán lǐ de fēnwéigǎn zhíjiē lā mǎn, suíbiàn yī pāi dōu hěn chū piàn, juéjuézǐ!",
+    "vi": "Không khí trong sân vườn cuốn hút hết nấc, chụp đại cũng lên hình đẹp, đỉnh của chóp!",
+    "slang": "氛围感拉满 (vibe cực đỉnh); 出片 (lên hình đẹp); 绝绝子 (tuyệt vời)"
+  },
+  {
+    "id": 4,
+    "stars": 5,
+    "zh": "人均几十块吃到撑，简直是附近美食界的性价比之王，入股不亏！",
+    "pinyin": "Rénjūn jǐshí kuài chī dào chēng, jiǎnzhí shì fùjìn měishíjiè de xìngjiàbǐ zhī wáng, rùgǔ bù kuī!",
+    "vi": "Bình quân vài chục tệ ăn no căng, đúng là vua ngon-bổ-rẻ khu này, ăn không bao giờ lỗ!",
+    "slang": "性价比之王 (vua ngon-bổ-rẻ); 入股不亏 (xứng đáng đồng tiền)"
+  },
+  {
+    "id": 5,
+    "stars": 5,
+    "zh": "朋友给我种草好久了，今天终于来拔草，结果真香，服务也超贴心！",
+    "pinyin": "Péngyou gěi wǒ zhòng cǎo hǎojiǔ le, jīntiān zhōngyú lái bá cǎo, jiéguǒ zhēn xiāng, fúwù yě chāo tiēxīn!",
+    "vi": "Bạn giới thiệu mãi, hôm nay mới tới ăn thử, kết quả mê tít luôn, phục vụ cũng siêu chu đáo!",
+    "slang": "种草 (được giới thiệu); 拔草 (đi thử thực tế); 真香 (ngon bất ngờ)"
+  },
+  {
+    "id": 6,
+    "stars": 5,
+    "zh": "蛋炒饭粒粒分明，简直是碳水快乐天花板，上菜速度也超快！",
+    "pinyin": "Dànchǎofàn lìlì fēnmíng, jiǎnzhí shì tànshuǐ kuàilè tiānhuābǎn, shàngcài sùdù yě chāo kuài!",
+    "vi": "Cơm chiên trứng hạt nào ra hạt nấy, đúng là đỉnh cao niềm vui tinh bột, lên món siêu nhanh!",
+    "slang": "碳水快乐 (niềm vui ăn tinh bột); 天花板 (đỉnh cao nhất)"
+  },
+  {
+    "id": 7,
+    "stars": 5,
+    "zh": "盲点不踩雷的神仙小馆，每一道菜都锅气十足，已经二刷了！",
+    "pinyin": "Máng diǎn bù cǎi léi de shénxiān xiǎoguǎn, měi yī dào cài dōu guōqì shízú, yǐjīng èr shuā le!",
+    "vi": "Quán ăn thần tiên gọi bừa cũng không dở, món nào cũng thơm mùi lửa chảo, tôi đã ăn lần 2 rồi!",
+    "slang": "盲点不踩雷 (gọi đại không sợ dở); 神仙 (cực phẩm); 锅气十足 (thơm mùi chảo lửa); 二刷 (quay lại lần 2)"
+  },
+  {
+    "id": 8,
+    "stars": 5,
+    "zh": "北京烤鸭面皮脆肉嫩，一口下去直接封神，强烈安利给所有人！",
+    "pinyin": "Běijīng kǎoyā miàn pí cuì ròu nèn, yī kǒu xiàqù zhíjiē fēng shén, qiángliè ānlì gěi suǒyǒu rén!",
+    "vi": "Mì vịt quay Bắc Kinh da giòn thịt mềm, cắn một miếng là lên tiên luôn, nhiệt liệt giới thiệu cho mọi người!",
+    "slang": "封神 (đạt đẳng cấp thần thánh); 安利 (giới thiệu/review tốt)"
+  },
+  {
+    "id": 9,
+    "stars": 5,
+    "zh": "香辣海鲜大咖鲜掉眉毛，螃蟹和大虾特别新鲜，吃得超满足！",
+    "pinyin": "Xiānglà hǎixiān dàkā xiān diào méimao, pángxiè hé dàxiā tèbié xīnxiān, chī de chāo mǎnzú!",
+    "vi": "Hải sản tổng hợp xào cay tươi rụng lông mày, cua và tôm siêu tươi, ăn cực kỳ thỏa mãn!",
+    "slang": "鲜掉眉毛 (tươi ngon xuất sắc)"
+  },
+  {
+    "id": 10,
+    "stars": 5,
+    "zh": "店长和服务员都特别热情，一说口渴秒倒水，服务态度满分！",
+    "pinyin": "Diànzhǎng hé fúwùyuán dōu tèbié rèqíng, yī shuō kǒukě miǎo dào shuǐ, fúwù tàidù mǎnfēn!",
+    "vi": "Quản lý và nhân viên đều siêu nhiệt tình, vừa bảo khát nước là rót ngay trong tích tắc, thái độ 10 điểm!",
+    "slang": "秒倒水 (rót nước trong tích tắc)"
+  },
+  {
+    "id": 11,
+    "stars": 5,
+    "zh": "清蒸鲈鱼火候掌握得太绝了，鱼肉嫩滑不腥，绝对是本市清蒸鱼天花板！",
+    "pinyin": "Qīngzhēng lúyú huǒhòu zhǎngwò de tài jué le, yúròu nènhuá bù xīng, juéduì shì běn shì qīngzhēngyú tiānhuābǎn!",
+    "vi": "Cá vược hấp xì dầu canh lửa quá đỉnh, thịt cá mềm mượt không tanh, đích thị đỉnh cao cá hấp thành phố!",
+    "slang": "太绝了 (quá xuất sắc); 天花板 (đỉnh cao)"
+  },
+  {
+    "id": 12,
+    "stars": 5,
+    "zh": "二楼环境宽敞明亮，餐桌椅特别有质感，聚餐选这里太有面子了！",
+    "pinyin": "Èrlóu huánjìng kuānchǎng míngliàng, cānzhuōyǐ tèbié yǒu zhìgǎn, jùcān xuǎn zhèlǐ tài yǒu miànzi le!",
+    "vi": "Tầng 2 rộng rãi sáng sủa, bàn ghế nhìn rất xịn xò, tụ tập bạn bè chọn chỗ này quá nở mày nở mặt!",
+    "slang": "有质感 (sang xịn, chất lượng cao)"
+  },
+  {
+    "id": 13,
+    "stars": 5,
+    "zh": "糖醋排骨酸甜适中，外酥里嫩，连我家挑食的小朋友都狂炫了好几块！",
+    "pinyin": "Tángcù páigǔ suāntián shìzhōng, wài sū lǐ nèn, lián wǒ jiā tiāoshí de xiǎopéngyou dōu kuáng xuàn le hǎo jǐ kuài!",
+    "vi": "Sườn non xào chua ngọt chua ngọt vừa vặn, ngoài giòn trong mềm, đến bé kén ăn nhà tôi cũng chén liền mấy miếng!",
+    "slang": "狂炫 (ăn say mê)"
+  },
+  {
+    "id": 14,
+    "stars": 5,
+    "zh": "备注了不要香菜和葱，后厨完全照做，细节控表示极度舒适！",
+    "pinyin": "Bèizhù le bùyào xiāngcài hé cōng, hòuchú wánquán zhàozuò, xìjiékòng biǎoshì jídù shūshì!",
+    "vi": "Ghi chú không hành và rau mùi, bếp làm đúng y boong, hội cuồng chi tiết cảm thấy cực kỳ dễ chịu!",
+    "slang": "细节控 (người kỹ tính); 极度舒适 (cực kỳ hài lòng)"
+  },
+  {
+    "id": 15,
+    "stars": 5,
+    "zh": "香菇滑鸡嫩到怀疑人生，鸡肉一点都不柴，配珍珠奶茶绝配！",
+    "pinyin": "Xiānggū huájī nèn dào huáiyí rénshēng, jīròu yīdiǎn dōu bù chái, pèi zhēnzhū nǎichá juépèi!",
+    "vi": "Gà xào nấm hương mềm đến ngỡ ngàng, thịt gà không hề khô, uống kèm trà sữa trân châu đúng bài!",
+    "slang": "嫩到怀疑人生 (mềm ngon đến khó tin); 绝配 (cặp đôi hoàn hảo)"
+  },
+  {
+    "id": 16,
+    "stars": 5,
+    "zh": "周末带爸妈来吃，全家人都夸赞不绝，清蒸鲈鱼和番茄豆腐汤超适合老人家！",
+    "pinyin": "Zhōumò dài bàmā lái chī, quánjiārén dōu kuāzàn bù jué, qīngzhēng lúyú hé fānqié dòufu tāng chāo shìhé lǎorénjiā!",
+    "vi": "Cuối tuần đưa bố mẹ tới ăn, cả nhà đều khen không ngớt, cá vược hấp và canh trứng đậu non cực hợp người lớn tuổi!",
+    "slang": "赞不绝口 (khen không ngớt)"
+  },
+  {
+    "id": 17,
+    "stars": 5,
+    "zh": "他们家的珍珠奶茶居然比专业奶茶店还好喝，茶底醇厚珍珠Q弹，爱了爱了！",
+    "pinyin": "Tāmen jiā de zhēnzhū nǎichá jūrán bǐ zhuānyè nǎichádiàn hái hǎohē, chádǐ chúnhòu zhēnzhū Q tán, ài le ài le!",
+    "vi": "Trà sữa trân châu quán này ngon hơn cả tiệm trà sữa chuyên nghiệp, cốt trà đậm trân châu dẻo dai, mê chữ ê kéo dài!",
+    "slang": "Q弹 (dẻo dai sần sật); 爱了爱了 (yêu thích cực kỳ)"
+  },
+  {
+    "id": 18,
+    "stars": 5,
+    "zh": "白菜牛肉丸汤鲜美无比，牛肉丸咬下去还会爆汁，冬天喝一碗太治愈了！",
+    "pinyin": "Báicài niúròuwán tāng xiānměi wúbǐ, niúròuwán yǎo xiàqù hái huì bào zhī, dōngtiān hē yī wǎn tài zhìyù le!",
+    "vi": "Súp bò viên cải thảo ngọt thanh vô đối, bò viên cắn vào còn bùng nước súp, mùa đông húp một bát quá chữa lành!",
+    "slang": "爆汁 (bùng nước súp); 治愈 (chữa lành, ấm áp)"
+  },
+  {
+    "id": 19,
+    "stars": 5,
+    "zh": "虽然饭点人超级多，但出餐动线安排得很合理，基本没怎么等就吃上了，厉害！",
+    "pinyin": "Suīrán fàndiǎn rén chāojí duō, dàn chūcān dòngxiàn ānpái de hěn hélǐ, jīběn méi zěnme děng jiù chī shàng le, lìhai!",
+    "vi": "Tuy giờ cao điểm siêu đông khách nhưng luồng ra món sắp xếp rất hợp lý, hầu như chẳng phải đợi đã được ăn, đỉnh thật!",
+    "slang": "出餐动线 (quy trình ra món)"
+  },
+  {
+    "id": 20,
+    "stars": 5,
+    "zh": "西红柿炒鸡蛋这种国民家常菜能做得这么惊艳，酸甜度刚刚好，汤汁拌饭绝了！",
+    "pinyin": "Xīhóngshì chǎo jīdàn zhè zhǒng guómín jiāchángcài néng zuò de zhème jīngyàn, suāntiándù gānggāng hǎo, tāngzhī bànfàn jué le!",
+    "vi": "Món quốc dân như trứng xào cà chua mà làm xuất sắc thế này, chua ngọt vừa vặn, nước sốt chan cơm hết sảy!",
+    "slang": "惊艳 (xuất sắc bất ngờ); 国民家常菜 (món cơm nhà quốc dân)"
+  },
+  {
+    "id": 21,
+    "stars": 5,
+    "zh": "加一份鲜虾的蛋炒饭直接升级成豪华版，虾仁个头超大，每一口都是享受！",
+    "pinyin": "Jiā yī fèn xiānxiā de dànchǎofàn zhíjiē shēngjí chéng háohuábǎn, xiārén gètóu chāodà, měi yī kǒu dōu shì xiǎngshòu!",
+    "vi": "Cơm chiên trứng thêm một phần tôm tươi nâng cấp thành bản VIP luôn, tôm con nào con nấy siêu to, miếng nào cũng tận hưởng!",
+    "slang": "豪华版 (phiên bản sang xịn)"
+  },
+  {
+    "id": 22,
+    "stars": 5,
+    "zh": "花园夜景灯光太浪漫了，和男朋友约会选在这里简直满分，拍了好多美照！",
+    "pinyin": "Huāyuán yèjǐng dēngguāng tài làngmàn le, hé nánpéngyou yuēhuì xuǎn zài zhèlǐ jiǎnzhí mǎnfēn, pāi le hǎoduō měizhào!",
+    "vi": "Đèn đêm sân vườn quá lãng mạn, hẹn hò với bạn trai chọn chỗ này đúng 10 điểm, chụp được bao nhiêu ảnh đẹp!",
+    "slang": "美照 (ảnh sống ảo đẹp)"
+  },
+  {
+    "id": 23,
+    "stars": 5,
+    "zh": "水牛肉炒得嫩滑多汁，香茅的清香特别解腻，绝对是肉食动物的天堂！",
+    "pinyin": "Shuǐniúròu chǎo de nènhuá duōzhī, xiāngmáo de qīngxiāng tèbié jiěnì, juéduì shì ròushí dòngwù de tiāntáng!",
+    "vi": "Thịt trâu xào mềm mọng nước, mùi thơm sả cực kỳ giải ngấy, đích thị thiên đường của hội mê thịt!",
+    "slang": "肉食动物 (người nghiện ăn thịt)"
+  },
+  {
+    "id": 24,
+    "stars": 5,
+    "zh": "不仅菜好吃，连餐具都擦得锃亮，地板一尘不染，强迫症看了都点赞！",
+    "pinyin": "Bùjǐn cài hǎochī, lián cānjù dōu cā de zèngliàng, dìbǎn yīchén-bùrǎn, qiǎngpòzhèng kàn le dōu diǎnzàn!",
+    "vi": "Không chỉ món ngon mà bát đĩa cũng lau bóng loáng, sàn nhà không hạt bụi, hội mắc bệnh sạch sẽ nhìn cũng thả tim!",
+    "slang": "强迫症 (hội cầu toàn/ưa sạch sẽ)"
+  },
+  {
+    "id": 25,
+    "stars": 5,
+    "zh": "王老吉配香辣海鲜大咖，冰火两重天的快乐谁懂啊，直接爽翻天！",
+    "pinyin": "Wánglǎojí pèi xiānglà hǎixiān dàkā, bīnghuǒ liǎngchóngtiān de kuàilè shuí dǒng a, zhíjiē shuǎng fāntiān!",
+    "vi": "Vương Lão Cát ăn kèm hải sản xào cay, niềm vui băng hỏa lưỡng trùng thiên này ai thấu, sướng ngất ngây!",
+    "slang": "谁懂啊 (ai hiểu được cảm giác này); 爽翻天 (sướng tê người)"
+  },
+  {
+    "id": 26,
+    "stars": 5,
+    "zh": "今天特意过来打卡，这家店简直是宝藏店铺，红烧牛肉面yyds，汤浓肉烂！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhè jiā diàn jiǎnzhí shì bǎozàng diànpù, hóngshāo niúròumiàn yyds, tāng nóng ròu làn!",
+    "vi": "Hôm nay cố tình ghé check-in, quán này đúng là quán ăn kho báu, mì bò hầm đỉnh của chóp, nước đậm thịt mềm!",
+    "slang": "宝藏店铺 (quán ngon như kho báu); yyds (huyền thoại/đỉnh nhất); 打卡 (check-in)"
+  },
+  {
+    "id": 27,
+    "stars": 5,
+    "zh": "今天特意过来打卡，麻婆豆腐妥妥的下饭神器，我一个人直接狂炫了两碗米饭！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, mápó dòufu tuǒtuǒ de xiàfàn shénqì, wǒ yīgè rén zhíjiē kuáng xuàn le liǎng wǎn mǐfàn!",
+    "vi": "Hôm nay cố tình ghé check-in, đậu phụ sốt Tứ Xuyên chuẩn thần khí đưa cơm, một mình tôi chén sạch 2 bát cơm!",
+    "slang": "妥妥的 (chuẩn không cần chỉnh); 下饭神器 (món đưa cơm); 狂炫 (ăn lấy ăn để); 打卡 (check-in)"
+  },
+  {
+    "id": 28,
+    "stars": 5,
+    "zh": "今天特意过来打卡，花园里的氛围感直接拉满，随便一拍都很出片，绝绝子！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, huāyuán lǐ de fēnwéigǎn zhíjiē lā mǎn, suíbiàn yī pāi dōu hěn chū piàn, juéjuézǐ!",
+    "vi": "Hôm nay cố tình ghé check-in, không khí trong sân vườn cuốn hút hết nấc, chụp đại cũng lên hình đẹp, đỉnh của chóp!",
+    "slang": "氛围感拉满 (vibe cực đỉnh); 出片 (lên hình đẹp); 绝绝子 (tuyệt vời); 打卡 (check-in)"
+  },
+  {
+    "id": 29,
+    "stars": 5,
+    "zh": "今天特意过来打卡，人均几十块吃到撑，简直是附近美食界的性价比之王，入股不亏！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, rénjūn jǐshí kuài chī dào chēng, jiǎnzhí shì fùjìn měishíjiè de xìngjiàbǐ zhī wáng, rùgǔ bù kuī!",
+    "vi": "Hôm nay cố tình ghé check-in, bình quân vài chục tệ ăn no căng, đúng là vua ngon-bổ-rẻ khu này, ăn không bao giờ lỗ!",
+    "slang": "性价比之王 (vua ngon-bổ-rẻ); 入股不亏 (xứng đáng đồng tiền); 打卡 (check-in)"
+  },
+  {
+    "id": 30,
+    "stars": 5,
+    "zh": "今天特意过来打卡，朋友给我种草好久了，今天终于来拔草，结果真香，服务也超贴心！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, péngyou gěi wǒ zhòng cǎo hǎojiǔ le, jīntiān zhōngyú lái bá cǎo, jiéguǒ zhēn xiāng, fúwù yě chāo tiēxīn!",
+    "vi": "Hôm nay cố tình ghé check-in, bạn giới thiệu mãi, hôm nay mới tới ăn thử, kết quả mê tít luôn, phục vụ cũng siêu chu đáo!",
+    "slang": "种草 (được giới thiệu); 拔草 (đi thử thực tế); 真香 (ngon bất ngờ); 打卡 (check-in)"
+  },
+  {
+    "id": 31,
+    "stars": 5,
+    "zh": "今天特意过来打卡，蛋炒饭粒粒分明，简直是碳水快乐天花板，上菜速度也超快！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, dànchǎofàn lìlì fēnmíng, jiǎnzhí shì tànshuǐ kuàilè tiānhuābǎn, shàngcài sùdù yě chāo kuài!",
+    "vi": "Hôm nay cố tình ghé check-in, cơm chiên trứng hạt nào ra hạt nấy, đúng là đỉnh cao niềm vui tinh bột, lên món siêu nhanh!",
+    "slang": "碳水快乐 (niềm vui ăn tinh bột); 天花板 (đỉnh cao nhất); 打卡 (check-in)"
+  },
+  {
+    "id": 32,
+    "stars": 5,
+    "zh": "今天特意过来打卡，盲点不踩雷的神仙小馆，每一道菜都锅气十足，已经二刷了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, máng diǎn bù cǎi léi de shénxiān xiǎoguǎn, měi yī dào cài dōu guōqì shízú, yǐjīng èr shuā le!",
+    "vi": "Hôm nay cố tình ghé check-in, quán ăn thần tiên gọi bừa cũng không dở, món nào cũng thơm mùi lửa chảo, tôi đã ăn lần 2 rồi!",
+    "slang": "盲点不踩雷 (gọi đại không sợ dở); 神仙 (cực phẩm); 锅气十足 (thơm mùi chảo lửa); 二刷 (quay lại lần 2); 打卡 (check-in)"
+  },
+  {
+    "id": 33,
+    "stars": 5,
+    "zh": "今天特意过来打卡，北京烤鸭面皮脆肉嫩，一口下去直接封神，强烈安利给所有人！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, běijīng kǎoyā miàn pí cuì ròu nèn, yī kǒu xiàqù zhíjiē fēng shén, qiángliè ānlì gěi suǒyǒu rén!",
+    "vi": "Hôm nay cố tình ghé check-in, mì vịt quay Bắc Kinh da giòn thịt mềm, cắn một miếng là lên tiên luôn, nhiệt liệt giới thiệu cho mọi người!",
+    "slang": "封神 (đạt đẳng cấp thần thánh); 安利 (giới thiệu/review tốt); 打卡 (check-in)"
+  },
+  {
+    "id": 34,
+    "stars": 5,
+    "zh": "今天特意过来打卡，香辣海鲜大咖鲜掉眉毛，螃蟹和大虾特别新鲜，吃得超满足！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, xiānglà hǎixiān dàkā xiān diào méimao, pángxiè hé dàxiā tèbié xīnxiān, chī de chāo mǎnzú!",
+    "vi": "Hôm nay cố tình ghé check-in, hải sản tổng hợp xào cay tươi rụng lông mày, cua và tôm siêu tươi, ăn cực kỳ thỏa mãn!",
+    "slang": "鲜掉眉毛 (tươi ngon xuất sắc); 打卡 (check-in)"
+  },
+  {
+    "id": 35,
+    "stars": 5,
+    "zh": "今天特意过来打卡，店长和服务员都特别热情，一说口渴秒倒水，服务态度满分！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, diànzhǎng hé fúwùyuán dōu tèbié rèqíng, yī shuō kǒukě miǎo dào shuǐ, fúwù tàidù mǎnfēn!",
+    "vi": "Hôm nay cố tình ghé check-in, quản lý và nhân viên đều siêu nhiệt tình, vừa bảo khát nước là rót ngay trong tích tắc, thái độ 10 điểm!",
+    "slang": "秒倒水 (rót nước trong tích tắc); 打卡 (check-in)"
+  },
+  {
+    "id": 36,
+    "stars": 5,
+    "zh": "今天特意过来打卡，清蒸鲈鱼火候掌握得太绝了，鱼肉嫩滑不腥，绝对是本市清蒸鱼天花板！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, qīngzhēng lúyú huǒhòu zhǎngwò de tài jué le, yúròu nènhuá bù xīng, juéduì shì běn shì qīngzhēngyú tiānhuābǎn!",
+    "vi": "Hôm nay cố tình ghé check-in, cá vược hấp xì dầu canh lửa quá đỉnh, thịt cá mềm mượt không tanh, đích thị đỉnh cao cá hấp thành phố!",
+    "slang": "太绝了 (quá xuất sắc); 天花板 (đỉnh cao); 打卡 (check-in)"
+  },
+  {
+    "id": 37,
+    "stars": 5,
+    "zh": "今天特意过来打卡，二楼环境宽敞明亮，餐桌椅特别有质感，聚餐选这里太有面子了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, èrlóu huánjìng kuānchǎng míngliàng, cānzhuōyǐ tèbié yǒu zhìgǎn, jùcān xuǎn zhèlǐ tài yǒu miànzi le!",
+    "vi": "Hôm nay cố tình ghé check-in, tầng 2 rộng rãi sáng sủa, bàn ghế nhìn rất xịn xò, tụ tập bạn bè chọn chỗ này quá nở mày nở mặt!",
+    "slang": "有质感 (sang xịn, chất lượng cao); 打卡 (check-in)"
+  },
+  {
+    "id": 38,
+    "stars": 5,
+    "zh": "今天特意过来打卡，糖醋排骨酸甜适中，外酥里嫩，连我家挑食的小朋友都狂炫了好几块！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, tángcù páigǔ suāntián shìzhōng, wài sū lǐ nèn, lián wǒ jiā tiāoshí de xiǎopéngyou dōu kuáng xuàn le hǎo jǐ kuài!",
+    "vi": "Hôm nay cố tình ghé check-in, sườn non xào chua ngọt chua ngọt vừa vặn, ngoài giòn trong mềm, đến bé kén ăn nhà tôi cũng chén liền mấy miếng!",
+    "slang": "狂炫 (ăn say mê); 打卡 (check-in)"
+  },
+  {
+    "id": 39,
+    "stars": 5,
+    "zh": "今天特意过来打卡，备注了不要香菜和葱，后厨完全照做，细节控表示极度舒适！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, bèizhù le bùyào xiāngcài hé cōng, hòuchú wánquán zhàozuò, xìjiékòng biǎoshì jídù shūshì!",
+    "vi": "Hôm nay cố tình ghé check-in, ghi chú không hành và rau mùi, bếp làm đúng y boong, hội cuồng chi tiết cảm thấy cực kỳ dễ chịu!",
+    "slang": "细节控 (người kỹ tính); 极度舒适 (cực kỳ hài lòng); 打卡 (check-in)"
+  },
+  {
+    "id": 40,
+    "stars": 5,
+    "zh": "今天特意过来打卡，香菇滑鸡嫩到怀疑人生，鸡肉一点都不柴，配珍珠奶茶绝配！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, xiānggū huájī nèn dào huáiyí rénshēng, jīròu yīdiǎn dōu bù chái, pèi zhēnzhū nǎichá juépèi!",
+    "vi": "Hôm nay cố tình ghé check-in, gà xào nấm hương mềm đến ngỡ ngàng, thịt gà không hề khô, uống kèm trà sữa trân châu đúng bài!",
+    "slang": "嫩到怀疑人生 (mềm ngon đến khó tin); 绝配 (cặp đôi hoàn hảo); 打卡 (check-in)"
+  },
+  {
+    "id": 41,
+    "stars": 5,
+    "zh": "今天特意过来打卡，周末带爸妈来吃，全家人都夸赞不绝，清蒸鲈鱼和番茄豆腐汤超适合老人家！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhōumò dài bàmā lái chī, quánjiārén dōu kuāzàn bù jué, qīngzhēng lúyú hé fānqié dòufu tāng chāo shìhé lǎorénjiā!",
+    "vi": "Hôm nay cố tình ghé check-in, cuối tuần đưa bố mẹ tới ăn, cả nhà đều khen không ngớt, cá vược hấp và canh trứng đậu non cực hợp người lớn tuổi!",
+    "slang": "赞不绝口 (khen không ngớt); 打卡 (check-in)"
+  },
+  {
+    "id": 42,
+    "stars": 5,
+    "zh": "今天特意过来打卡，他们家的珍珠奶茶居然比专业奶茶店还好喝，茶底醇厚珍珠Q弹，爱了爱了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, tāmen jiā de zhēnzhū nǎichá jūrán bǐ zhuānyè nǎichádiàn hái hǎohē, chádǐ chúnhòu zhēnzhū Q tán, ài le ài le!",
+    "vi": "Hôm nay cố tình ghé check-in, trà sữa trân châu quán này ngon hơn cả tiệm trà sữa chuyên nghiệp, cốt trà đậm trân châu dẻo dai, mê chữ ê kéo dài!",
+    "slang": "Q弹 (dẻo dai sần sật); 爱了爱了 (yêu thích cực kỳ); 打卡 (check-in)"
+  },
+  {
+    "id": 43,
+    "stars": 5,
+    "zh": "今天特意过来打卡，白菜牛肉丸汤鲜美无比，牛肉丸咬下去还会爆汁，冬天喝一碗太治愈了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, báicài niúròuwán tāng xiānměi wúbǐ, niúròuwán yǎo xiàqù hái huì bào zhī, dōngtiān hē yī wǎn tài zhìyù le!",
+    "vi": "Hôm nay cố tình ghé check-in, súp bò viên cải thảo ngọt thanh vô đối, bò viên cắn vào còn bùng nước súp, mùa đông húp một bát quá chữa lành!",
+    "slang": "爆汁 (bùng nước súp); 治愈 (chữa lành, ấm áp); 打卡 (check-in)"
+  },
+  {
+    "id": 44,
+    "stars": 5,
+    "zh": "今天特意过来打卡，虽然饭点人超级多，但出餐动线安排得很合理，基本没怎么等就吃上了，厉害！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, suīrán fàndiǎn rén chāojí duō, dàn chūcān dòngxiàn ānpái de hěn hélǐ, jīběn méi zěnme děng jiù chī shàng le, lìhai!",
+    "vi": "Hôm nay cố tình ghé check-in, tuy giờ cao điểm siêu đông khách nhưng luồng ra món sắp xếp rất hợp lý, hầu như chẳng phải đợi đã được ăn, đỉnh thật!",
+    "slang": "出餐动线 (quy trình ra món); 打卡 (check-in)"
+  },
+  {
+    "id": 45,
+    "stars": 5,
+    "zh": "今天特意过来打卡，西红柿炒鸡蛋这种国民家常菜能做得这么惊艳，酸甜度刚刚好，汤汁拌饭绝了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, xīhóngshì chǎo jīdàn zhè zhǒng guómín jiāchángcài néng zuò de zhème jīngyàn, suāntiándù gānggāng hǎo, tāngzhī bànfàn jué le!",
+    "vi": "Hôm nay cố tình ghé check-in, món quốc dân như trứng xào cà chua mà làm xuất sắc thế này, chua ngọt vừa vặn, nước sốt chan cơm hết sảy!",
+    "slang": "惊艳 (xuất sắc bất ngờ); 国民家常菜 (món cơm nhà quốc dân); 打卡 (check-in)"
+  },
+  {
+    "id": 46,
+    "stars": 5,
+    "zh": "今天特意过来打卡，加一份鲜虾的蛋炒饭直接升级成豪华版，虾仁个头超大，每一口都是享受！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, jiā yī fèn xiānxiā de dànchǎofàn zhíjiē shēngjí chéng háohuábǎn, xiārén gètóu chāodà, měi yī kǒu dōu shì xiǎngshòu!",
+    "vi": "Hôm nay cố tình ghé check-in, cơm chiên trứng thêm một phần tôm tươi nâng cấp thành bản VIP luôn, tôm con nào con nấy siêu to, miếng nào cũng tận hưởng!",
+    "slang": "豪华版 (phiên bản sang xịn); 打卡 (check-in)"
+  },
+  {
+    "id": 47,
+    "stars": 5,
+    "zh": "今天特意过来打卡，花园夜景灯光太浪漫了，和男朋友约会选在这里简直满分，拍了好多美照！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, huāyuán yèjǐng dēngguāng tài làngmàn le, hé nánpéngyou yuēhuì xuǎn zài zhèlǐ jiǎnzhí mǎnfēn, pāi le hǎoduō měizhào!",
+    "vi": "Hôm nay cố tình ghé check-in, đèn đêm sân vườn quá lãng mạn, hẹn hò với bạn trai chọn chỗ này đúng 10 điểm, chụp được bao nhiêu ảnh đẹp!",
+    "slang": "美照 (ảnh sống ảo đẹp); 打卡 (check-in)"
+  },
+  {
+    "id": 48,
+    "stars": 5,
+    "zh": "今天特意过来打卡，水牛肉炒得嫩滑多汁，香茅的清香特别解腻，绝对是肉食动物的天堂！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, shuǐniúròu chǎo de nènhuá duōzhī, xiāngmáo de qīngxiāng tèbié jiěnì, juéduì shì ròushí dòngwù de tiāntáng!",
+    "vi": "Hôm nay cố tình ghé check-in, thịt trâu xào mềm mọng nước, mùi thơm sả cực kỳ giải ngấy, đích thị thiên đường của hội mê thịt!",
+    "slang": "肉食动物 (người nghiện ăn thịt); 打卡 (check-in)"
+  },
+  {
+    "id": 49,
+    "stars": 5,
+    "zh": "今天特意过来打卡，不仅菜好吃，连餐具都擦得锃亮，地板一尘不染，强迫症看了都点赞！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, bùjǐn cài hǎochī, lián cānjù dōu cā de zèngliàng, dìbǎn yīchén-bùrǎn, qiǎngpòzhèng kàn le dōu diǎnzàn!",
+    "vi": "Hôm nay cố tình ghé check-in, không chỉ món ngon mà bát đĩa cũng lau bóng loáng, sàn nhà không hạt bụi, hội mắc bệnh sạch sẽ nhìn cũng thả tim!",
+    "slang": "强迫症 (hội cầu toàn/ưa sạch sẽ); 打卡 (check-in)"
+  },
+  {
+    "id": 50,
+    "stars": 5,
+    "zh": "今天特意过来打卡，王老吉配香辣海鲜大咖，冰火两重天的快乐谁懂啊，直接爽翻天！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, wánglǎojí pèi xiānglà hǎixiān dàkā, bīnghuǒ liǎngchóngtiān de kuàilè shuí dǒng a, zhíjiē shuǎng fāntiān!",
+    "vi": "Hôm nay cố tình ghé check-in, vương Lão Cát ăn kèm hải sản xào cay, niềm vui băng hỏa lưỡng trùng thiên này ai thấu, sướng ngất ngây!",
+    "slang": "谁懂啊 (ai hiểu được cảm giác này); 爽翻天 (sướng tê người); 打卡 (check-in)"
+  },
+  {
+    "id": 51,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，这家店简直是宝藏店铺，红烧牛肉面yyds，汤浓肉烂！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhè jiā diàn jiǎnzhí shì bǎozàng diànpù, hóngshāo niúròumiàn yyds, tāng nóng ròu làn!",
+    "vi": "Tụ tập bạn bè chọn quán này, quán này đúng là quán ăn kho báu, mì bò hầm đỉnh của chóp, nước đậm thịt mềm!",
+    "slang": "宝藏店铺 (quán ngon như kho báu); yyds (huyền thoại/đỉnh nhất)"
+  },
+  {
+    "id": 52,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，麻婆豆腐妥妥的下饭神器，我一个人直接狂炫了两碗米饭！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, mápó dòufu tuǒtuǒ de xiàfàn shénqì, wǒ yīgè rén zhíjiē kuáng xuàn le liǎng wǎn mǐfàn!",
+    "vi": "Tụ tập bạn bè chọn quán này, đậu phụ sốt Tứ Xuyên chuẩn thần khí đưa cơm, một mình tôi chén sạch 2 bát cơm!",
+    "slang": "妥妥的 (chuẩn không cần chỉnh); 下饭神器 (món đưa cơm); 狂炫 (ăn lấy ăn để)"
+  },
+  {
+    "id": 53,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，花园里的氛围感直接拉满，随便一拍都很出片，绝绝子！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, huāyuán lǐ de fēnwéigǎn zhíjiē lā mǎn, suíbiàn yī pāi dōu hěn chū piàn, juéjuézǐ!",
+    "vi": "Tụ tập bạn bè chọn quán này, không khí trong sân vườn cuốn hút hết nấc, chụp đại cũng lên hình đẹp, đỉnh của chóp!",
+    "slang": "氛围感拉满 (vibe cực đỉnh); 出片 (lên hình đẹp); 绝绝子 (tuyệt vời)"
+  },
+  {
+    "id": 54,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，人均几十块吃到撑，简直是附近美食界的性价比之王，入股不亏！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, rénjūn jǐshí kuài chī dào chēng, jiǎnzhí shì fùjìn měishíjiè de xìngjiàbǐ zhī wáng, rùgǔ bù kuī!",
+    "vi": "Tụ tập bạn bè chọn quán này, bình quân vài chục tệ ăn no căng, đúng là vua ngon-bổ-rẻ khu này, ăn không bao giờ lỗ!",
+    "slang": "性价比之王 (vua ngon-bổ-rẻ); 入股不亏 (xứng đáng đồng tiền)"
+  },
+  {
+    "id": 55,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，朋友给我种草好久了，今天终于来拔草，结果真香，服务也超贴心！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, péngyou gěi wǒ zhòng cǎo hǎojiǔ le, jīntiān zhōngyú lái bá cǎo, jiéguǒ zhēn xiāng, fúwù yě chāo tiēxīn!",
+    "vi": "Tụ tập bạn bè chọn quán này, bạn giới thiệu mãi, hôm nay mới tới ăn thử, kết quả mê tít luôn, phục vụ cũng siêu chu đáo!",
+    "slang": "种草 (được giới thiệu); 拔草 (đi thử thực tế); 真香 (ngon bất ngờ)"
+  },
+  {
+    "id": 56,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，蛋炒饭粒粒分明，简直是碳水快乐天花板，上菜速度也超快！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, dànchǎofàn lìlì fēnmíng, jiǎnzhí shì tànshuǐ kuàilè tiānhuābǎn, shàngcài sùdù yě chāo kuài!",
+    "vi": "Tụ tập bạn bè chọn quán này, cơm chiên trứng hạt nào ra hạt nấy, đúng là đỉnh cao niềm vui tinh bột, lên món siêu nhanh!",
+    "slang": "碳水快乐 (niềm vui ăn tinh bột); 天花板 (đỉnh cao nhất)"
+  },
+  {
+    "id": 57,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，盲点不踩雷的神仙小馆，每一道菜都锅气十足，已经二刷了！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, máng diǎn bù cǎi léi de shénxiān xiǎoguǎn, měi yī dào cài dōu guōqì shízú, yǐjīng èr shuā le!",
+    "vi": "Tụ tập bạn bè chọn quán này, quán ăn thần tiên gọi bừa cũng không dở, món nào cũng thơm mùi lửa chảo, tôi đã ăn lần 2 rồi!",
+    "slang": "盲点不踩雷 (gọi đại không sợ dở); 神仙 (cực phẩm); 锅气十足 (thơm mùi chảo lửa); 二刷 (quay lại lần 2)"
+  },
+  {
+    "id": 58,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，北京烤鸭面皮脆肉嫩，一口下去直接封神，强烈安利给所有人！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, běijīng kǎoyā miàn pí cuì ròu nèn, yī kǒu xiàqù zhíjiē fēng shén, qiángliè ānlì gěi suǒyǒu rén!",
+    "vi": "Tụ tập bạn bè chọn quán này, mì vịt quay Bắc Kinh da giòn thịt mềm, cắn một miếng là lên tiên luôn, nhiệt liệt giới thiệu cho mọi người!",
+    "slang": "封神 (đạt đẳng cấp thần thánh); 安利 (giới thiệu/review tốt)"
+  },
+  {
+    "id": 59,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，香辣海鲜大咖鲜掉眉毛，螃蟹和大虾特别新鲜，吃得超满足！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, xiānglà hǎixiān dàkā xiān diào méimao, pángxiè hé dàxiā tèbié xīnxiān, chī de chāo mǎnzú!",
+    "vi": "Tụ tập bạn bè chọn quán này, hải sản tổng hợp xào cay tươi rụng lông mày, cua và tôm siêu tươi, ăn cực kỳ thỏa mãn!",
+    "slang": "鲜掉眉毛 (tươi ngon xuất sắc)"
+  },
+  {
+    "id": 60,
+    "stars": 5,
+    "zh": "和朋友聚餐选了这里，店长和服务员都特别热情，一说口渴秒倒水，服务态度满分！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, diànzhǎng hé fúwùyuán dōu tèbié rèqíng, yī shuō kǒukě miǎo dào shuǐ, fúwù tàidù mǎnfēn!",
+    "vi": "Tụ tập bạn bè chọn quán này, quản lý và nhân viên đều siêu nhiệt tình, vừa bảo khát nước là rót ngay trong tích tắc, thái độ 10 điểm!",
+    "slang": "秒倒水 (rót nước trong tích tắc)"
+  },
+  {
+    "id": 61,
+    "stars": 4,
+    "zh": "味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon)"
+  },
+  {
+    "id": 62,
+    "stars": 4,
+    "zh": "整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm)"
+  },
+  {
+    "id": 63,
+    "stars": 4,
+    "zh": "菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 64,
+    "stars": 4,
+    "zh": "分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn)"
+  },
+  {
+    "id": 65,
+    "stars": 4,
+    "zh": "服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh)"
+  },
+  {
+    "id": 66,
+    "stars": 4,
+    "zh": "农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo)"
+  },
+  {
+    "id": 67,
+    "stars": 4,
+    "zh": "香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên)"
+  },
+  {
+    "id": 68,
+    "stars": 4,
+    "zh": "花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái)"
+  },
+  {
+    "id": 69,
+    "stars": 4,
+    "zh": "青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá)"
+  },
+  {
+    "id": 70,
+    "stars": 4,
+    "zh": "扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru)"
+  },
+  {
+    "id": 71,
+    "stars": 4,
+    "zh": "今天特意过来打卡，味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Hôm nay cố tình ghé check-in, hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon); 打卡 (check-in)"
+  },
+  {
+    "id": 72,
+    "stars": 4,
+    "zh": "今天特意过来打卡，整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Hôm nay cố tình ghé check-in, trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm); 打卡 (check-in)"
+  },
+  {
+    "id": 73,
+    "stars": 4,
+    "zh": "今天特意过来打卡，菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Hôm nay cố tình ghé check-in, món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 74,
+    "stars": 4,
+    "zh": "今天特意过来打卡，分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Hôm nay cố tình ghé check-in, khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn); 打卡 (check-in)"
+  },
+  {
+    "id": 75,
+    "stars": 4,
+    "zh": "今天特意过来打卡，服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Hôm nay cố tình ghé check-in, bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh); 打卡 (check-in)"
+  },
+  {
+    "id": 76,
+    "stars": 4,
+    "zh": "今天特意过来打卡，农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Hôm nay cố tình ghé check-in, thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo); 打卡 (check-in)"
+  },
+  {
+    "id": 77,
+    "stars": 4,
+    "zh": "今天特意过来打卡，香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Hôm nay cố tình ghé check-in, thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên); 打卡 (check-in)"
+  },
+  {
+    "id": 78,
+    "stars": 4,
+    "zh": "今天特意过来打卡，花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Hôm nay cố tình ghé check-in, ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái); 打卡 (check-in)"
+  },
+  {
+    "id": 79,
+    "stars": 4,
+    "zh": "今天特意过来打卡，青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Hôm nay cố tình ghé check-in, mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá); 打卡 (check-in)"
+  },
+  {
+    "id": 80,
+    "stars": 4,
+    "zh": "今天特意过来打卡，扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Hôm nay cố tình ghé check-in, quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru); 打卡 (check-in)"
+  },
+  {
+    "id": 81,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Tụ tập bạn bè chọn quán này, hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon)"
+  },
+  {
+    "id": 82,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Tụ tập bạn bè chọn quán này, trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm)"
+  },
+  {
+    "id": 83,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Tụ tập bạn bè chọn quán này, món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 84,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Tụ tập bạn bè chọn quán này, khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn)"
+  },
+  {
+    "id": 85,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Tụ tập bạn bè chọn quán này, bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh)"
+  },
+  {
+    "id": 86,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Tụ tập bạn bè chọn quán này, thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo)"
+  },
+  {
+    "id": 87,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Tụ tập bạn bè chọn quán này, thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên)"
+  },
+  {
+    "id": 88,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Tụ tập bạn bè chọn quán này, ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái)"
+  },
+  {
+    "id": 89,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Tụ tập bạn bè chọn quán này, mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá)"
+  },
+  {
+    "id": 90,
+    "stars": 4,
+    "zh": "和朋友聚餐选了这里，扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Tụ tập bạn bè chọn quán này, quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru)"
+  },
+  {
+    "id": 91,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Trưa ngày thường ghé ăn cơm, hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon)"
+  },
+  {
+    "id": 92,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Trưa ngày thường ghé ăn cơm, trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm)"
+  },
+  {
+    "id": 93,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Trưa ngày thường ghé ăn cơm, món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 94,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Trưa ngày thường ghé ăn cơm, khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn)"
+  },
+  {
+    "id": 95,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Trưa ngày thường ghé ăn cơm, bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh)"
+  },
+  {
+    "id": 96,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Trưa ngày thường ghé ăn cơm, thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo)"
+  },
+  {
+    "id": 97,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Trưa ngày thường ghé ăn cơm, thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên)"
+  },
+  {
+    "id": 98,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Trưa ngày thường ghé ăn cơm, ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái)"
+  },
+  {
+    "id": 99,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Trưa ngày thường ghé ăn cơm, mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá)"
+  },
+  {
+    "id": 100,
+    "stars": 4,
+    "zh": "工作日中午过来吃饭，扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru)"
+  },
+  {
+    "id": 101,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon)"
+  },
+  {
+    "id": 102,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm)"
+  },
+  {
+    "id": 103,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 104,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn)"
+  },
+  {
+    "id": 105,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh)"
+  },
+  {
+    "id": 106,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo)"
+  },
+  {
+    "id": 107,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên)"
+  },
+  {
+    "id": 108,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái)"
+  },
+  {
+    "id": 109,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá)"
+  },
+  {
+    "id": 110,
+    "stars": 4,
+    "zh": "刷到很多人推荐就来了，扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru)"
+  },
+  {
+    "id": 111,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，味道很在线，属于闭眼点都不会出错的那种，就是饭点排队有点久。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, wèidào hěn zàixiàn, shǔyú bì yǎn diǎn dōu bù huì chūcuò de nà zhǒng, jiùshì fàndiǎn páiduì yǒudiǎn jiǔ.",
+    "vi": "Tối đi dạo ngang qua ghé thử, hương vị rất chuẩn, thuộc kiểu nhắm mắt gọi cũng không sai, chỉ là giờ cao điểm xếp hàng hơi lâu.",
+    "slang": "在线 (phong độ ổn định); 闭眼点 (gọi bừa cũng ngon)"
+  },
+  {
+    "id": 112,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，整体体验感很棒，酸甜鱿鱼很开胃，扣一星是因为二楼稍微有点热。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, zhěngtǐ tǐyàngǎn hěn bàng, suāntián yóuyú hěn kāiwèi, kòu yī xīng shì yīnwèi èrlóu shāowēi yǒudiǎn rè.",
+    "vi": "Tối đi dạo ngang qua ghé thử, trải nghiệm tổng thể rất ổn, mực xào chua ngọt kích thích vị giác, trừ 1 sao vì tầng 2 hơi nóng chút.",
+    "slang": "体验感 (cảm giác trải nghiệm)"
+  },
+  {
+    "id": 113,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，菜品颜值很高，非常适合小姐妹周末来打卡聊天。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, càipǐn yánzhí hěn gāo, fēicháng shìhé xiǎo jiěmèi zhōumò lái dǎkǎ liáotiān.",
+    "vi": "Tối đi dạo ngang qua ghé thử, món ăn hình thức rất đẹp, cực hợp để hội chị em cuối tuần tới check-in trò chuyện.",
+    "slang": "颜值高 (ngoại hình đẹp); 小姐妹 (hội chị em); 打卡 (check-in)"
+  },
+  {
+    "id": 114,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，分量给得很实在，我这种大胃王都吃饱了，下次试试他们家的海鲜面。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, fènliàng gěi de hěn shízài, wǒ zhè zhǒng dàwèiwáng dōu chībǎo le, xià cì shìshi tāmen jiā de hǎixiān miàn.",
+    "vi": "Tối đi dạo ngang qua ghé thử, khẩu phần cho rất có tâm, người ăn khỏe như tôi cũng no căng, lần sau sẽ thử mì hải sản.",
+    "slang": "实在 (hào phóng, có tâm); 大胃王 (thánh ăn)"
+  },
+  {
+    "id": 115,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，服务员小姐姐态度超好，我刚说口渴就秒送冰水过来，点赞！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, fúwùyuán xiǎojiějiě tàidù chāo hǎo, wǒ gāng shuō kǒukě jiù miǎo sòng bīngshuǐ guòlái, diǎnzàn!",
+    "vi": "Tối đi dạo ngang qua ghé thử, bạn nữ phục vụ thái độ siêu tốt, tôi vừa bảo khát nước là mang ngay nước lạnh tới, thả like!",
+    "slang": "小姐姐 (cách gọi thân mật); 秒送 (mang tới cực nhanh)"
+  },
+  {
+    "id": 116,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，农家小炒肉锅气十足，特别下饭，要是能再多加点肉就更完美了。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, nóngjiā xiǎochǎoròu guōqì shízú, tèbié xiàfàn, yàoshi néng zài duō jiā diǎn ròu jiù gèng wánměi le.",
+    "vi": "Tối đi dạo ngang qua ghé thử, thịt ba chỉ rang cháy cạnh thơm mùi chảo lửa, cực đưa cơm, thêm chút thịt nữa thì hoàn hảo.",
+    "slang": "锅气十足 (thơm mùi lửa chảo)"
+  },
+  {
+    "id": 117,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，香茅辣椒炒水牛肉很入味，肉质很有嚼劲，就是稍微有点辣，能吃辣的冲！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, xiāngmáo làjiāo chǎo shuǐniúròu hěn rùwèi, ròuzhì hěn yǒu jiáojìn, jiùshì shāowēi yǒudiǎn là, néng chī là de chōng!",
+    "vi": "Tối đi dạo ngang qua ghé thử, thịt trâu xào sả ớt rất thấm vị, thịt dai ngon, chỉ là hơi cay một chút, ai ăn cay được thì triển ngay!",
+    "slang": "冲 (triển ngay, tiến lên)"
+  },
+  {
+    "id": 118,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，花园座位很舒服，吹着晚风喝酸梅汤太惬意了，美中不足是蚊子有点多。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, huāyuán zuòwèi hěn shūfu, chuī zhe wǎnfēng hē suānméitāng tài qièyì le, měizhōng-bùzú shì wénzi yǒudiǎn duō.",
+    "vi": "Tối đi dạo ngang qua ghé thử, ghế sân vườn rất thoải mái, hóng gió tối uống nước mơ quá chill, tiếc chút là hơi nhiều muỗi.",
+    "slang": "惬意 (chill, thư thái)"
+  },
+  {
+    "id": 119,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，青菜肉末面汤头很鲜，性价比不错，打工人日常午餐的宝藏选择。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, qīngcài ròumò miàn tāngtóu hěn xiān, xìngjiàbǐ bùcuò, dǎgōngrén rìcháng wǔcān de bǎozàng xuǎnzé.",
+    "vi": "Tối đi dạo ngang qua ghé thử, mì thịt bằm cải xanh nước dùng rất ngọt, giá hợp lý, lựa chọn kho báu cho bữa trưa dân văn phòng.",
+    "slang": "打工人 (dân đi làm/văn phòng); 宝藏 (đáng giá)"
+  },
+  {
+    "id": 120,
+    "stars": 4,
+    "zh": "晚上散步路过进店尝尝，扫码结账很丝滑，不用去柜台排队，就是高峰期上菜稍微慢了两三分钟。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, sǎomǎ jiézhàng hěn sīhuá, bùyòng qù guìtái páiduì, jiùshì gāofēngqī shàngcài shāowēi màn le liǎng sān fēnzhōng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, quét mã tính tiền rất mượt mà, không cần ra quầy xếp hàng, chỉ là giờ cao điểm lên món chậm 2-3 phút.",
+    "slang": "丝滑 (mượt mà, trơn tru)"
+  },
+  {
+    "id": 121,
+    "stars": 3,
+    "zh": "味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm)"
+  },
+  {
+    "id": 122,
+    "stars": 3,
+    "zh": "上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán)"
+  },
+  {
+    "id": 123,
+    "stars": 3,
+    "zh": "装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng)"
+  },
+  {
+    "id": 124,
+    "stars": 3,
+    "zh": "价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật)"
+  },
+  {
+    "id": 125,
+    "stars": 3,
+    "zh": "叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ)"
+  },
+  {
+    "id": 126,
+    "stars": 3,
+    "zh": "番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị)"
+  },
+  {
+    "id": 127,
+    "stars": 3,
+    "zh": "白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào)"
+  },
+  {
+    "id": 128,
+    "stars": 3,
+    "zh": "蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy)"
+  },
+  {
+    "id": 129,
+    "stars": 3,
+    "zh": "桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp)"
+  },
+  {
+    "id": 130,
+    "stars": 3,
+    "zh": "不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ)"
+  },
+  {
+    "id": 131,
+    "stars": 3,
+    "zh": "今天特意过来打卡，味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Hôm nay cố tình ghé check-in, vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm); 打卡 (check-in)"
+  },
+  {
+    "id": 132,
+    "stars": 3,
+    "zh": "今天特意过来打卡，上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Hôm nay cố tình ghé check-in, lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán); 打卡 (check-in)"
+  },
+  {
+    "id": 133,
+    "stars": 3,
+    "zh": "今天特意过来打卡，装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Hôm nay cố tình ghé check-in, trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng); 打卡 (check-in)"
+  },
+  {
+    "id": 134,
+    "stars": 3,
+    "zh": "今天特意过来打卡，价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Hôm nay cố tình ghé check-in, giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật); 打卡 (check-in)"
+  },
+  {
+    "id": 135,
+    "stars": 3,
+    "zh": "今天特意过来打卡，叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Hôm nay cố tình ghé check-in, gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ); 打卡 (check-in)"
+  },
+  {
+    "id": 136,
+    "stars": 3,
+    "zh": "今天特意过来打卡，番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Hôm nay cố tình ghé check-in, canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị); 打卡 (check-in)"
+  },
+  {
+    "id": 137,
+    "stars": 3,
+    "zh": "今天特意过来打卡，白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Hôm nay cố tình ghé check-in, tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào); 打卡 (check-in)"
+  },
+  {
+    "id": 138,
+    "stars": 3,
+    "zh": "今天特意过来打卡，蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Hôm nay cố tình ghé check-in, cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy); 打卡 (check-in)"
+  },
+  {
+    "id": 139,
+    "stars": 3,
+    "zh": "今天特意过来打卡，桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Hôm nay cố tình ghé check-in, bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp); 打卡 (check-in)"
+  },
+  {
+    "id": 140,
+    "stars": 3,
+    "zh": "今天特意过来打卡，不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Hôm nay cố tình ghé check-in, không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ); 打卡 (check-in)"
+  },
+  {
+    "id": 141,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Tụ tập bạn bè chọn quán này, vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm)"
+  },
+  {
+    "id": 142,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Tụ tập bạn bè chọn quán này, lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán)"
+  },
+  {
+    "id": 143,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Tụ tập bạn bè chọn quán này, trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng)"
+  },
+  {
+    "id": 144,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Tụ tập bạn bè chọn quán này, giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật)"
+  },
+  {
+    "id": 145,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Tụ tập bạn bè chọn quán này, gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ)"
+  },
+  {
+    "id": 146,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Tụ tập bạn bè chọn quán này, canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị)"
+  },
+  {
+    "id": 147,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Tụ tập bạn bè chọn quán này, tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào)"
+  },
+  {
+    "id": 148,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Tụ tập bạn bè chọn quán này, cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy)"
+  },
+  {
+    "id": 149,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Tụ tập bạn bè chọn quán này, bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp)"
+  },
+  {
+    "id": 150,
+    "stars": 3,
+    "zh": "和朋友聚餐选了这里，不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Tụ tập bạn bè chọn quán này, không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ)"
+  },
+  {
+    "id": 151,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm)"
+  },
+  {
+    "id": 152,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Trưa ngày thường ghé ăn cơm, lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán)"
+  },
+  {
+    "id": 153,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng)"
+  },
+  {
+    "id": 154,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Trưa ngày thường ghé ăn cơm, giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật)"
+  },
+  {
+    "id": 155,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ)"
+  },
+  {
+    "id": 156,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị)"
+  },
+  {
+    "id": 157,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Trưa ngày thường ghé ăn cơm, tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào)"
+  },
+  {
+    "id": 158,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Trưa ngày thường ghé ăn cơm, cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy)"
+  },
+  {
+    "id": 159,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Trưa ngày thường ghé ăn cơm, bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp)"
+  },
+  {
+    "id": 160,
+    "stars": 3,
+    "zh": "工作日中午过来吃饭，不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Trưa ngày thường ghé ăn cơm, không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ)"
+  },
+  {
+    "id": 161,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm)"
+  },
+  {
+    "id": 162,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán)"
+  },
+  {
+    "id": 163,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng)"
+  },
+  {
+    "id": 164,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật)"
+  },
+  {
+    "id": 165,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ)"
+  },
+  {
+    "id": 166,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị)"
+  },
+  {
+    "id": 167,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào)"
+  },
+  {
+    "id": 168,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy)"
+  },
+  {
+    "id": 169,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp)"
+  },
+  {
+    "id": 170,
+    "stars": 3,
+    "zh": "刷到很多人推荐就来了，不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ)"
+  },
+  {
+    "id": 171,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，味道中规中矩吧，没有网上吹得那么神，顺路吃个便饭还行。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, wèidào zhōngguīzhōngjǔ ba, méiyǒu wǎngshàng chuī de nàme shén, shùnlù chī gè biànfàn hái xíng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, vị bình thường thôi, không thần thánh như trên mạng tâng bốc, tiện đường ghé ăn bữa cơm thì được.",
+    "slang": "吹得神 (tâng bốc quá đà); 中规中矩 (tàm tạm)"
+  },
+  {
+    "id": 172,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，上菜速度有点慢，等得我都有点emo了，好在菜的味道还算过得去。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, shàngcài sùdù yǒudiǎn màn, děng de wǒ dōu yǒudiǎn emo le, hǎozài cài de wèidào hái suàn guòdeqù.",
+    "vi": "Tối đi dạo ngang qua ghé thử, lên món hơi chậm, đợi đến mức tôi hơi tụt cảm xúc luôn, may là vị món ăn cũng tạm chấp nhận.",
+    "slang": "emo (tụt mood, buồn chán)"
+  },
+  {
+    "id": 173,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，装修比较简单，不是那种网红店风格，纯属街坊家常菜水平。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, zhuāngxiū bǐjiào jiǎndān, bùshì nà zhǒng wǎnghóng diàn fēnggé, chúnshǔ jiēfāng jiāchángcài shuǐpíng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, trang trí khá đơn giản, không phải kiểu quán hot trên mạng, thuần túy trình độ cơm nhà bình dân.",
+    "slang": "网红店 (quán nổi tiếng trên mạng)"
+  },
+  {
+    "id": 174,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，价格不算便宜，分量也就一般般，只能说无功无过吧。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, jiàgé bù suàn piányi, fènliàng yě jiù yībānbān, zhǐ néng shuō wúgōng-wúguò ba.",
+    "vi": "Tối đi dạo ngang qua ghé thử, giá không rẻ lắm, khẩu phần cũng bình thường, chỉ có thể nói là không khen không chê.",
+    "slang": "无功无过 (bình bình, không nổi bật)"
+  },
+  {
+    "id": 175,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，叫服务员倒水等了好几分钟才来，高峰期人手明显有点跟不上。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, jiào fúwùyuán dào shuǐ děng le hǎo jǐ fēnzhōng cái lái, gāofēngqī rénshǒu míngxin yǒudiǎn gēn bù shàng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, gọi phục vụ rót nước đợi mấy phút mới tới, giờ cao điểm nhân sự rõ ràng hơi đuối.",
+    "slang": "跟不上 (không theo kịp tiến độ)"
+  },
+  {
+    "id": 176,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，番茄豆腐汤有点淡，重口味星人表示需要自己加点辣椒酱。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, fānqié dòufu tāng yǒudiǎn dàn, zhòngkǒuwèi xīngrén biǎoshì xūyào zìjǐ jiā diǎn làjiāojiàng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, canh trứng cà chua đậu non hơi nhạt, người hệ ăn đậm đà như tôi phải tự thêm tương ớt.",
+    "slang": "重口味星人 (người thích ăn đậm vị)"
+  },
+  {
+    "id": 177,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，白菜炒虾仁虾仁还算新鲜，但白菜炒得稍微有点出水，影响了口感。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, báicài chǎo xiārén xiārén hái suàn xīnxiān, dàn báicài chǎo de shāowēi yǒudiǎn chūshuǐ, yǐngxiǎng le kǒugǎn.",
+    "vi": "Tối đi dạo ngang qua ghé thử, tôm xào cải thảo tôm cũng tươi, nhưng cải xào hơi ra nước nên ảnh hưởng độ giòn ngon.",
+    "slang": "出水 (bị ra nước khi xào)"
+  },
+  {
+    "id": 178,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，蒜蓉青菜油稍微有点多，吃多了容易腻，建议搭配冰绿茶解腻。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, suànróng qīngcài yóu shāowēi yǒudiǎn duō, chī duō le róngyì nì, jiànyì dāpèi bīng lǜchá jiěnì.",
+    "vi": "Tối đi dạo ngang qua ghé thử, cải thìa xào tỏi hơi nhiều dầu mỡ chút, ăn nhiều dễ ngấy, khuyên nên uống kèm trà xanh lạnh.",
+    "slang": "解腻 (giải ngấy)"
+  },
+  {
+    "id": 179,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，桌椅稍微有点旧了，坐久了不太舒服，希望老板赚了钱赶紧升级一下。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, zhuōyǐ shāowēi yǒudiǎn jiù le, zuò jiǔ le bù tài shūfu, xīwàng lǎobǎn zhuàn le qián gǎnjǐn shēngjí yīxià.",
+    "vi": "Tối đi dạo ngang qua ghé thử, bàn ghế hơi cũ rồi, ngồi lâu không thoải mái lắm, mong ông chủ kiếm được tiền mau nâng cấp.",
+    "slang": "升级 (nâng cấp)"
+  },
+  {
+    "id": 180,
+    "stars": 3,
+    "zh": "晚上散步路过进店尝尝，不算踩雷但也没有惊喜，路过肚子饿了可以随便垫垫肚子。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, bù suàn cǎi léi dàn yě méiyǒu jīngxǐ, lùguò dùzi è le kěyǐ suíbiàn diàndian dùzi.",
+    "vi": "Tối đi dạo ngang qua ghé thử, không đến nỗi dẫm mìn nhưng cũng chẳng có bất ngờ, đi ngang đói bụng thì ghé lót dạ tạm được.",
+    "slang": "踩雷 (gặp quán dở); 垫垫肚子 (ăn lót dạ)"
+  },
+  {
+    "id": 181,
+    "stars": 2,
+    "zh": "这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ)"
+  },
+  {
+    "id": 182,
+    "stars": 2,
+    "zh": "地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu)"
+  },
+  {
+    "id": 183,
+    "stars": 2,
+    "zh": "备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ)"
+  },
+  {
+    "id": 184,
+    "stars": 2,
+    "zh": "感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ)"
+  },
+  {
+    "id": 185,
+    "stars": 2,
+    "zh": "饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi)"
+  },
+  {
+    "id": 186,
+    "stars": 2,
+    "zh": "牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống)"
+  },
+  {
+    "id": 187,
+    "stars": 2,
+    "zh": "要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood)"
+  },
+  {
+    "id": 188,
+    "stars": 2,
+    "zh": "结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội)"
+  },
+  {
+    "id": 189,
+    "stars": 2,
+    "zh": "邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề)"
+  },
+  {
+    "id": 190,
+    "stars": 2,
+    "zh": "涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị)"
+  },
+  {
+    "id": 191,
+    "stars": 2,
+    "zh": "今天特意过来打卡，这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Hôm nay cố tình ghé check-in, lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ); 打卡 (check-in)"
+  },
+  {
+    "id": 192,
+    "stars": 2,
+    "zh": "今天特意过来打卡，地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Hôm nay cố tình ghé check-in, dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu); 打卡 (check-in)"
+  },
+  {
+    "id": 193,
+    "stars": 2,
+    "zh": "今天特意过来打卡，备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Hôm nay cố tình ghé check-in, đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ); 打卡 (check-in)"
+  },
+  {
+    "id": 194,
+    "stars": 2,
+    "zh": "今天特意过来打卡，感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Hôm nay cố tình ghé check-in, cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ); 打卡 (check-in)"
+  },
+  {
+    "id": 195,
+    "stars": 2,
+    "zh": "今天特意过来打卡，饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Hôm nay cố tình ghé check-in, giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi); 打卡 (check-in)"
+  },
+  {
+    "id": 196,
+    "stars": 2,
+    "zh": "今天特意过来打卡，牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Hôm nay cố tình ghé check-in, thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống); 打卡 (check-in)"
+  },
+  {
+    "id": 197,
+    "stars": 2,
+    "zh": "今天特意过来打卡，要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Hôm nay cố tình ghé check-in, gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood); 打卡 (check-in)"
+  },
+  {
+    "id": 198,
+    "stars": 2,
+    "zh": "今天特意过来打卡，结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Hôm nay cố tình ghé check-in, lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội); 打卡 (check-in)"
+  },
+  {
+    "id": 199,
+    "stars": 2,
+    "zh": "今天特意过来打卡，邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Hôm nay cố tình ghé check-in, bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề); 打卡 (check-in)"
+  },
+  {
+    "id": 200,
+    "stars": 2,
+    "zh": "今天特意过来打卡，涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Hôm nay cố tình ghé check-in, thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị); 打卡 (check-in)"
+  },
+  {
+    "id": 201,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Tụ tập bạn bè chọn quán này, lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ)"
+  },
+  {
+    "id": 202,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Tụ tập bạn bè chọn quán này, dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu)"
+  },
+  {
+    "id": 203,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Tụ tập bạn bè chọn quán này, đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ)"
+  },
+  {
+    "id": 204,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Tụ tập bạn bè chọn quán này, cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ)"
+  },
+  {
+    "id": 205,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Tụ tập bạn bè chọn quán này, giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi)"
+  },
+  {
+    "id": 206,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Tụ tập bạn bè chọn quán này, thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống)"
+  },
+  {
+    "id": 207,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Tụ tập bạn bè chọn quán này, gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood)"
+  },
+  {
+    "id": 208,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Tụ tập bạn bè chọn quán này, lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội)"
+  },
+  {
+    "id": 209,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Tụ tập bạn bè chọn quán này, bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề)"
+  },
+  {
+    "id": 210,
+    "stars": 2,
+    "zh": "和朋友聚餐选了这里，涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Tụ tập bạn bè chọn quán này, thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị)"
+  },
+  {
+    "id": 211,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Trưa ngày thường ghé ăn cơm, lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ)"
+  },
+  {
+    "id": 212,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Trưa ngày thường ghé ăn cơm, dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu)"
+  },
+  {
+    "id": 213,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ)"
+  },
+  {
+    "id": 214,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Trưa ngày thường ghé ăn cơm, cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ)"
+  },
+  {
+    "id": 215,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Trưa ngày thường ghé ăn cơm, giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi)"
+  },
+  {
+    "id": 216,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống)"
+  },
+  {
+    "id": 217,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Trưa ngày thường ghé ăn cơm, gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood)"
+  },
+  {
+    "id": 218,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Trưa ngày thường ghé ăn cơm, lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội)"
+  },
+  {
+    "id": 219,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Trưa ngày thường ghé ăn cơm, bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề)"
+  },
+  {
+    "id": 220,
+    "stars": 2,
+    "zh": "工作日中午过来吃饭，涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Trưa ngày thường ghé ăn cơm, thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị)"
+  },
+  {
+    "id": 221,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ)"
+  },
+  {
+    "id": 222,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu)"
+  },
+  {
+    "id": 223,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ)"
+  },
+  {
+    "id": 224,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ)"
+  },
+  {
+    "id": 225,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi)"
+  },
+  {
+    "id": 226,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống)"
+  },
+  {
+    "id": 227,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood)"
+  },
+  {
+    "id": 228,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội)"
+  },
+  {
+    "id": 229,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề)"
+  },
+  {
+    "id": 230,
+    "stars": 2,
+    "zh": "刷到很多人推荐就来了，涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị)"
+  },
+  {
+    "id": 231,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，这次体验真的有点拉胯，上菜慢不说，端上来的时候菜都快凉了。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, zhè cì tǐyàn zhēnde yǒudiǎn lā kuà, shàngcài màn bù shuō, duān shànglái de shíhou cài dōu kuài liáng le.",
+    "vi": "Tối đi dạo ngang qua ghé thử, lần trải nghiệm này thật sự hơi tệ, lên món chậm đã đành, bưng ra thì món nguội ngắt rồi.",
+    "slang": "拉胯 (yếu kém, tụt phong độ)"
+  },
+  {
+    "id": 232,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，地上洒了汤半天没人擦，走路差点滑倒，卫生管理太差劲了。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, dìshàng sǎ le tāng bàntiān méi rén cā, zǒulù chàdiǎn huádǎo, wèishēng guǎnlǐ tài chàjìn le.",
+    "vi": "Tối đi dạo ngang qua ghé thử, dưới sàn đổ canh cả buổi không ai lau, đi suýt trượt ngã, quản lý vệ sinh quá kém.",
+    "slang": "半天 (cả buổi, rất lâu)"
+  },
+  {
+    "id": 233,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，备注了不要香菜还是给我放了一大把，真的栓Q，挑香菜挑到怀疑人生。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, bèizhù le bùyào xiāngcài háishì gěi wǒ fàng le yī dà bǎ, zhēnde shuān Q, tiāo xiāngcài tiāo dào huáiyí rénshēng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, đã ghi chú không rau mùi mà vẫn cho cả nắm, cạn lời thật sự, nhặt rau mùi đến nghi ngờ nhân sinh.",
+    "slang": "栓Q (cạn lời/bất lực); 怀疑人生 (ngán ngẩm tột độ)"
+  },
+  {
+    "id": 234,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，感觉有点像价格刺客，几片肉卖这么贵，性价比太低了，不会回购。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, gǎnjué yǒudiǎn xiàng jiàgé cìkè, jǐ piàn ròu mài zhème guì, xìngjiàbǐ tài dī le, bù huì huígòu.",
+    "vi": "Tối đi dạo ngang qua ghé thử, cảm giác hơi giống sát thủ giá cả, vài miếng thịt bán đắt thế, ngon-bổ-rẻ quá thấp, không quay lại.",
+    "slang": "价格刺客 (món đắt bất ngờ); 回购 (quay lại ủng hộ)"
+  },
+  {
+    "id": 235,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，饭点等了四十多分钟才吃上第一口，饿得我前胸贴后背，太劝退了！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, fàndiǎn děng le sìshí duō fēnzhōng cái chī shàng dì yī kǒu, è de wǒ qiánxiōng tiē hòubèi, tài quàn tuì le!",
+    "vi": "Tối đi dạo ngang qua ghé thử, giờ ăn đợi hơn 40 phút mới được ăn miếng đầu tiên, đói meo cả bụng, quá mất cảm tình!",
+    "slang": "劝退 (làm khách nản lòng bỏ đi)"
+  },
+  {
+    "id": 236,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，牛肉面里的牛肉少得可怜，全靠面条撑场面，有点失望。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, niúròumiàn lǐ de niúròu shǎo de kělián, quán kào miàntiáo chēng chǎngmiàn, yǒudiǎn shīwàng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, thịt bò trong mì ít đến đáng thương, toàn lấy mì sợi gánh đội hình, hơi thất vọng.",
+    "slang": "撑场面 (gánh đội, lấp chỗ trống)"
+  },
+  {
+    "id": 237,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，要的冰可乐结果送来常温的，口渴的时候喝一口简直心凉半截。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, yào de bīng kělè jiéguǒ sònglái chángwēn de, kǒukě de shíhou hē yī kǒu jiǎnzhí xīn liáng bànjié.",
+    "vi": "Tối đi dạo ngang qua ghé thử, gọi Coca lạnh mà mang ra chai nguội ngắt, lúc đang khát uống một ngụm mà tụt hết cảm xúc.",
+    "slang": "心凉半截 (hụt hẫng, tụt mood)"
+  },
+  {
+    "id": 238,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，结账的时候半天算不清零钱，效率低到让人抓狂。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, jiézhàng de shíhou bàntiān suàn bù qīng língqián, xiàolǜ dī dào ràng rén zhuākuáng.",
+    "vi": "Tối đi dạo ngang qua ghé thử, lúc tính tiền cả buổi không tính nổi tiền thừa, hiệu suất thấp đến phát điên.",
+    "slang": "抓狂 (phát điên, bực bội)"
+  },
+  {
+    "id": 239,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，邻桌打碎了杯子，服务员过好久才慢悠悠来扫，服务意识太弱了。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, línzhuō dǎsuì le bēizi, fúwùyuán guò hǎojiǔ cái mànyōuyōu lái sǎo, fúwù yìshí tài ruò le.",
+    "vi": "Tối đi dạo ngang qua ghé thử, bàn bên làm vỡ ly mà phục vụ đợi mãi mới thong thả tới quét, ý thức phục vụ quá kém.",
+    "slang": "慢悠悠 (thong thả, lề mề)"
+  },
+  {
+    "id": 240,
+    "stars": 2,
+    "zh": "晚上散步路过进店尝尝，涮水牛肉老得嚼不动，牙口不好的千万别点，纯纯浪费钱。",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, shuàn shuǐniúròu lǎo de jiáo bù dòng, yákǒu bù hǎo de qiānwàn bié diǎn, chúnchún làngfèi qián.",
+    "vi": "Tối đi dạo ngang qua ghé thử, thịt trâu nhúng dai nhách nhai không nổi, ai răng yếu đừng dại gọi, thuần túy phí tiền.",
+    "slang": "纯纯 (thuần túy, đích thị)"
+  },
+  {
+    "id": 241,
+    "stars": 1,
+    "zh": "彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực)"
+  },
+  {
+    "id": 242,
+    "stars": 1,
+    "zh": "发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời)"
+  },
+  {
+    "id": 243,
+    "stars": 1,
+    "zh": "杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao)"
+  },
+  {
+    "id": 244,
+    "stars": 1,
+    "zh": "等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng)"
+  },
+  {
+    "id": 245,
+    "stars": 1,
+    "zh": "菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán)"
+  },
+  {
+    "id": 246,
+    "stars": 1,
+    "zh": "桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại)"
+  },
+  {
+    "id": 247,
+    "stars": 1,
+    "zh": "点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa)"
+  },
+  {
+    "id": 248,
+    "stars": 1,
+    "zh": "全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm)"
+  },
+  {
+    "id": 249,
+    "stars": 1,
+    "zh": "海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao)"
+  },
+  {
+    "id": 250,
+    "stars": 1,
+    "zh": "扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay)"
+  },
+  {
+    "id": 251,
+    "stars": 1,
+    "zh": "今天特意过来打卡，彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Hôm nay cố tình ghé check-in, dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực); 打卡 (check-in)"
+  },
+  {
+    "id": 252,
+    "stars": 1,
+    "zh": "今天特意过来打卡，发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Hôm nay cố tình ghé check-in, gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời); 打卡 (check-in)"
+  },
+  {
+    "id": 253,
+    "stars": 1,
+    "zh": "今天特意过来打卡，杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Hôm nay cố tình ghé check-in, ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao); 打卡 (check-in)"
+  },
+  {
+    "id": 254,
+    "stars": 1,
+    "zh": "今天特意过来打卡，等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Hôm nay cố tình ghé check-in, đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng); 打卡 (check-in)"
+  },
+  {
+    "id": 255,
+    "stars": 1,
+    "zh": "今天特意过来打卡，菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Hôm nay cố tình ghé check-in, món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán); 打卡 (check-in)"
+  },
+  {
+    "id": 256,
+    "stars": 1,
+    "zh": "今天特意过来打卡，桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Hôm nay cố tình ghé check-in, bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại); 打卡 (check-in)"
+  },
+  {
+    "id": 257,
+    "stars": 1,
+    "zh": "今天特意过来打卡，点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Hôm nay cố tình ghé check-in, lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa); 打卡 (check-in)"
+  },
+  {
+    "id": 258,
+    "stars": 1,
+    "zh": "今天特意过来打卡，全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Hôm nay cố tình ghé check-in, suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm); 打卡 (check-in)"
+  },
+  {
+    "id": 259,
+    "stars": 1,
+    "zh": "今天特意过来打卡，海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Hôm nay cố tình ghé check-in, hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao); 打卡 (check-in)"
+  },
+  {
+    "id": 260,
+    "stars": 1,
+    "zh": "今天特意过来打卡，扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Jīntiān tèyì guòlái dǎkǎ, sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Hôm nay cố tình ghé check-in, hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay); 打卡 (check-in)"
+  },
+  {
+    "id": 261,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Tụ tập bạn bè chọn quán này, dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực)"
+  },
+  {
+    "id": 262,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Tụ tập bạn bè chọn quán này, gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời)"
+  },
+  {
+    "id": 263,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Tụ tập bạn bè chọn quán này, ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao)"
+  },
+  {
+    "id": 264,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Tụ tập bạn bè chọn quán này, đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng)"
+  },
+  {
+    "id": 265,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Tụ tập bạn bè chọn quán này, món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán)"
+  },
+  {
+    "id": 266,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Tụ tập bạn bè chọn quán này, bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại)"
+  },
+  {
+    "id": 267,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Tụ tập bạn bè chọn quán này, lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa)"
+  },
+  {
+    "id": 268,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Tụ tập bạn bè chọn quán này, suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm)"
+  },
+  {
+    "id": 269,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Tụ tập bạn bè chọn quán này, hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao)"
+  },
+  {
+    "id": 270,
+    "stars": 1,
+    "zh": "和朋友聚餐选了这里，扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Hé péngyou jùcān xuǎn le zhèlǐ, sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Tụ tập bạn bè chọn quán này, hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay)"
+  },
+  {
+    "id": 271,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Trưa ngày thường ghé ăn cơm, dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực)"
+  },
+  {
+    "id": 272,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Trưa ngày thường ghé ăn cơm, gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời)"
+  },
+  {
+    "id": 273,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Trưa ngày thường ghé ăn cơm, ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao)"
+  },
+  {
+    "id": 274,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Trưa ngày thường ghé ăn cơm, đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng)"
+  },
+  {
+    "id": 275,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Trưa ngày thường ghé ăn cơm, món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán)"
+  },
+  {
+    "id": 276,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Trưa ngày thường ghé ăn cơm, bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại)"
+  },
+  {
+    "id": 277,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Trưa ngày thường ghé ăn cơm, lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa)"
+  },
+  {
+    "id": 278,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Trưa ngày thường ghé ăn cơm, suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm)"
+  },
+  {
+    "id": 279,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Trưa ngày thường ghé ăn cơm, hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao)"
+  },
+  {
+    "id": 280,
+    "stars": 1,
+    "zh": "工作日中午过来吃饭，扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Gōngzuòrì zhōngwǔ guòlái chīfàn, sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Trưa ngày thường ghé ăn cơm, hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay)"
+  },
+  {
+    "id": 281,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực)"
+  },
+  {
+    "id": 282,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời)"
+  },
+  {
+    "id": 283,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao)"
+  },
+  {
+    "id": 284,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng)"
+  },
+  {
+    "id": 285,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán)"
+  },
+  {
+    "id": 286,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại)"
+  },
+  {
+    "id": 287,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa)"
+  },
+  {
+    "id": 288,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm)"
+  },
+  {
+    "id": 289,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao)"
+  },
+  {
+    "id": 290,
+    "stars": 1,
+    "zh": "刷到很多人推荐就来了，扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Shuā dào hěnduō rén tuījiàn jiù lái le, sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Lướt thấy nhiều người giới thiệu nên tới, hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay)"
+  },
+  {
+    "id": 291,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，彻底踩雷！大家快避雷这家店，服务态度差到极点，花钱找罪受！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, chèdǐ cǎi léi! Dàjiā kuài bì léi zhè jiā diàn, fúwù tàidù chà dào jídiǎn, huā qián zhǎo zuì shòu!",
+    "vi": "Tối đi dạo ngang qua ghé thử, dẫm phải mìn toàn tập! Mọi người mau tránh xa quán này, phục vụ tệ cực điểm, bỏ tiền mua bực!",
+    "slang": "踩雷 (dẫm mìn); 避雷 (tránh xa); 花钱找罪受 (bỏ tiền mua bực)"
+  },
+  {
+    "id": 292,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，发生大无语事件，结账竟然算错钱，催了三遍才退差价，一生黑！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, fāshēng dà wúyǔ shìjiàn, jiézhàng jìngrán suàncuò qián, cuī le sān biàn cái tuì chājià, yīshēng hēi!",
+    "vi": "Tối đi dạo ngang qua ghé thử, gặp chuyện cạn lời hết sức, tính tiền lại tính sai, giục 3 lần mới trả lại tiền thừa, cạch mặt cả đời!",
+    "slang": "大无语事件 (chuyện cạn lời); 一生黑 (cạch mặt suốt đời)"
+  },
+  {
+    "id": 293,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，杯子打碎在地上一直没人清理，差点扎到脚，太不负责任了，差评！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, bēizi dǎsuì zài dìshàng yīzhí méi rén qīnglǐ, chàdiǎn zhā dào jiǎo, tài bù fùzérèn le, chàpíng!",
+    "vi": "Tối đi dạo ngang qua ghé thử, ly vỡ dưới sàn mãi không ai dọn, suýt đâm vào chân, quá vô trách nhiệm, đánh giá 1 sao!",
+    "slang": "差评 (đánh giá tệ 1 sao)"
+  },
+  {
+    "id": 294,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，等了一个小时菜还没上齐，连句道歉都没有，简直离谱到家了！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, děng le yīgè xiǎoshí cài hái méi shàng qí, lián jù dàoqiàn dōu méiyǒu, jiǎnzhí lípǔ dào jiā le!",
+    "vi": "Tối đi dạo ngang qua ghé thử, đợi 1 tiếng đồng hồ món vẫn chưa lên đủ, đến một câu xin lỗi cũng không có, vô lý hết chỗ nói!",
+    "slang": "离谱到家 (vô lý hết sức tưởng tượng)"
+  },
+  {
+    "id": 295,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，菜咸得像打翻了盐罐子，根本没法下咽，吃了一口直接吐了，快跑！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, cài xián de xiàng dǎfān le yán guànzi, gēnběn méifǎ xiàyàn, chī le yī kǒu zhíjiē tǔ le, kuài pǎo!",
+    "vi": "Tối đi dạo ngang qua ghé thử, món mặn như làm đổ cả hũ muối, không nuốt nổi, ăn một miếng nhổ ra luôn, chạy ngay đi mọi người!",
+    "slang": "快跑 (chạy lẹ đi – lời cảnh báo đừng vào quán)"
+  },
+  {
+    "id": 296,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，桌子油腻腻的没擦干净，苍蝇飞来飞去，卫生堪忧，再也不来了！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, zhuōzi yóunìnì de méi cā gānjìng, cāngying fēi lái fēi qù, wèishēng kānyōu, zài yě bù lái le!",
+    "vi": "Tối đi dạo ngang qua ghé thử, bàn dính đầy dầu mỡ chưa lau sạch, ruồi bay qua bay lại, vệ sinh đáng báo động, không bao giờ quay lại!",
+    "slang": "卫生堪忧 (vệ sinh đáng lo ngại)"
+  },
+  {
+    "id": 297,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，点单时说有货，等了半小时跑来说没食材了，把顾客当猴耍呢？",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, diǎndān shí shuō yǒu huò, děng le bàn xiǎoshí pǎo lái shuō méi shícái le, bǎ gùkè dāng hóu shuǎ ne?",
+    "vi": "Tối đi dạo ngang qua ghé thử, lúc gọi món bảo còn hàng, đợi nửa tiếng chạy ra bảo hết nguyên liệu rồi, coi khách như trò đùa à?",
+    "slang": "当猴耍 (coi như trò đùa)"
+  },
+  {
+    "id": 298,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，全程黑脸服务，叫倒杯水像欠了他几百万一样，谁来谁后悔！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, quánchéng hēiliǎn fúwù, jiào dào bēi shuǐ xiàng qiàn le tā jǐ bǎiwàn yīyàng, shuí lái shuí hòuhuǐ!",
+    "vi": "Tối đi dạo ngang qua ghé thử, suốt buổi mặt hầm hầm phục vụ, gọi rót ly nước như nợ anh ta mấy triệu tệ, ai tới người nấy hối hận!",
+    "slang": "黑脸 (mặt nặng mày nhẹ, thái độ lồi lõm)"
+  },
+  {
+    "id": 299,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，海鲜一点都不新鲜，吃完回去肚子疼了一晚上，必须给一星警告！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, hǎixiān yīdiǎn dōu bù xīnxiān, chī wán huíqù dùzi téng le yī wǎnshàng, bìxū gěi yī xīng jǐnggào!",
+    "vi": "Tối đi dạo ngang qua ghé thử, hải sản không tươi chút nào, ăn xong về đau bụng cả đêm, bắt buộc phải cho 1 sao cảnh báo!",
+    "slang": "一星警告 (cảnh báo 1 sao)"
+  },
+  {
+    "id": 300,
+    "stars": 1,
+    "zh": "晚上散步路过进店尝尝，扫码支付系统半天搞不好，态度还极其恶劣，直接拉黑名单！",
+    "pinyin": "Wǎnshàng sànbù lùguò jìn diàn chángchang, sǎomǎ zhīfù xìtǒng bàntiān gǎo bù hǎo, tàidù hái jíqí èliè, zhíjiē lāhēi míngdān!",
+    "vi": "Tối đi dạo ngang qua ghé thử, hệ thống quét mã thanh toán cả buổi không xong, thái độ còn cực kỳ tồi tệ, cho thẳng vào danh sách đen!",
+    "slang": "拉黑名单 (cho vào sổ đen / tẩy chay)"
+  }
+]

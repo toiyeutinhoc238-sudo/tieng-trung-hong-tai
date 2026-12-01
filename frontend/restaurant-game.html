@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Quản Lý Nhà Hàng (餐厅经理) | Tiếng Trung HongTai</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+  <link rel="stylesheet" href="./src/restaurant_game.css">
+</head>
+<body class="rs-body on-title">
+  <!-- 0. MÀN HÌNH CHỜ (TITLE SCREEN) -->
+  <section class="rs-title" id="rs-title">
+    <a href="/shop-games.html" class="rs-title-home"><i class="fa-solid fa-arrow-left"></i> Kệ game</a>
+    <div class="rs-title-card">
+      <div class="rs-title-badge">🔥 PHIÊN BẢN V4 · 2 TẦNG &amp; SÂN VƯỜN</div>
+      <div class="rs-title-zh">餐厅经理</div>
+      <div class="rs-title-pin">Cāntīng Jīnglǐ</div>
+      <h1 class="rs-title-vi">Quản Lý Nhà Hàng</h1>
+      <p class="rs-title-sub">Đón nhóm khách · Thực đơn theo cấp · Bếp &amp; Sân vườn · Thu ngân 3 hình thức · 300 Đánh giá Gen Z Trung Quốc</p>
+      <div class="rs-title-progress" id="rs-title-progress"></div>
+      <div class="rs-title-actions">
+        <button type="button" class="rs-btn-start" id="btn-rs-start">
+          <span class="zh" id="rs-start-zh">开始营业</span>
+          <span id="rs-start-vi">Vào nhà hàng</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+        <button type="button" class="rs-btn-sub" id="btn-rs-guide">📖 Hướng dẫn</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. KHUNG GAME CHÍNH -->
+  <div class="rs-app" id="rs-app">
+    <!-- TOP HUD (7 thông số chuẩn V4 - không thanh năng lượng) -->
+    <header class="rs-hud">
+      <div class="rs-hud-group left">
+        <button type="button" class="rs-hud-iconbtn" id="btn-rs-home" title="Về màn hình chính"><i class="fa-solid fa-house"></i></button>
+        <div class="rs-brand-pill" title="Quản lý nhà hàng">
+          <span class="rs-chef-ico">👨‍🍳</span>
+          <span class="zh">餐厅经理</span>
+        </div>
+        <button type="button" class="rs-stat-pill lv" id="btn-rs-level" title="Cấp độ & EXP">
+          <span>⭐</span><b id="hud-lv">Lv.1</b>
+        </button>
+        <button type="button" class="rs-stat-pill money" id="btn-rs-money" title="Số tiền hiện có — bấm để vào Cửa hàng">
+          <span>🪙</span><b id="hud-money">1,200</b><span class="plus">+</span>
+        </button>
+      </div>
+
+      <div class="rs-hud-group right">
+        <button type="button" class="rs-stat-pill rating" id="btn-rs-reviews" title="Xem bảng đánh giá 1–5 sao (300 mẫu Gen Z)">
+          <span>★</span><b id="hud-rating">5.0</b>
+        </button>
+        <button type="button" class="rs-stat-pill hot" id="btn-rs-hot" title="Độ Hot tích lũy & Bậc hiện tại">
+          <span>🔥</span><b id="hud-hot">0</b>
+        </button>
+        <div class="rs-stat-pill clock" title="Ngày & đồng hồ giờ mở cửa">
+          <b class="zh" id="hud-day">第1天</b>
+          <span id="hud-time">09:00</span>
+        </div>
+        <button type="button" class="rs-open-btn closed" id="btn-rs-toggle" title="Mở cửa / Đóng cửa kết thúc ngày">
+          <span class="zh" id="hud-open-zh">准备中</span>
+          <small id="hud-open-vi">Mở cửa</small>
+        </button>
+        <button type="button" class="rs-hud-iconbtn" id="btn-rs-pinyin" title="Bật / Tắt Pinyin">拼</button>
+        <button type="button" class="rs-hud-iconbtn" id="btn-rs-sound" title="Bật / Tắt âm thanh"><i class="fa-solid fa-volume-high"></i></button>
+      </div>
+    </header>
+
+    <!-- ORDER BAR (Thanh theo dõi đơn hàng gom theo từng bàn) -->
+    <section class="rs-orderbar" aria-label="Thanh theo dõi đơn hàng">
+      <div class="rs-ob-head">
+        <span>📋</span>
+        <b class="zh">订单</b>
+        <small id="ob-count">(0)</small>
+      </div>
+      <button type="button" class="rs-ob-arrow" id="ob-left" aria-label="Cuộn trái"><i class="fa-solid fa-chevron-left"></i></button>
+      <div class="rs-ob-list" id="ob-list">
+        <div class="rs-ob-empty">Chưa có đơn hàng — bấm <b>Mở cửa</b> ở góc trên phải để đón khách!</div>
+      </div>
+      <button type="button" class="rs-ob-arrow" id="ob-right" aria-label="Cuộn phải"><i class="fa-solid fa-chevron-right"></i></button>
+    </section>
+
+    <!-- MAIN ISOMETRIC STAGE (2 tầng + Sân vườn) -->
+    <main class="rs-stage-wrap" id="rs-stage-wrap">
+      <div class="rs-stage view-all" id="rs-stage">
+        <img class="rs-stage-bg" src="/assets/restaurant_stage_bg.jpg" alt="Bản đồ nhà hàng 2 tầng và sân vườn" draggable="false">
+
+        <!-- Khu rửa chén 洗碗区 -->
+        <button type="button" class="rs-hotspot rs-dishwash" id="hs-dishwash" title="Khu rửa chén (洗碗区)">
+          <span class="hs-ico">🧼</span>
+          <span class="hs-tag zh">洗碗区</span>
+          <span class="hs-badge" id="dishwash-count" hidden>0</span>
+        </button>
+
+        <!-- Khu bếp đang nấu -->
+        <div class="rs-hotspot rs-kitchen" id="hs-kitchen">
+          <span class="rs-chef-anim" id="kitchen-chef">👨‍🍳</span>
+          <span class="rs-kitchen-fire" id="kitchen-fire" hidden>🔥</span>
+        </div>
+
+        <!-- Khu nhận hàng mặt tiền -->
+        <button type="button" class="rs-hotspot rs-delivery" id="hs-delivery" hidden title="Nhận kiện hàng nhập kho">
+          <span class="rs-bubble delivery">📦</span>
+          <span class="hs-tag">Nhận hàng</span>
+        </button>
+
+        <!-- Lối vào & Hàng chờ nhóm khách (Không đếm ngược) -->
+        <div class="rs-entrance" id="rs-entrance"></div>
+
+        <!-- Lớp 20 bàn ăn (Tầng 1, Tầng 2, Sân vườn) -->
+        <div class="rs-tables-layer" id="rs-tables-layer"></div>
+
+        <!-- Lớp sự cố sàn nhà (Bể ly 💥 / Lau sàn 🧹) -->
+        <div class="rs-incidents-layer" id="rs-incidents-layer"></div>
+
+        <!-- Lớp nhân vật & hiệu ứng nổi -->
+        <div class="rs-fx-layer" id="rs-fx-layer"></div>
+      </div>
+
+      <!-- Chuyển góc nhìn nhanh: Toàn cảnh / 1F / 2F / Sân vườn -->
+      <div class="rs-view-tabs" id="rs-view-tabs">
+        <button type="button" class="rs-vtab active" data-view="all">🗺️ Toàn cảnh</button>
+        <button type="button" class="rs-vtab" data-view="1F">1F · Tầng 1</button>
+        <button type="button" class="rs-vtab" data-view="2F">2F · Tầng 2</button>
+        <button type="button" class="rs-vtab" data-view="garden">🌿 Sân vườn</button>
+      </div>
+    </main>
+
+    <!-- BOTTOM TOOLBAR (Cố định đúng 7 nút chuẩn V4 & mockup) -->
+    <footer class="rs-dock" id="rs-dock">
+      <button type="button" class="rs-dock-btn" data-panel="shop">
+        <span class="db-ico">🏪</span>
+        <span class="db-lbl">Cửa hàng</span>
+        <small class="zh">商店</small>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="warehouse">
+        <span class="db-ico">📦</span>
+        <span class="db-lbl">Nhập kho</span>
+        <small class="zh">仓库</small>
+        <span class="db-dot" id="dot-warehouse" hidden>!</span>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="menu">
+        <span class="db-ico">🍽️</span>
+        <span class="db-lbl">Thực đơn</span>
+        <small class="zh">菜单</small>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="handbook">
+        <span class="db-ico">📖</span>
+        <span class="db-lbl">Sổ tay</span>
+        <small class="zh">图鉴</small>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="staff">
+        <span class="db-ico">👥</span>
+        <span class="db-lbl">Nhân viên</span>
+        <small class="zh">员工</small>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="upgrade">
+        <span class="db-ico">⬆️</span>
+        <span class="db-lbl">Nâng cấp</span>
+        <small class="zh">升级</small>
+      </button>
+      <button type="button" class="rs-dock-btn" data-panel="tasks">
+        <span class="db-ico">📋</span>
+        <span class="db-lbl">Nhiệm vụ</span>
+        <small class="zh">任务</small>
+        <span class="db-dot" id="dot-tasks" hidden>!</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- MODAL CHUNG -->
+  <div class="rs-modal" id="rs-modal" hidden>
+    <div class="rs-modal-card" id="rs-modal-card">
+      <div class="rs-modal-head">
+        <h3 id="rs-modal-title">Tiêu đề</h3>
+        <button type="button" class="rs-modal-close" id="rs-modal-close" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="rs-modal-body" id="rs-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="rs-toasts" id="rs-toasts"></div>
+
+  <script type="module" src="./src/restaurant_game.js"></script>
+</body>
+</html>

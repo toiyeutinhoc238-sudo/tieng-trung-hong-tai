@@ -1,0 +1,708 @@
+[
+  {
+    "id": "DISH_01",
+    "vi": "Trứng xào cà chua",
+    "zh": "西红柿炒鸡蛋",
+    "pinyin": "xīhóngshì chǎo jīdàn",
+    "icon": "🍅",
+    "ingredients": [
+      {
+        "id": "ING_05",
+        "name": "Trứng gà",
+        "qty": 2
+      },
+      {
+        "id": "ING_06",
+        "name": "Cà chua",
+        "qty": 2
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)",
+      "Không cà chua (不要西红柿)"
+    ],
+    "addOpts": [
+      "Thêm trứng (+1p / +¥6)"
+    ],
+    "cookTime": 8,
+    "cost": 15,
+    "price": 28,
+    "unlockLv": 1
+  },
+  {
+    "id": "DISH_02",
+    "vi": "Cơm chiên trứng",
+    "zh": "蛋炒饭",
+    "pinyin": "dànchǎofàn",
+    "icon": "🍳",
+    "ingredients": [
+      {
+        "id": "ING_16",
+        "name": "Cơm trắng",
+        "qty": 1
+      },
+      {
+        "id": "ING_05",
+        "name": "Trứng gà",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm ba chỉ (+1p / +¥18)",
+      "Thêm tôm (+1p / +¥28)"
+    ],
+    "cookTime": 7,
+    "cost": 7,
+    "price": 18,
+    "unlockLv": 1
+  },
+  {
+    "id": "DISH_04",
+    "vi": "Cải thìa xào tỏi",
+    "zh": "蒜蓉青菜",
+    "pinyin": "suànróng qīngcài",
+    "icon": "🌶️",
+    "ingredients": [
+      {
+        "id": "ING_07",
+        "name": "Cải thìa",
+        "qty": 2
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không tỏi (不要蒜)"
+    ],
+    "addOpts": [
+      "Thêm nấm hương (+1p / +¥10)"
+    ],
+    "cookTime": 6,
+    "cost": 7,
+    "price": 16,
+    "unlockLv": 2
+  },
+  {
+    "id": "DISH_03",
+    "vi": "Mì thịt bằm cải xanh",
+    "zh": "青菜肉末面",
+    "pinyin": "qīngcài ròumò miàn",
+    "icon": "🍜",
+    "ingredients": [
+      {
+        "id": "ING_15",
+        "name": "Mì sợi tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_01",
+        "name": "Thịt ba chỉ",
+        "qty": 1
+      },
+      {
+        "id": "ING_07",
+        "name": "Cải thìa",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)",
+      "Không cải thìa (不要青菜)"
+    ],
+    "addOpts": [
+      "Thêm trứng (+1p / +¥6)",
+      "Thêm thịt bò (+1p / +¥25)"
+    ],
+    "cookTime": 10,
+    "cost": 21,
+    "price": 38,
+    "unlockLv": 4
+  },
+  {
+    "id": "DISH_05",
+    "vi": "Đậu phụ sốt Tứ Xuyên",
+    "zh": "麻婆豆腐",
+    "pinyin": "mápó dòufu",
+    "icon": "🍗",
+    "ingredients": [
+      {
+        "id": "ING_10",
+        "name": "Đậu phụ non",
+        "qty": 2
+      },
+      {
+        "id": "ING_01",
+        "name": "Thịt ba chỉ",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không cay (不要辣)",
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm thịt bò (+1p / +¥25)"
+    ],
+    "cookTime": 12,
+    "cost": 25,
+    "price": 45,
+    "unlockLv": 6
+  },
+  {
+    "id": "DISH_06",
+    "vi": "Mì bò hầm Đài Loan",
+    "zh": "红烧牛肉面",
+    "pinyin": "hóngshāo niúròumiàn",
+    "icon": "🥩",
+    "ingredients": [
+      {
+        "id": "ING_15",
+        "name": "Mì sợi tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_03",
+        "name": "Thịt bò thái lát",
+        "qty": 2
+      },
+      {
+        "id": "ING_07",
+        "name": "Cải thìa",
+        "qty": 1
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không rau mùi (不要香菜)",
+      "Không cải thìa (不要青菜)"
+    ],
+    "addOpts": [
+      "Thêm bò viên (+1p / +¥18)",
+      "Thêm trứng (+1p / +¥6)"
+    ],
+    "cookTime": 15,
+    "cost": 45,
+    "price": 78,
+    "unlockLv": 8
+  },
+  {
+    "id": "DISH_07",
+    "vi": "Thịt ba chỉ rang cháy cạnh",
+    "zh": "农家小炒肉",
+    "pinyin": "nóngjiā xiǎochǎoròu",
+    "icon": "🥘",
+    "ingredients": [
+      {
+        "id": "ING_01",
+        "name": "Thịt ba chỉ",
+        "qty": 2
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không cay (不要辣)",
+      "Không tỏi (不要蒜)",
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm cơm trắng (+1p / +¥6)"
+    ],
+    "cookTime": 12,
+    "cost": 28,
+    "price": 52,
+    "unlockLv": 10
+  },
+  {
+    "id": "DISH_08",
+    "vi": "Canh trứng cà chua đậu non",
+    "zh": "番茄豆腐蛋花汤",
+    "pinyin": "fānqié dòufu dànhuātāng",
+    "icon": "🥟",
+    "ingredients": [
+      {
+        "id": "ING_06",
+        "name": "Cà chua",
+        "qty": 1
+      },
+      {
+        "id": "ING_10",
+        "name": "Đậu phụ non",
+        "qty": 1
+      },
+      {
+        "id": "ING_05",
+        "name": "Trứng gà",
+        "qty": 1
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không rau mùi (不要香菜)"
+    ],
+    "addOpts": [
+      "Thêm bò viên (+1p / +¥18)"
+    ],
+    "cookTime": 9,
+    "cost": 13,
+    "price": 26,
+    "unlockLv": 12
+  },
+  {
+    "id": "DISH_09",
+    "vi": "Gà xào nấm hương",
+    "zh": "香菇滑鸡",
+    "pinyin": "xiānggū huájī",
+    "icon": "🍲",
+    "ingredients": [
+      {
+        "id": "ING_02",
+        "name": "Thịt ức gà",
+        "qty": 2
+      },
+      {
+        "id": "ING_09",
+        "name": "Nấm hương",
+        "qty": 2
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không tỏi (不要蒜)",
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm cải thìa (+1p / +¥6)"
+    ],
+    "cookTime": 14,
+    "cost": 34,
+    "price": 62,
+    "unlockLv": 14
+  },
+  {
+    "id": "DISH_10",
+    "vi": "Súp bò viên cải thảo",
+    "zh": "白菜牛肉丸汤",
+    "pinyin": "báicài niúròuwán tāng",
+    "icon": "🐟",
+    "ingredients": [
+      {
+        "id": "ING_14",
+        "name": "Bò viên",
+        "qty": 2
+      },
+      {
+        "id": "ING_08",
+        "name": "Bắp cải thảo",
+        "qty": 1
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không rau mùi (不要香菜)"
+    ],
+    "addOpts": [
+      "Thêm mì tươi (+1p / +¥10)"
+    ],
+    "cookTime": 10,
+    "cost": 29,
+    "price": 54,
+    "unlockLv": 16
+  },
+  {
+    "id": "DISH_11",
+    "vi": "Thịt trâu xào sả ớt",
+    "zh": "香茅辣椒炒水牛肉",
+    "pinyin": "xiāngmáo làjiāo chǎo shuǐniúròu",
+    "icon": "🦐",
+    "ingredients": [
+      {
+        "id": "ING_04",
+        "name": "Thịt trâu tươi",
+        "qty": 2
+      },
+      {
+        "id": "ING_11",
+        "name": "Sả cây",
+        "qty": 1
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không cay (不要辣)",
+      "Không tỏi (不要蒜)"
+    ],
+    "addOpts": [
+      "Thêm cơm trắng (+1p / +¥6)"
+    ],
+    "cookTime": 15,
+    "cost": 45,
+    "price": 84,
+    "unlockLv": 20
+  },
+  {
+    "id": "DISH_12",
+    "vi": "Thịt trâu nhúng cải thảo",
+    "zh": "白菜涮水牛肉",
+    "pinyin": "báicài shuàn shuǐniúròu",
+    "icon": "🍖",
+    "ingredients": [
+      {
+        "id": "ING_04",
+        "name": "Thịt trâu tươi",
+        "qty": 2
+      },
+      {
+        "id": "ING_08",
+        "name": "Bắp cải thảo",
+        "qty": 2
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không rau mùi (不要香菜)"
+    ],
+    "addOpts": [
+      "Thêm nấm hương (+1p / +¥10)",
+      "Thêm bò viên (+1p / +¥18)"
+    ],
+    "cookTime": 16,
+    "cost": 49,
+    "price": 90,
+    "unlockLv": 22
+  },
+  {
+    "id": "DISH_13",
+    "vi": "Tôm xào cải thảo",
+    "zh": "白菜炒虾仁",
+    "pinyin": "báicài chǎo xiārén",
+    "icon": "🦆",
+    "ingredients": [
+      {
+        "id": "ING_12",
+        "name": "Tôm tươi",
+        "qty": 2
+      },
+      {
+        "id": "ING_08",
+        "name": "Bắp cải thảo",
+        "qty": 1
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không tỏi (不要蒜)",
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm mực ống (+1p / +¥24)"
+    ],
+    "cookTime": 14,
+    "cost": 46,
+    "price": 85,
+    "unlockLv": 25
+  },
+  {
+    "id": "DISH_14",
+    "vi": "Mực xào chua ngọt",
+    "zh": "酸甜鱿鱼",
+    "pinyin": "suāntián yóuyú",
+    "icon": "🦞",
+    "ingredients": [
+      {
+        "id": "ING_13",
+        "name": "Mực ống",
+        "qty": 2
+      },
+      {
+        "id": "ING_06",
+        "name": "Cà chua",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm tôm tươi (+1p / +¥28)"
+    ],
+    "cookTime": 14,
+    "cost": 37,
+    "price": 70,
+    "unlockLv": 28
+  },
+  {
+    "id": "DISH_15",
+    "vi": "Mì hải sản thập cẩm",
+    "zh": "什锦海鲜面",
+    "pinyin": "shíjǐn hǎixiān miàn",
+    "icon": "🍲",
+    "ingredients": [
+      {
+        "id": "ING_15",
+        "name": "Mì sợi tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_12",
+        "name": "Tôm tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_13",
+        "name": "Mực ống",
+        "qty": 1
+      },
+      {
+        "id": "ING_07",
+        "name": "Cải thìa",
+        "qty": 1
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không rau mùi (不要香菜)",
+      "Không cải thìa (不要青菜)"
+    ],
+    "addOpts": [
+      "Thêm trứng (+1p / +¥6)",
+      "Thêm bò viên (+1p / +¥18)"
+    ],
+    "cookTime": 18,
+    "cost": 45,
+    "price": 86,
+    "unlockLv": 32
+  },
+  {
+    "id": "DISH_16",
+    "vi": "Sườn non xào chua ngọt",
+    "zh": "糖醋排骨",
+    "pinyin": "tángcù páigǔ",
+    "icon": "🦀",
+    "ingredients": [
+      {
+        "id": "ING_21",
+        "name": "Sườn non heo",
+        "qty": 2
+      },
+      {
+        "id": "ING_06",
+        "name": "Cà chua",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)"
+    ],
+    "addOpts": [
+      "Thêm cơm trắng (+1p / +¥6)"
+    ],
+    "cookTime": 18,
+    "cost": 49,
+    "price": 95,
+    "unlockLv": 35
+  },
+  {
+    "id": "DISH_17",
+    "vi": "Mì vịt quay Bắc Kinh",
+    "zh": "北京烤鸭面",
+    "pinyin": "běijīng kǎoyā miàn",
+    "icon": "🦪",
+    "ingredients": [
+      {
+        "id": "ING_15",
+        "name": "Mì sợi tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_22",
+        "name": "Thịt vịt quay",
+        "qty": 2
+      },
+      {
+        "id": "ING_07",
+        "name": "Cải thìa",
+        "qty": 1
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)",
+      "Không cải thìa (不要青菜)"
+    ],
+    "addOpts": [
+      "Thêm trứng (+1p / +¥6)",
+      "Thêm vịt quay (+1p / +¥35)"
+    ],
+    "cookTime": 18,
+    "cost": 61,
+    "price": 118,
+    "unlockLv": 40
+  },
+  {
+    "id": "DISH_18",
+    "vi": "Cá vược hấp xì dầu",
+    "zh": "清蒸鲈鱼",
+    "pinyin": "qīngzhēng lúyú",
+    "icon": "🥗",
+    "ingredients": [
+      {
+        "id": "ING_23",
+        "name": "Cá vược tươi",
+        "qty": 2
+      },
+      {
+        "id": "ING_17",
+        "name": "Hành lá",
+        "qty": 1
+      },
+      {
+        "id": "ING_18",
+        "name": "Rau mùi",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không hành (不要葱)",
+      "Không rau mùi (不要香菜)",
+      "Không cay (不要辣)"
+    ],
+    "addOpts": [
+      "Thêm nấm hương (+1p / +¥10)"
+    ],
+    "cookTime": 20,
+    "cost": 60,
+    "price": 120,
+    "unlockLv": 45
+  },
+  {
+    "id": "DISH_19",
+    "vi": "Hải sản tổng hợp xào cay",
+    "zh": "香辣海鲜大咖",
+    "pinyin": "xiānglà hǎixiān dàkā",
+    "icon": "🍛",
+    "ingredients": [
+      {
+        "id": "ING_12",
+        "name": "Tôm tươi",
+        "qty": 1
+      },
+      {
+        "id": "ING_13",
+        "name": "Mực ống",
+        "qty": 1
+      },
+      {
+        "id": "ING_20",
+        "name": "Ớt hiểm",
+        "qty": 1
+      },
+      {
+        "id": "ING_19",
+        "name": "Tỏi băm",
+        "qty": 1
+      }
+    ],
+    "removeOpts": [
+      "Không cay (不要辣)",
+      "Không tỏi (不要蒜)"
+    ],
+    "addOpts": [
+      "Thêm mì sợi tươi (+1p / +¥10)"
+    ],
+    "cookTime": 24,
+    "cost": 109,
+    "price": 210,
+    "unlockLv": 50
+  }
+]

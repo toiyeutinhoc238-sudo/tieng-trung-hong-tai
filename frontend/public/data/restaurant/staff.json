@@ -1,0 +1,140 @@
+[
+  {
+    "id": "CHAR_MAIN",
+    "vi": "Nhân vật chính",
+    "zh": "店长 (diànzhǎng)",
+    "unlockLv": 1,
+    "hireCost": 0,
+    "dailyWage": 0,
+    "isMain": true,
+    "capDesc": "Sức mang khay: 1 → 2 → 3 → 4 → 5 món/đĩa bẩn.\n(Phí: ¥300 / ¥750 / ¥1,600 / ¥3,500)",
+    "capCosts": [
+      300,
+      750,
+      1600,
+      3500
+    ],
+    "speedDesc": "Tốc độ di chuyển: 100% → 115% → 130% → 145% → 160%.\n(Phí: ¥250 / ¥650 / ¥1,400 / ¥3,000)",
+    "speedCosts": [
+      250,
+      650,
+      1400,
+      3000
+    ]
+  },
+  {
+    "id": "STAFF_CHEF",
+    "vi": "Đầu bếp",
+    "zh": "厨师 (chúshī)",
+    "unlockLv": 1,
+    "hireCost": 0,
+    "dailyWage": 0,
+    "isMain": false,
+    "capDesc": "Đứng bếp song song: Cấp 1–2 (1 bếp), Cấp 3–4 (2 bếp), Cấp 5 (3 bếp).\n(Phí: ¥500 / ¥1,200 / ¥2,800 / ¥6,000)",
+    "capCosts": [
+      500,
+      1200,
+      2800,
+      6000
+    ],
+    "speedDesc": "Tốc độ chế biến: Giảm thời gian nấu 0% → -8% → -16% → -24% → -32%.\n(Phí: ¥350 / ¥900 / ¥2,000 / ¥4,200)",
+    "speedCosts": [
+      350,
+      900,
+      2000,
+      4200
+    ]
+  },
+  {
+    "id": "STAFF_DISH",
+    "vi": "Rửa chén",
+    "zh": "洗碗工 (xǐwǎngōng)",
+    "unlockLv": 1,
+    "hireCost": 0,
+    "dailyWage": 0,
+    "isMain": false,
+    "capDesc": "Số chén rửa mỗi lượt: 1 → 2 → 3 → 4 → 5 cái/lượt.\n(Phí: ¥250 / ¥600 / ¥1,400 / ¥3,000)",
+    "capCosts": [
+      250,
+      600,
+      1400,
+      3000
+    ],
+    "speedDesc": "Tốc độ rửa chén: 100% → 120% → 140% → 160% → 180%.\n(Phí: ¥200 / ¥500 / ¥1,200 / ¥2,600)",
+    "speedCosts": [
+      200,
+      500,
+      1200,
+      2600
+    ]
+  },
+  {
+    "id": "STAFF_WAIT",
+    "vi": "Phục vụ",
+    "zh": "服务员 (fúwùyuán)",
+    "unlockLv": 6,
+    "hireCost": 400,
+    "dailyWage": 90,
+    "isMain": false,
+    "capDesc": "Sức mang khay: 1 → 2 → 3 → 4 → 5 món/đồ uống.\n(Phí: ¥400 / ¥950 / ¥2,100 / ¥4,500)",
+    "capCosts": [
+      400,
+      950,
+      2100,
+      4500
+    ],
+    "speedDesc": "Tốc độ di chuyển: 100% → 115% → 130% → 145% → 160%.\n(Phí: ¥350 / ¥850 / ¥1,800 / ¥3,800)",
+    "speedCosts": [
+      350,
+      850,
+      1800,
+      3800
+    ]
+  },
+  {
+    "id": "STAFF_CLEAN",
+    "vi": "Dọn dẹp",
+    "zh": "清洁工 (qīngjiégōng)",
+    "unlockLv": 10,
+    "hireCost": 600,
+    "dailyWage": 110,
+    "isMain": false,
+    "capDesc": "Sức gom đồ bẩn & lau dọn: 1 → 2 → 4 → 6 → 8 bát đĩa/lượt.\n(Phí: ¥450 / ¥1,100 / ¥2,400 / ¥5,000)",
+    "capCosts": [
+      450,
+      1100,
+      2400,
+      5000
+    ],
+    "speedDesc": "Tốc độ di chuyển & lau dọn: 100% → 115% → 130% → 145% → 160%.\n(Phí: ¥400 / ¥950 / ¥2,000 / ¥4,200)",
+    "speedCosts": [
+      400,
+      950,
+      2000,
+      4200
+    ]
+  },
+  {
+    "id": "STAFF_CASH",
+    "vi": "Thu ngân",
+    "zh": "收银员 (shōuyínyuán)",
+    "unlockLv": 15,
+    "hireCost": 900,
+    "dailyWage": 140,
+    "isMain": false,
+    "capDesc": "Tăng tỷ lệ tiền tip: +5% → +10% → +15% → +20% → +25%.\n(Phí: ¥600 / ¥1,400 / ¥3,000 / ¥6,200)",
+    "capCosts": [
+      600,
+      1400,
+      3000,
+      6200
+    ],
+    "speedDesc": "Tốc độ thanh toán: 100% → 125% → 150% → 175% → 200%.\n(Phí: ¥500 / ¥1,200 / ¥2,500 / ¥5,200)",
+    "speedCosts": [
+      500,
+      1200,
+      2500,
+      5200
+    ]
+  }
+]

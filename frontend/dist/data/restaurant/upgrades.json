@@ -1,0 +1,150 @@
+[
+  {
+    "id": "UPG_TBL_QUAL",
+    "vi": "Chất lượng Bàn ghế",
+    "zh": "餐桌椅品质",
+    "tiers": [
+      {
+        "level": 1,
+        "unlockLv": 1,
+        "cost": 0,
+        "desc": "Gỗ thường · (100% tốc độ ăn)"
+      },
+      {
+        "level": 2,
+        "unlockLv": 4,
+        "cost": 600,
+        "desc": "Gỗ sồi · (+10% ăn nhanh) ·"
+      },
+      {
+        "level": 3,
+        "unlockLv": 10,
+        "cost": 1500,
+        "desc": "Đệm êm · (+15% ăn nhanh) ·"
+      },
+      {
+        "level": 4,
+        "unlockLv": 18,
+        "cost": 3500,
+        "desc": "Đá cẩm thạch · (+20% ăn nhanh) ·"
+      },
+      {
+        "level": 5,
+        "unlockLv": 28,
+        "cost": 7000,
+        "desc": "Cao cấp VIP · (+25% ăn, +10% tip) ·"
+      }
+    ]
+  },
+  {
+    "id": "UPG_STOVE",
+    "vi": "Số lượng Bếp nấu",
+    "zh": "灶台数量",
+    "tiers": [
+      {
+        "level": 1,
+        "unlockLv": 1,
+        "cost": 0,
+        "desc": "1 bếp · (Sẵn có)"
+      },
+      {
+        "level": 2,
+        "unlockLv": 4,
+        "cost": 1000,
+        "desc": "2 bếp ·"
+      },
+      {
+        "level": 3,
+        "unlockLv": 10,
+        "cost": 2500,
+        "desc": "3 bếp ·"
+      },
+      {
+        "level": 4,
+        "unlockLv": 18,
+        "cost": 5500,
+        "desc": "4 bếp ·"
+      },
+      {
+        "level": 5,
+        "unlockLv": 28,
+        "cost": 11000,
+        "desc": "5 bếp ·"
+      }
+    ]
+  },
+  {
+    "id": "UPG_WAREHOUSE",
+    "vi": "Sức chứa Kho hàng",
+    "zh": "仓库容量",
+    "tiers": [
+      {
+        "level": 1,
+        "unlockLv": 1,
+        "cost": 0,
+        "desc": "60 phần · (Sẵn có)"
+      },
+      {
+        "level": 2,
+        "unlockLv": 4,
+        "cost": 400,
+        "desc": "120 phần ·"
+      },
+      {
+        "level": 3,
+        "unlockLv": 10,
+        "cost": 1000,
+        "desc": "220 phần ·"
+      },
+      {
+        "level": 4,
+        "unlockLv": 18,
+        "cost": 2200,
+        "desc": "380 phần ·"
+      },
+      {
+        "level": 5,
+        "unlockLv": 28,
+        "cost": 4500,
+        "desc": "600 phần ·"
+      }
+    ]
+  },
+  {
+    "id": "UPG_DECOR",
+    "vi": "Trang trí & Độ Hot",
+    "zh": "店铺装修与热度",
+    "tiers": [
+      {
+        "level": 1,
+        "unlockLv": 1,
+        "cost": 0,
+        "desc": "Cấp 1: Cơ bản · Thưởng: +0% Hot · (5★ = 75 điểm)"
+      },
+      {
+        "level": 2,
+        "unlockLv": 4,
+        "cost": 600,
+        "desc": "Cấp 2: Ấm cúng · Thưởng: +3% Hot · (5★ = 77 điểm) ·"
+      },
+      {
+        "level": 3,
+        "unlockLv": 10,
+        "cost": 1600,
+        "desc": "Cấp 3: Khang trang · Thưởng: +6% Hot · (5★ = 80 điểm) ·"
+      },
+      {
+        "level": 4,
+        "unlockLv": 18,
+        "cost": 3800,
+        "desc": "Cấp 4: Sang trọng · Thưởng: +10% Hot · (5★ = 83 điểm) ·"
+      },
+      {
+        "level": 5,
+        "unlockLv": 28,
+        "cost": 8000,
+        "desc": "Cấp 5: Đẳng cấp · Thưởng: +15% Hot · (5★ = 86 điểm) ·"
+      }
+    ]
+  }
+]

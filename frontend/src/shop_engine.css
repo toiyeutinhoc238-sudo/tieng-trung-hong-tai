@@ -939,7 +939,7 @@ button.sh-sz { cursor: pointer; } button.sh-sz.on { background: #22c55e; border-
 .sh-ps-optgrid.col .pay-opt .lt { width: auto; height: auto; }
 
 /* ===== 我的文具店 (Văn phòng phẩm) ===== */
-.sh-stationery { --a: #ec4899; --b: #9d174d; --soft: #fff0f7; --bg: linear-gradient(180deg, #ffe4f1, #fde2c8); --ink: #4a1d36; --cover: linear-gradient(135deg, #fbcfe8, #f9a8d4 45%, #fde68a); }
+.sh-stationery { --a: #ec4899; --b: #9d174d; --soft: #fff0f7; --bg: linear-gradient(180deg, #ffe4f1, #fde2c8); --ink: #4a1d36; --cover: url('/assets/stationery_game_bg.jpg'); }
 .sh-statui.sh-stall { background: linear-gradient(180deg, #fff4fa, #ffe9d6); border-color: #d9779f; color: #4a1d36; }
 .sh-st-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 10px; flex: 1; min-height: 0; }
 .sh-st-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
