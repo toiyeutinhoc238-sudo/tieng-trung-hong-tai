@@ -15,9 +15,22 @@
   <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+  <script>
+    // nền ngày/đêm giống các trang khác, đặt sớm để không bị chớp trắng
+    (function () {
+      var dark = localStorage.getItem('theme') !== 'light'; // cả web mặc định chế độ tối
+      var el = document.documentElement;
+      el.style.setProperty('background-image', "url('/assets/app_bg_" + (dark ? 'night' : 'day') + "_v3.png')", 'important');
+      el.style.setProperty('background-size', 'cover', 'important');
+      el.style.setProperty('background-position', 'center center', 'important');
+      el.style.setProperty('background-attachment', 'fixed', 'important');
+      el.style.setProperty('background-repeat', 'no-repeat', 'important');
+      el.className = dark ? 'dark' : 'light light-mode';
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="/assets/games-DOOKtxzR.js"></script>
+  <script type="module" crossorigin src="/assets/games-DZz_RGQx.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-BfYXEYrK.js">
   <link rel="modulepreload" crossorigin href="/assets/global_sidebar-zfvyAQBu.js">
@@ -26,15 +39,28 @@
   <link rel="modulepreload" crossorigin href="/assets/vendor-pinyin-haNF1LmB.js">
   <link rel="modulepreload" crossorigin href="/assets/main-ZjMvTrem.js">
   <link rel="stylesheet" crossorigin href="/assets/global_sidebar-UEsj2WVq.css">
-  <link rel="stylesheet" crossorigin href="/assets/games-C5pBe3gh.css">
+  <link rel="stylesheet" crossorigin href="/assets/games-B8KTWbjf.css">
 </head>
 
-<body class="ga-body">
-  <header class="ga-header">
+<body class="rank-page-body ga-body">
+  <header class="rank-header-nav">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <button class="header-icon-btn global-hamburger-btn" onclick="window.toggleGlobalSidebar && window.toggleGlobalSidebar()" title="Mở danh mục menu" aria-label="Mở danh mục menu">
+        <svg class="header-svg-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3.5" y1="6" x2="20.5" y2="6"></line><line x1="3.5" y1="12" x2="20.5" y2="12"></line><line x1="3.5" y1="18" x2="20.5" y2="18"></line></svg>
+      </button>
+      <a href="/index.html" class="rank-brand-logo"><img src="/assets/logo.png" alt="Hongtai Logo"><span>Hongtai Chinese</span></a>
+    </div>
+    <div class="rank-nav-right">
+      <a href="/index.html" class="rank-nav-btn" title="Trang Chủ"><svg class="header-svg-icon icon-home" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z"></path><polyline points="9 21 9 12 15 12 15 21"></polyline></svg></a>
+      <button id="particle-toggle-btn" class="particle-toggle-btn" onclick="window.toggleSeasonalParticles && window.toggleSeasonalParticles()" title="Bật/Tắt hiệu ứng mùa"><i class="fa-solid fa-snowflake" style="color:#38bdf8"></i></button>
+      <button id="theme-toggle-btn" class="rank-theme-btn" onclick="window.toggleTheme && window.toggleTheme()" title="Đổi giao diện Sáng/Tối"><i class="fa-solid fa-sun"></i></button>
+    </div>
+  </header>
+
+  <div class="ga-titlebar">
     <button type="button" class="ga-icon-btn" id="ga-back" aria-label="Quay lại"><i class="fa-solid fa-arrow-left"></i></button>
     <h1 id="ga-title">Game</h1>
-    <button type="button" class="ga-icon-btn" onclick="window.toggleGlobalSidebar && window.toggleGlobalSidebar()" aria-label="Mở danh mục menu"><i class="fa-solid fa-bars"></i></button>
-  </header>
+  </div>
 
   <main class="ga-main" id="ga-view"></main>
 
