@@ -38,6 +38,7 @@ export default defineConfig({
         translation: resolve(__dirname, 'translation-practice.html'),
         bobaGame: resolve(__dirname, 'boba-game.html'),
         groceryGame: resolve(__dirname, 'grocery-game.html'),
+        games: resolve(__dirname, 'games.html'),
         shopGames: resolve(__dirname, 'shop-games.html'),
         farmGame: resolve(__dirname, 'farm-game.html'),
         clothesGame: resolve(__dirname, 'clothes-game.html'),
@@ -56,7 +57,7 @@ export default defineConfig({
           if (id.includes('grammar_hsk')) {
             return 'hsk-grammar-data';
           }
-          if (id.includes('notebook_games_hub') || id.includes('notebook_cannon_game')) {
+          if (id.includes('notebook_games_hub') || id.includes('notebook_cannon_game') || id.includes('notebook_snake_game') || id.includes('notebook_mahjong_game')) {
             return 'games-data';
           }
         }

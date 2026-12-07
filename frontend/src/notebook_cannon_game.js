@@ -83,7 +83,9 @@ class AmbientMusicEngine {
 }
 
 export class CannonGameEngine {
-  constructor(containerEl,wordsList,onExitCallback){
+  // options.competitive: khoá luật thi đấu (3 tim); options.onScore: nhận điểm khi kết thúc lượt
+  constructor(containerEl,wordsList,onExitCallback,options={}){
+    this.options=options;
     this.container=containerEl;
     const srcList = (wordsList && wordsList.length > 0) ? wordsList : [
       {word:'老师',pinyin:'laoshi',meaning:'giáo viên'},{word:'学生',pinyin:'xuesheng',meaning:'học sinh'},
@@ -103,7 +105,7 @@ export class CannonGameEngine {
       ];
     }
     this.displayMode = 'both'; // 'both' (Hán + Pinyin), 'hanzi' (Chỉ Hán), 'pinyin' (Chỉ Pinyin), 'listen' (Luyện Nghe)
-    this.playMode = localStorage.getItem('cannon_play_mode') || 'practice'; // 'practice' (infinite lives) or 'challenge' (3 hearts)
+    this.playMode = options.competitive ? 'challenge' : localStorage.getItem('cannon_play_mode') || 'practice';// 'practice' (infinite lives) or 'challenge' (3 hearts)
     this.onExit=onExitCallback;
     this.music=new AmbientMusicEngine();
     this.score=0;this.combo=0;this.maxCombo=0;this.lives=3;this.maxLives=3;
@@ -419,6 +421,7 @@ html:not(.dark) #cannon-combo-val {
     if(qs('#cannon-playmode-toggle-btn')){
       qs('#cannon-playmode-toggle-btn').addEventListener('click', e=>{
         e.preventDefault();
+        if (this.options.competitive) return;
         this.playMode = (this.playMode === 'practice') ? 'challenge' : 'practice';
         localStorage.setItem('cannon_play_mode', this.playMode);
         const textEl = this.container.querySelector('#cannon-mode-icon-text');
@@ -1096,7 +1099,7 @@ html:not(.dark) #cannon-combo-val {
   start(){
     if(this.animFrameId){cancelAnimationFrame(this.animFrameId);this.animFrameId=null;}
     if(this.timerInterval){clearInterval(this.timerInterval);this.timerInterval=null;}
-    this.isStopping=false;this.isRunning=true;this.isPaused=false;
+    this.isStopping=false;this.isRunning=true;this.isPaused=false;this.scoreReported=false;
     this.score=0;this.combo=0;this.maxCombo=0;this.lives=3;
     this.activeWords=[];this.wordsDestroyedCount=0;this.correctWordsSet=new Set();
     this.typedBuffer='';this.lockedTarget=null;this.wrongStreak=0;
@@ -1113,8 +1116,15 @@ html:not(.dark) #cannon-combo-val {
     this.animFrameId=requestAnimationFrame(t=>this.loop(t));
   }
 
+  reportScore(){
+    if(this.scoreReported||!(this.score>0)||!this.options.onScore)return;
+    this.scoreReported=true;
+    this.options.onScore(this.score);
+  }
+
   gameOver(isVictory){
     if(this.isStopping)return;
+    this.reportScore();
     this.isRunning=false;
     this.isPaused=false;
     if(this.timerInterval){clearInterval(this.timerInterval);this.timerInterval=null;}
@@ -1147,7 +1157,7 @@ html:not(.dark) #cannon-combo-val {
     const wrongCountSpan = overlay.querySelector('#wrong-count-span');
 
     if (retryWrongBtn) {
-      if (wrongWords.length > 0) {
+      if (wrongWords.length > 0 && !this.options.competitive) {
         retryWrongBtn.style.display = 'inline-flex';
         if (wrongCountSpan) wrongCountSpan.textContent = wrongWords.length;
         retryWrongBtn.onclick = (e) => {
@@ -1256,6 +1266,7 @@ html:not(.dark) #cannon-combo-val {
   }
 
   restart(){
+    this.reportScore();
     const overlay=this.container.querySelector('#cannon-modal-overlay');if(overlay)overlay.style.setProperty('display','none','important');
     const wl=this.container.querySelector('#cannon-words-layer');if(wl)wl.innerHTML='';
     const fl=this.container.querySelector('#cannon-fx-layer');if(fl)fl.innerHTML='';
@@ -1272,6 +1283,7 @@ html:not(.dark) #cannon-combo-val {
       });
     }
 
+    this.reportScore();
     this.isRunning=false;this.isStopping=true;this.isPaused=false;this.music.stop();
     const pauseOverlay=this.container.querySelector('#cannon-pause-overlay');if(pauseOverlay)pauseOverlay.style.setProperty('display','none','important');
     if(this.timerInterval){clearInterval(this.timerInterval);this.timerInterval=null;}

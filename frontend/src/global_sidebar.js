@@ -44,7 +44,7 @@ import './quick_dict_widget.js';
     if (path.includes('boba-game')) return 'boba';
     if (path.includes('grocery-game')) return 'grocery';
     if (path.includes('farm-game')) return 'farm';
-    if (path.includes('quiz-game')) return 'games';
+    if (path.includes('quiz-game') || path.includes('/games.html')) return 'games';
     if (path.includes('han-viet-rules')) return 'rules';
     if (path.includes('rank')) return 'rank';
     if (path.includes('documents')) return 'documents';
@@ -1401,23 +1401,10 @@ import './quick_dict_widget.js';
           </li>
         </ul>
 
-        <!-- DANH MỤC: GAME ÔN TẬP (không tính xếp hạng) -->
-        <div class="sidebar-section-label">Game Ôn Tập</div>
+        <!-- GAME: gom 1 mục (ôn tập · thi đấu · nhập vai) -->
         <ul class="sidebar-menu" style="margin-bottom: 12px;">
-          <li class="sidebar-item" onclick="window.showGameHubGuideModal ? window.showGameHubGuideModal() : (window.location.href = '/index.html?tab=flashcards')" title="Ôn từ vựng theo sổ tay: Quiz, Mạt Chược, Nuôi Rắn, Phi Đao (không tính xếp hạng)" style="cursor: pointer;">
-            <i class="fa-solid fa-book-open-reader" style="color: #10b981; font-size: 1.1rem;"></i> <span>Ôn Tập Từ Vựng</span>
-          </li>
-        </ul>
-
-        <!-- DANH MỤC: GAME THI ĐẤU (có bảng xếp hạng) -->
-        <div class="sidebar-section-label">Game Thi Đấu · Xếp Hạng</div>
-        <ul class="sidebar-menu" style="margin-bottom: 12px;">
-          <li class="sidebar-item ${['shopgames', 'boba', 'grocery', 'farm', 'clothes', 'banhmi', 'cavien', 'mypham'].includes(activeKey) ? 'active' : ''}" onclick="window.location.href = '/shop-games.html'" title="Game Nhập Vai: 6 tiệm nhập vai + Nông Trại học tiếng Trung (có bảng xếp hạng)" style="cursor: pointer;">
-            <i class="fa-solid fa-store" style="color: #f43f5e; font-size: 1.1rem;"></i> <span>Game Nhập Vai</span>
-            <span style="font-size: 0.65rem; background: rgba(244, 63, 94, 0.18); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.35); padding: 1px 6px; border-radius: 99px; font-weight: 800; margin-left: auto;">HOT</span>
-          </li>
-          <li class="sidebar-item ${activeKey === 'games' ? 'active' : ''}" onclick="window.location.href = '/quiz-game.html'" title="Đấu Trường Quiz: tính điểm xếp hạng">
-            <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> <span>Đấu Trường Quiz</span>
+          <li class="sidebar-item ${['games', 'shopgames', 'boba', 'grocery', 'farm', 'clothes', 'banhmi', 'cavien', 'mypham'].includes(activeKey) ? 'active' : ''}" onclick="window.location.href = '/games.html'" title="Game ôn tập, game thi đấu và game nhập vai" style="cursor: pointer;">
+            <i class="fa-solid fa-gamepad" style="color: #f59e0b; font-size: 1.1rem;"></i> <span>Game</span>
           </li>
         </ul>
 

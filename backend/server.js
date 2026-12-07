@@ -38,6 +38,7 @@ import { YoutubeTranscript } from 'youtube-transcript';
 import os from 'os';
 import * as XLSX from 'xlsx';
 import { processYouTubeVideo } from './services/youtube_transcriber.js';
+import { registerArenaRoutes } from './services/arena.js';
 import { Resend } from 'resend';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -181,6 +182,9 @@ const userSchema = new mongoose.Schema({
   cavienGame: { type: Object, default: null },
   myphamGame: { type: Object, default: null },
   stationeryGame: { type: Object, default: null },
+  restaurantGame: { type: Object, default: null },
+  // Game thi đấu: arena[game][level] = { best, runs } (xem services/arena.js)
+  arena: { type: Object, default: null },
   // VIP Membership Fields
   isVip: { type: Boolean, default: false },
   vipStatus: { type: String, default: 'normal' }, // 'normal', 'vip', 'expired'
@@ -471,6 +475,8 @@ async function readUserData(forceRefresh = false) {
             cavienGame: u.cavienGame || null,
             myphamGame: u.myphamGame || null,
             stationeryGame: u.stationeryGame || null,
+            restaurantGame: u.restaurantGame || null,
+            arena: u.arena || null,
             isVip: !!u.isVip,
             vipStatus: u.vipStatus || (u.isVip ? 'vip' : 'normal'),
             vipActivatedAt: u.vipActivatedAt || null,
@@ -639,6 +645,8 @@ async function processMongoPersistenceQueue() {
           if (u.cavienGame) updateDoc.cavienGame = u.cavienGame;
           if (u.myphamGame) updateDoc.myphamGame = u.myphamGame;
           if (u.stationeryGame) updateDoc.stationeryGame = u.stationeryGame;
+          if (u.restaurantGame) updateDoc.restaurantGame = u.restaurantGame;
+          if (u.arena) updateDoc.arena = u.arena;
           await User.updateOne({ _id: email }, { $set: updateDoc }, { upsert: true });
           failedEmailRetries.delete(email);
         } catch (err) {
@@ -2860,6 +2868,41 @@ registerMiniGameRoutes({ key: 'banhmi', field: 'banhmiGame', limits: { maxGuests
 registerMiniGameRoutes({ key: 'cavien', field: 'cavienGame', limits: { maxGuestsPerDay: 40, maxPerGuest: 400 } });
 registerMiniGameRoutes({ key: 'mypham', field: 'myphamGame', limits: { maxGuestsPerDay: 40, maxPerGuest: 1100 } });
 registerMiniGameRoutes({ key: 'stationery', field: 'stationeryGame', limits: { maxGuestsPerDay: 40, maxPerGuest: 1100 } });
+registerMiniGameRoutes({ key: 'restaurant', field: 'restaurantGame', limits: { maxGuestsPerDay: 200, maxPerGuest: 3000 } });
+
+// Game thi đấu (Quizzy · Mạt Chược · Nuôi Rắn · Bắn Từ Vựng)
+registerArenaRoutes(app, {
+  getEmail: getLoggedInUserEmail,
+  loadUser: (email) => loadMiniGameUser(email, 'arena'),
+  withLock: withMiniGameLock,
+  saveArena: async (email, arena, current) => {
+    let savedToMongo = false;
+    if (isMiniGameMongoReady() && current && current.inMongo) {
+      const r = await User.updateOne({ _id: email }, { $set: { arena } });
+      savedToMongo = r.matchedCount > 0;
+    }
+    const userData = await readUserData();
+    if (!userData.users) userData.users = {};
+    if (!userData.users[email]) {
+      userData.users[email] = { name: (current && current.name) || email.split('@')[0], picture: (current && current.picture) || '', stats: { streak: 0, studyTime: 0, lastActiveDate: '' }, gameHistory: [] };
+    }
+    userData.users[email].arena = arena;
+    if (savedToMongo) scheduleDiskWrite();
+    else await writeUserData(userData, email);
+  },
+  listPlayers: async (game, level) => {
+    if (isMiniGameMongoReady()) {
+      try {
+        const docs = await User.find({ [`arena.${game}.${level}`]: { $exists: true } }, { name: 1, picture: 1, arena: 1 }).lean();
+        return docs.map(d => ({ email: d._id, name: d.name, picture: d.picture, arena: d.arena }));
+      } catch (e) {
+        console.warn('[arena] Mongo leaderboard failed, using cache:', e.message);
+      }
+    }
+    const userData = await readUserData();
+    return Object.entries(userData.users || {}).map(([email, u]) => ({ email, name: u && u.name, picture: u && u.picture, arena: u && u.arena }));
+  }
+});
 
 // Admin: Reset toàn bộ dữ liệu người dùng (xóa MongoDB + RAM cache) - Cần secret header
 app.delete('/api/admin/reset-all', async (req, res) => {

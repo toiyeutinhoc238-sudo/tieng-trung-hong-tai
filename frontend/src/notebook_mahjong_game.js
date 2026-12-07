@@ -93,7 +93,9 @@ const DEFAULT_MAHJONG_WORDS = [
 ];
 
 export class MahjongGameEngine {
-  constructor(containerEl, wordsList, onExitCallback) {
+  // options.competitive: khoá luật thi đấu (đếm giờ); options.onScore: nhận điểm khi kết thúc lượt
+  constructor(containerEl, wordsList, onExitCallback, options = {}) {
+    this.options = options;
     this.container = containerEl;
     this.rawWords = Array.isArray(wordsList) && wordsList.length >= 4 ? wordsList : DEFAULT_MAHJONG_WORDS;
     this.onExit = onExitCallback;
@@ -117,7 +119,7 @@ export class MahjongGameEngine {
     this.isStopping = false;
 
     // Play & Speech Modes
-    this.playMode = localStorage.getItem('mahjong_play_mode') || 'practice'; // 'practice' (infinite time) or 'challenge' (countdown timer)
+    this.playMode = options.competitive ? 'challenge' : localStorage.getItem('mahjong_play_mode') || 'practice';// 'practice' (infinite time) or 'challenge' (countdown timer)
     this.autoSpeech = localStorage.getItem('mahjong_auto_speech') !== 'false'; // default true
 
     // Selection
@@ -324,6 +326,7 @@ export class MahjongGameEngine {
     if (modeToggleBtn) {
       modeToggleBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        if (this.options.competitive) return;
         this.playMode = (this.playMode === 'practice') ? 'challenge' : 'practice';
         localStorage.setItem('mahjong_play_mode', this.playMode);
         const textEl = this.container.querySelector('#mahjong-mode-icon-text');
@@ -386,6 +389,7 @@ export class MahjongGameEngine {
     }
 
     this.isStopping = false;
+    this.scoreReported = false;
     this.isRunning = true;
     this.isPaused = false;
     this.score = 0;
@@ -1196,7 +1200,14 @@ export class MahjongGameEngine {
     this.showToast(this.isPaused ? 'Đã tạm dừng game ⏸' : 'Tiếp tục chơi ▶️');
   }
 
+  reportScore() {
+    if (this.scoreReported || !(this.score > 0) || !this.options.onScore) return;
+    this.scoreReported = true;
+    this.options.onScore(this.score);
+  }
+
   gameOver(isVictory) {
+    this.reportScore();
     this.isRunning = false;
     if (this.timerInterval) clearInterval(this.timerInterval);
 
@@ -1350,6 +1361,7 @@ export class MahjongGameEngine {
   }
 
   restart() {
+    this.reportScore();
     const overlay = this.container.querySelector('#mahjong-modal-overlay');
     if (overlay) {
       overlay.style.setProperty('display', 'none', 'important');
@@ -1374,6 +1386,7 @@ export class MahjongGameEngine {
       });
     }
 
+    this.reportScore();
     this.isRunning = false;
     this.isStopping = true;
     if (this.timerInterval) {

@@ -3,6 +3,10 @@
    Tải 9 file cấu hình JSON độc lập tại /data/restaurant/*.json
    ========================================================================== */
 
+import './shop_engine.css';
+import './restaurant_game.css';
+import { restaurantUI } from './restaurant_ui.js';
+
 const SAVE_PREFIX = 'restaurant_save_';
 const DATA_BASE = '/data/restaurant/';
 const DATA_FILES = [
@@ -66,9 +70,7 @@ class RestaurantGame {
     this.data = {};
     this.sfx = new SoundFX();
     this.showPinyin = true;
-    this.view = 'all';
-    this.modalKey = null;
-    this.payState = null;
+    this.panelKey = null;
 
     // Live runtime state (non-persisted or transient per-day)
     this.groups = [];
@@ -126,8 +128,7 @@ class RestaurantGame {
 
     this.loadSave();
     this.initTableRuntime();
-    this.bindEvents();
-    this.updateTitleProgress();
+    this.mountUI();
     this.renderAll();
 
     const loop = (now) => {
@@ -161,9 +162,14 @@ class RestaurantGame {
   // ---------- SAVE / LOAD ----------
   saveKey() { return SAVE_PREFIX + getOwnerKey(); }
   save() {
+    if (this.state.isOpen) return null;
+    this.state.v = 1;
+    this.state.updatedAt = Date.now();
     try {
       localStorage.setItem(this.saveKey(), JSON.stringify(this.state));
     } catch {}
+    if (this.cloud && this.cloud.loggedIn) this.cloudApi.post({ save: this.cloudSave(this.state) }).catch(() => {});
+    return this.state;
   }
   loadSave() {
     try {
@@ -249,165 +255,37 @@ class RestaurantGame {
     return !!(this.state.staff[staffId] && this.state.staff[staffId].hired);
   }
 
-  // ---------- EVENTS ----------
-  bindEvents() {
-    const $ = (id) => document.getElementById(id);
-    $('btn-rs-start').onclick = () => {
-      document.body.classList.remove('on-title');
-      this.sfx.pop();
-      this.renderAll();
-    };
-    $('btn-rs-guide').onclick = () => this.openGuideModal();
-    $('btn-rs-home').onclick = () => {
-      this.save();
-      document.body.classList.add('on-title');
-      this.updateTitleProgress();
-    };
-    $('btn-rs-money').onclick = () => this.openPanel('shop');
-    $('btn-rs-level').onclick = () => this.openPanel('tasks');
-    $('btn-rs-reviews').onclick = () => this.openReviewsModal();
-    $('btn-rs-hot').onclick = () => this.openHotModal();
-    $('btn-rs-toggle').onclick = () => this.toggleOpenClose();
-    $('btn-rs-pinyin').onclick = (e) => {
-      this.showPinyin = !this.showPinyin;
-      e.currentTarget.classList.toggle('off', !this.showPinyin);
-      this.toast(this.showPinyin ? 'Đã BẬT hiển thị Pinyin' : 'Đã TẮT Pinyin (Luyện đọc chữ Hán)');
-    };
-    $('btn-rs-sound').onclick = (e) => {
-      this.sfx.enabled = !this.sfx.enabled;
-      e.currentTarget.classList.toggle('off', !this.sfx.enabled);
-      e.currentTarget.innerHTML = this.sfx.enabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
-    };
-
-    $('ob-left').onclick = () => $('ob-list').scrollBy({ left: -220, behavior: 'smooth' });
-    $('ob-right').onclick = () => $('ob-list').scrollBy({ left: 220, behavior: 'smooth' });
-
-    $('hs-dishwash').onclick = () => this.washDishesManual();
-    $('hs-delivery').onclick = () => this.receiveDelivery();
-
-    $('rs-view-tabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-view]');
-      if (!btn) return;
-      this.view = btn.dataset.view;
-      document.querySelectorAll('.rs-vtab').forEach((b) => b.classList.toggle('active', b === btn));
-      const stage = $('rs-stage');
-      stage.className = `rs-stage view-${this.view}`;
-    });
-
-    $('rs-dock').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-panel]');
-      if (btn) this.openPanel(btn.dataset.panel);
-    });
-
-    $('rs-modal-close').onclick = () => this.closeModal();
-    $('rs-modal').addEventListener('click', (e) => {
-      if (e.target === $('rs-modal')) this.closeModal();
-    });
-  }
-
-  updateTitleProgress() {
-    const el = document.getElementById('rs-title-progress');
-    if (this.state.day > 1 || this.state.money !== 1200) {
-      el.textContent = `📅 Ngày ${this.state.day} · Lv.${this.state.level} · ¥${fmt(this.state.money)} · ★${this.avgRating().toFixed(1)}`;
-      document.getElementById('rs-start-vi').textContent = 'Tiếp tục quản lý';
-    } else {
-      el.textContent = '';
-    }
-  }
-
-  // ---------- OPEN / CLOSE DAY ----------
-  toggleOpenClose() {
-    if (!this.state.isOpen) {
-      if (!this.state.activeDishes.length) {
-        this.sfx.warn();
-        this.toast('Chưa chọn món trong Thực đơn! Mở Thực đơn (菜单) chọn ít nhất 1 món.', true);
-        return this.openPanel('menu');
-      }
-      this.state.isOpen = true;
-      this.state.minutes = 9 * 60;
-      this.state.dayStats = { revenue: 0, served: 0, hotGain: 0, incidentsFixed: 0, dishesWashed: 0, newReviews: [] };
-      this.spawnTimer = 1.5;
-      this.sfx.ding();
-      this.toast('🏮 欢迎光临! Nhà hàng đã mở cửa đón khách!');
-      speakZh('欢迎光临！', this.sfx.enabled);
-      this.renderHUD();
-    } else {
-      this.endDay();
-    }
-  }
-
-  endDay() {
-    this.state.isOpen = false;
-    // Pay daily staff wages
-    let wages = 0;
-    this.data.staff.forEach((s) => {
-      if (!s.isMain && this.isHired(s.id)) wages += s.dailyWage;
-    });
-    this.state.money = Math.max(0, this.state.money - wages);
-    const stats = { ...this.state.dayStats, wages };
-
-    // Clear active tables & queue
-    this.groups = [];
-    this.orders = [];
-    this.incidents = [];
-    this.dirtyStack = 0;
-    this.initTableRuntime();
-
-    const finishedDay = this.state.day;
-    this.state.day += 1;
-    this.state.minutes = 9 * 60;
-    this.save();
-    this.renderAll();
-
-    const revHtml = stats.newReviews.slice(0, 4).map((r) => `
-      <div class="rs-review-item">
-        <div class="rs-rev-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
-        <div class="rs-dlg-zh" style="font-size:0.95rem">${esc(r.zh)}</div>
-        ${this.showPinyin ? `<div class="rs-dlg-pin">${esc(r.pinyin)}</div>` : ''}
-        <div class="rs-dlg-vi" style="font-size:0.8rem">${esc(r.vi)}</div>
-      </div>`).join('') || '<p class="rs-card-meta">Hôm nay chưa có đánh giá mới.</p>';
-
-    this.openModal(`🌙 Tổng kết Ngày ${finishedDay} · 日结`, `
-      <div class="rs-grid" style="margin-bottom:12px">
-        <div class="rs-card"><div class="rs-card-meta">Doanh thu</div><div class="rs-card-title" style="color:#15803d;font-size:1.15rem">+¥${fmt(stats.revenue)}</div></div>
-        <div class="rs-card"><div class="rs-card-meta">Lương nhân viên</div><div class="rs-card-title" style="color:#dc2626;font-size:1.15rem">-¥${fmt(wages)}</div></div>
-        <div class="rs-card"><div class="rs-card-meta">Bàn đã phục vụ</div><div class="rs-card-title">${stats.served} bàn</div></div>
-        <div class="rs-card"><div class="rs-card-meta">Độ Hot hôm nay</div><div class="rs-card-title" style="color:#e11d48">${stats.hotGain >= 0 ? '+' : ''}${stats.hotGain} 🔥</div></div>
-      </div>
-      <h4 style="margin:6px 0">⭐ Đánh giá mới từ khách hôm nay</h4>
-      ${revHtml}
-      <div style="text-align:center;margin-top:12px">
-        <button type="button" class="rs-btn green" id="btn-next-day" style="padding:10px 24px;font-size:0.92rem">☀️ Sang Ngày ${this.state.day}</button>
-      </div>
-    `);
-    document.getElementById('btn-next-day').onclick = () => this.closeModal();
-  }
-
   // ---------- GAME TICK ----------
   tick(dt) {
+    // tạm dừng như các game kia khi đang ở màn hình chờ, đang mở cửa sổ hoặc ẩn tab
+    if (this.titleVisible() || document.hidden) return;
     // Delivery timer runs even before opening
     if (this.pendingDelivery && !this.pendingDelivery.ready) {
       this.pendingDelivery.arriveIn -= dt;
       if (this.pendingDelivery.arriveIn <= 0) {
         this.pendingDelivery.ready = true;
         this.sfx.ding();
-        this.toast('📦 Xe hàng đã tới cổng! Bấm biểu tượng 📦 Nhận hàng để nhập kho.');
+        this.toast('📦 Xe hàng đã tới cổng! Vào trạm Phục vụ bấm “Nhận hàng vào kho”.');
         this.renderHotspots();
       }
     }
 
-    if (!this.state.isOpen) return;
+    if (!this.state.isOpen || this.modalOpen()) return;
 
     // Advance clock: 1 real sec = 3.5 game mins (~3.7 mins per day 09:00-22:00)
     this.state.minutes += dt * 3.5;
     if (this.state.minutes >= 22 * 60) {
+      this.state.minutes = 22 * 60;
+      if (!this.closed) this.stopSeating();
+    }
+    if (this.closed && !this.tablesBusy()) {
       this.endDay();
       return;
     }
 
     // Spawn customer groups (influenced by Hot Tier bonus up to +7%)
     this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0 && this.groups.length < 3) {
+    if (!this.closed && this.spawnTimer <= 0 && this.groups.length < 3) {
       this.spawnGroup();
       const hotBonus = (this.hotTierObj().totalBonus || 0) / 100;
       const baseInterval = Math.max(5, 11 - this.state.unlockedTables.length * 0.25);
@@ -490,12 +368,7 @@ class RestaurantGame {
     this._uiAcc = (this._uiAcc || 0) + dt;
     if (this._uiAcc >= 0.25) {
       this._uiAcc = 0;
-      this.renderHUD();
-      this.renderOrderBar();
-      this.renderTables();
-      this.renderEntrance();
-      this.renderIncidents();
-      this.renderHotspots();
+      this.renderAll();
     }
   }
 
@@ -535,67 +408,11 @@ class RestaurantGame {
       id: `GRP_${this.nextId++}`,
       size,
       faces,
+      profile: this.newCustomer(),
       waiting: false
     });
     this.sfx.pop();
     this.renderEntrance();
-  }
-
-  openGroupModal(gid) {
-    const grp = this.groups.find((g) => g.id === gid);
-    if (!grp) return;
-    const availTable = this.findAvailableTable(grp.size);
-    const dlg = this.data.dialogues[0] || {
-      zh: '欢迎光临！请问一共几位？',
-      pinyin: 'Huānyíng guānglín! Qǐngwèn yīgòng jǐ wèi?',
-      vi: 'Hoan nghênh quý khách! Xin hỏi đi tất cả mấy người ạ?'
-    };
-    const guestReplyZh = `你好，我们一共${grp.size}位。`;
-    const guestReplyPin = `Nǐ hǎo, wǒmen yīgòng ${grp.size} wèi.`;
-    speakZh(guestReplyZh, this.sfx.enabled);
-
-    this.openModal(`👥 Đón nhóm khách (${grp.size} người)`, `
-      <div class="rs-dlg-box">
-        <button type="button" class="rs-say-btn" data-say="${esc(dlg.zh)}">🔊</button>
-        <div class="rs-card-meta">👨‍🍳 Quản lý:</div>
-        <div class="rs-dlg-zh">${esc(dlg.zh)}</div>
-        ${this.showPinyin ? `<div class="rs-dlg-pin">${esc(dlg.pinyin)}</div>` : ''}
-        <div class="rs-dlg-vi">${esc(dlg.vi)}</div>
-      </div>
-      <div class="rs-dlg-box" style="background:#fffbeb">
-        <button type="button" class="rs-say-btn" data-say="${esc(guestReplyZh)}">🔊</button>
-        <div class="rs-card-meta">${grp.faces} Khách (${grp.size} người):</div>
-        <div class="rs-dlg-zh">${esc(guestReplyZh)}</div>
-        ${this.showPinyin ? `<div class="rs-dlg-pin">${esc(guestReplyPin)}</div>` : ''}
-        <div class="rs-dlg-vi">Chào bạn, chúng tôi đi tất cả ${grp.size} người.</div>
-      </div>
-      <p class="rs-card-meta" style="margin:6px 0 12px">
-        ${availTable
-          ? `✅ Có bàn trống phù hợp: <b>${esc(availTable.label)}</b> (${availTable.seats} chỗ · ${esc(availTable.zoneLabel)}).`
-          : `⚠️ Hiện chưa có bàn trống ≥ ${grp.size} chỗ. Hãy bấm <b>Yêu cầu đợi</b> (khách đợi ngoài cửa không bị trừ điểm!).`}
-      </p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="rs-btn green" id="btn-grp-seat" ${availTable ? '' : 'disabled'} style="padding:10px 18px;font-size:0.9rem">
-          ✅ 确认安排 · Xác nhận dẫn bàn
-        </button>
-        <button type="button" class="rs-btn blue" id="btn-grp-wait" style="padding:10px 18px;font-size:0.9rem">
-          ⏳ 请稍等 · Yêu cầu đợi một chút
-        </button>
-      </div>
-    `);
-    this.bindSayButtons();
-    document.getElementById('btn-grp-seat').onclick = () => {
-      if (!availTable) return;
-      this.seatGroup(grp.id, availTable.id);
-      this.closeModal();
-    };
-    document.getElementById('btn-grp-wait').onclick = () => {
-      grp.waiting = true;
-      speakZh('请稍等一下！', this.sfx.enabled);
-      this.toast(`⏳ Nhóm ${grp.size} khách đang vui vẻ đứng đợi ở cổng (không giới hạn thời gian).`);
-      this.closeModal();
-      this.renderEntrance();
-    };
   }
 
   findAvailableTable(size) {
@@ -618,6 +435,8 @@ class RestaurantGame {
     rt.thirsty = false;
     rt.waterBonus = false;
     rt.dishesOnTable = [];
+    rt.dlg = null;
+    this.state.dayStats.spawned += 1;
     this.sfx.pop();
     speakZh('这边请！', this.sfx.enabled);
     this.floatFx(tid, `👥 ${grp.size}位入座`);
@@ -627,6 +446,7 @@ class RestaurantGame {
 
   // ---------- ORDERING ----------
   openOrderModal(tid) {
+    this.panelKey = null;
     const t = this.tblMap[tid];
     const rt = this.tableRT[tid];
     if (!rt || rt.state !== 'Table_Occupied') return;
@@ -712,6 +532,12 @@ class RestaurantGame {
       rt.state = 'Table_WaitingFood';
       rt.orderId = ordId;
       rt.bill = bill;
+      rt.lines = [...chosen.map((c) => c.rec), ...(drink ? [drink] : [])].reduce((list, item) => {
+        const same = list.find((l) => l.vi === item.vi);
+        if (same) same.qty += 1;
+        else list.push({ icon: item.icon, vi: item.vi, zh: item.zh, unit: item.sell ?? item.price, qty: 1 });
+        return list;
+      }, []);
       rt.waitSec = 0;
       rt.maxWait = 45 + ordItems.length * 8;
       this.sfx.pop();
@@ -746,6 +572,7 @@ class RestaurantGame {
 
   // ---------- INCIDENTS (THIRST / BROKEN GLASS / SPILL) ----------
   openWaterModal(tid) {
+    this.panelKey = null;
     const t = this.tblMap[tid];
     const zh = '服务员，麻烦倒点儿水！';
     const pin = 'Fúwùyuán, máfan dào diǎnr shuǐ!';
@@ -798,6 +625,7 @@ class RestaurantGame {
   }
 
   openIncidentModal(incId) {
+    this.panelKey = null;
     const inc = this.incidents.find((x) => x.id === incId);
     if (!inc) return;
     const isBroken = inc.type === 'broken';
@@ -839,81 +667,6 @@ class RestaurantGame {
     this.renderIncidents();
   }
 
-  // ---------- PAYMENT (3 METHODS WITH NUMPAD INPUT) ----------
-  openPaymentModal(tid) {
-    const t = this.tblMap[tid];
-    const rt = this.tableRT[tid];
-    if (!rt || rt.state !== 'Table_Payment') return;
-
-    const bill = rt.bill || 30;
-    const method = pick(['cash', 'qr', 'card']);
-    const cashGiven = method === 'cash' ? (bill <= 50 ? 50 : bill <= 100 ? 100 : Math.ceil(bill / 50) * 50) : bill;
-    const expected = method === 'cash' ? (cashGiven - bill) : bill;
-
-    const methodText = {
-      cash: { zh: `你好，买单！我付现金，给你${cashGiven}块。`, pin: `Nǐ hǎo, mǎidān! Wǒ fù xiànjīn, gěi nǐ ${cashGiven} kuài.`, vi: `Chào bạn, tính tiền! Tôi trả tiền mặt, đưa bạn ¥${cashGiven}.`, prompt: `Nhập số tiền cần THỐI LẠI (¥${cashGiven} - ¥${bill}):` },
-      qr: { zh: '你好，买单！我可以扫码支付吗？', pin: 'Nǐ hǎo, mǎidān! Wǒ kěyǐ sǎomǎ zhīfù ma?', vi: 'Chào bạn, tính tiền! Tôi quét mã QR được không?', prompt: `Chọn QR & nhập đúng tổng hóa đơn (¥${bill}) để tạo mã:` },
-      card: { zh: '你好，买单！我想刷银行卡。', pin: 'Nǐ hǎo, mǎidān! Wǒ xiǎng shuā yínhángkǎ.', vi: 'Chào bạn, tính tiền! Tôi muốn quẹt thẻ ngân hàng.', prompt: `Chọn máy POS & nhập đúng tổng hóa đơn (¥${bill}):` }
-    }[method];
-
-    speakZh(methodText.zh, this.sfx.enabled);
-    this.payState = { tid, bill, method, selectedMethod: method, cashGiven, expected, input: '' };
-
-    this.openModal(`💰 Thanh toán · ${esc(t.label)} (Hóa đơn ¥${bill})`, `
-      <div class="rs-dlg-box">
-        <button type="button" class="rs-say-btn" data-say="${esc(methodText.zh)}">🔊</button>
-        <div class="rs-dlg-zh">${esc(methodText.zh)}</div>
-        ${this.showPinyin ? `<div class="rs-dlg-pin">${esc(methodText.pin)}</div>` : ''}
-        <div class="rs-dlg-vi">${esc(methodText.vi)}</div>
-      </div>
-      <div class="rs-pay-methods" id="rs-pay-methods">
-        <button type="button" class="rs-pm-btn ${method === 'cash' ? 'active' : ''}" data-pm="cash">💵 现金<br><small>Tiền mặt</small></button>
-        <button type="button" class="rs-pm-btn ${method === 'qr' ? 'active' : ''}" data-pm="qr">📱 扫码支付<br><small>Quét mã QR</small></button>
-        <button type="button" class="rs-pm-btn ${method === 'card' ? 'active' : ''}" data-pm="card">💳 银行卡<br><small>Quẹt thẻ POS</small></button>
-      </div>
-      <p class="rs-card-meta" style="text-align:center;margin:0 0 6px"><b>${esc(methodText.prompt)}</b></p>
-      <div class="rs-pay-screen" id="rs-pay-screen">¥ 0</div>
-      <div class="rs-numpad" id="rs-numpad">
-        ${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map((k) => `<button type="button" class="rs-num-key" data-nk="${k}">${k}</button>`).join('')}
-      </div>
-      <div style="text-align:center;margin-top:12px">
-        <button type="button" class="rs-btn green" id="btn-pay-ok" style="padding:10px 28px;font-size:0.95rem">✅ 确认收款 · Xác nhận thanh toán</button>
-      </div>
-    `);
-    this.bindSayButtons();
-
-    document.getElementById('rs-pay-methods').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pm]');
-      if (!b) return;
-      this.payState.selectedMethod = b.dataset.pm;
-      document.querySelectorAll('.rs-pm-btn').forEach((x) => x.classList.toggle('active', x === b));
-    });
-    document.getElementById('rs-numpad').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-nk]');
-      if (!b) return;
-      const k = b.dataset.nk;
-      if (k === 'C') this.payState.input = '';
-      else if (k === '⌫') this.payState.input = this.payState.input.slice(0, -1);
-      else if (this.payState.input.length < 5) this.payState.input += k;
-      document.getElementById('rs-pay-screen').textContent = `¥ ${this.payState.input || '0'}`;
-      this.sfx.pop();
-    });
-    document.getElementById('btn-pay-ok').onclick = () => {
-      const ps = this.payState;
-      if (ps.selectedMethod !== ps.method) {
-        this.sfx.warn();
-        return this.toast('⚠️ Khách yêu cầu hình thức thanh toán khác! Hãy chọn đúng nút phía trên.', true);
-      }
-      const val = Number(ps.input || '0');
-      if (val !== ps.expected) {
-        this.sfx.warn();
-        return this.toast(`⚠️ Sai số tiền! Hãy kiểm tra lại (${ps.method === 'cash' ? `Tiền thối = ${ps.cashGiven} - ${ps.bill}` : `Tổng hóa đơn = ${ps.bill}`}).`, true);
-      }
-      this.completePayment(ps.tid, false);
-      this.closeModal();
-    };
-  }
-
   completePayment(tid, auto = false) {
     const rt = this.tableRT[tid];
     if (!rt || rt.state !== 'Table_Payment') return;
@@ -932,6 +685,13 @@ class RestaurantGame {
     else if (waitRatio > 0.72 && !rt.waterBonus) stars = 4;
     if (this.incidents.length >= 2) stars = Math.max(1, stars - 1);
 
+    // hội thoại thanh toán sai thì khách chấm thấp hơn
+    if (!auto && rt.dlg) {
+      stars = Math.max(1, stars - Math.min(2, rt.dlg.wrong));
+      this.state.dayStats.dlgTotal += 1;
+      if (!rt.dlg.wrong) this.state.dayStats.dlgFirst += 1;
+    }
+    this.state.dayStats.starSum += stars;
     this.recordReview(stars);
 
     rt.state = 'Table_Cleaning';
@@ -1004,6 +764,7 @@ class RestaurantGame {
   // ---------- 7 BOTTOM DOCK PANELS ----------
   openPanel(panel) {
     this.sfx.pop();
+    this.panelKey = panel;
     if (panel === 'shop') return this.renderShopPanel();
     if (panel === 'warehouse') return this.renderWarehousePanel();
     if (panel === 'menu') return this.renderMenuPanel();
@@ -1366,6 +1127,7 @@ class RestaurantGame {
 
   // ---------- 300 GEN Z REVIEWS BOARD ----------
   openReviewsModal(starFilter = 0, mode = 'mine') {
+    this.panelKey = null;
     const src = mode === 'mine' && this.state.reviews.length ? this.state.reviews : this.data.reviews;
     const list = starFilter ? src.filter((r) => r.stars === starFilter) : src;
     this.openModal(`⭐ Bảng đánh giá thực khách (★ ${this.avgRating().toFixed(1)})`, `
@@ -1398,6 +1160,7 @@ class RestaurantGame {
   }
 
   openHotModal() {
+    this.panelKey = null;
     const cur = this.hotTierObj();
     this.openModal(`🔥 Độ Hot Lũy Tiến 6 Bậc (${fmt(this.state.hotPoints)} điểm)`, `
       <p class="rs-card-meta" style="margin:0 0 10px">
@@ -1414,216 +1177,14 @@ class RestaurantGame {
     `);
   }
 
-  openGuideModal() {
-    this.openModal('📖 Hướng dẫn Quản Lý Nhà Hàng (餐厅经理)', `
-      <div class="rs-dlg-box">
-        <b>Vòng lặp vận hành chuẩn V4:</b>
-        <ol style="margin:6px 0 0;padding-left:18px;font-size:0.85rem;line-height:1.55">
-          <li>Mua nguyên liệu tại <b>🏪 Cửa hàng</b> → Bấm <b>📦 Nhận hàng</b> ở cổng để nhập kho.</li>
-          <li>Chọn món mở bán tại <b>🍽️ Thực đơn</b> (giới hạn theo mốc 10 cấp).</li>
-          <li>Bấm <b>Mở cửa</b> ở góc trên phải để đón khách.</li>
-          <li>Bấm bong bóng <b>👥 nhóm khách</b> ở cổng → chọn <b>Xác nhận dẫn bàn</b> hoặc <b>Yêu cầu đợi</b> (không giới hạn thời gian đợi).</li>
-          <li>Bấm bong bóng <b>📝</b> trên bàn để ghi order tiếng Trung → bếp nấu hiển thị ngay trên <b>Thanh đơn hàng</b> → bấm <b>✅</b> để bưng món.</li>
-          <li>Xử lý bong bóng sự cố tối giản: <b>💧 rót nước</b>, <b>💥 dọn mảnh vỡ</b>, <b>🧹 lau sàn</b>.</li>
-          <li>Bấm bong bóng <b>💰</b> để thu ngân 3 hình thức (Tiền mặt / QR / Thẻ), thu dọn đĩa bẩn và rửa chén tại <b>洗碗区</b>!</li>
-        </ol>
-      </div>
-    `);
-  }
-
-  // ---------- RENDERERS ----------
-  renderAll() {
-    this.renderHUD();
-    this.renderOrderBar();
-    this.renderTables();
-    this.renderEntrance();
-    this.renderIncidents();
-    this.renderHotspots();
-  }
-
-  renderHUD() {
-    document.getElementById('hud-lv').textContent = `Lv.${this.state.level}`;
-    document.getElementById('hud-money').textContent = fmt(this.state.money);
-    document.getElementById('hud-rating').textContent = this.avgRating().toFixed(1);
-    document.getElementById('hud-hot').textContent = fmt(this.state.hotPoints);
-    document.getElementById('hud-day').textContent = `第${this.state.day}天`;
-    document.getElementById('hud-time').textContent = this.formatClock();
-
-    const btn = document.getElementById('btn-rs-toggle');
-    btn.className = `rs-open-btn ${this.state.isOpen ? 'open' : 'closed'}`;
-    document.getElementById('hud-open-zh').textContent = this.state.isOpen ? '营业中' : '准备中';
-    document.getElementById('hud-open-vi').textContent = this.state.isOpen ? 'Kết thúc ngày' : 'Mở cửa';
-
-    // Warehouse low-stock indicator
-    const hasLow = this.state.activeDishes.some((did) => {
-      const r = this.recMap[did];
-      return r && r.ingredients.some((i) => (this.state.inventory[i.id] || 0) < i.qty * 2);
-    });
-    document.getElementById('dot-warehouse').hidden = !hasLow && !(this.pendingDelivery && this.pendingDelivery.ready);
-  }
-
-  renderOrderBar() {
-    document.getElementById('ob-count').textContent = `(${this.orders.length})`;
-    const list = document.getElementById('ob-list');
-    if (!this.orders.length) {
-      list.innerHTML = `<div class="rs-ob-empty">${this.state.isOpen ? 'Đang chờ khách gọi món...' : 'Bấm <b>Mở cửa</b> ở góc trên phải để bắt đầu đón khách!'}</div>`;
-      return;
-    }
-    list.innerHTML = this.orders.map((o) => {
-      const totalDur = o.items.reduce((s, i) => s + i.duration, 0) || 1;
-      const totalElap = o.items.reduce((s, i) => s + Math.min(i.elapsed, i.duration), 0);
-      const pct = Math.round((totalElap / totalDur) * 100);
-      return `
-        <div class="rs-ob-card ${o.status}" data-serve-ord="${o.id}">
-          <div class="rs-ob-top">
-            <span class="rs-ob-tbl">桌${o.tableNum}</span>
-            <span class="rs-ob-icons">${o.items.map((i) => i.icon).join('')}</span>
-          </div>
-          ${o.status === 'ready'
-            ? '<div class="rs-ob-ready-tag">✅ Sẵn sàng bưng!</div>'
-            : `<div class="rs-ob-bar"><i style="width:${pct}%"></i></div>`}
-        </div>`;
-    }).join('');
-    list.onclick = (e) => {
-      const card = e.target.closest('[data-serve-ord]');
-      if (card) this.serveOrder(card.dataset.serveOrd, false);
-    };
-  }
-
-  renderEntrance() {
-    const el = document.getElementById('rs-entrance');
-    el.innerHTML = this.groups.map((g) => `
-      <button type="button" class="rs-group-chip ${g.waiting ? 'waiting' : ''}" data-gid="${g.id}">
-        <span class="rs-group-bubble">${g.waiting ? '⏳' : '👥'} ${g.size}人</span>
-        <span class="rs-group-avatars">${g.faces}</span>
-      </button>`).join('');
-    el.onclick = (e) => {
-      const b = e.target.closest('[data-gid]');
-      if (b) this.openGroupModal(b.dataset.gid);
-    };
-  }
-
-  renderTables() {
-    const layer = document.getElementById('rs-tables-layer');
-    layer.innerHTML = this.data.tables.map((t) => {
-      const rt = this.tableRT[t.id];
-      const unlocked = rt.state !== 'Table_Locked';
-      const ord = rt.orderId ? this.orders.find((o) => o.id === rt.orderId) : null;
-      let bubble = '';
-      if (rt.state === 'Table_Occupied') bubble = '<span class="rs-bubble order" title="Ghi order">📝</span>';
-      else if (rt.state === 'Table_WaitingFood' && ord && ord.status === 'ready') bubble = '<span class="rs-bubble serve" title="Bưng món">✅</span>';
-      else if (rt.state === 'Table_Dining' && rt.thirsty) bubble = '<span class="rs-bubble water" title="Rót nước">💧</span>';
-      else if (rt.state === 'Table_Payment') bubble = '<span class="rs-bubble pay" title="Thanh toán">💰</span>';
-      else if (rt.state === 'Table_Cleaning') bubble = '<span class="rs-bubble clean" title="Thu dọn bàn">🍽️</span>';
-
-      let prog = '';
-      if (rt.state === 'Table_WaitingFood') {
-        const left = clamp(1 - rt.waitSec / rt.maxWait, 0, 1);
-        const cls = left < 0.25 ? 'bad' : left < 0.55 ? 'warn' : '';
-        prog = `<div class="rs-tbl-prog"><i class="${cls}" style="width:${Math.round(left * 100)}%"></i></div>`;
-      } else if (rt.state === 'Table_Dining') {
-        const pct = clamp(rt.eatSec / rt.eatTotal, 0, 1);
-        prog = `<div class="rs-tbl-prog"><i style="width:${Math.round(pct * 100)}%;background:#38bdf8"></i></div>`;
-      }
-
-      return `
-        <div class="rs-tbl ${t.zone} ${unlocked ? '' : 'locked'}" style="left:${t.x}%;top:${t.y}%" data-tid="${t.id}" title="${esc(t.label)} (${t.seats} chỗ)">
-          ${bubble}
-          <div class="rs-tbl-top">
-            ${unlocked
-              ? (rt.group ? `<span class="rs-tbl-guests">${rt.group.faces}</span>` : '') + (rt.dishesOnTable.length ? `<span class="rs-tbl-dishes">${rt.dishesOnTable.slice(0, 2).join('')}</span>` : '') + (rt.state === 'Table_Cleaning' ? '<span>🍽️</span>' : '')
-              : '<span>🔒</span>'}
-            <span class="rs-tbl-num">${t.num}</span>
-          </div>
-          ${prog}
-        </div>`;
-    }).join('');
-
-    layer.onclick = (e) => {
-      const el = e.target.closest('[data-tid]');
-      if (!el) return;
-      const tid = el.dataset.tid;
-      const rt = this.tableRT[tid];
-      if (rt.state === 'Table_Locked') {
-        this.openPanel('upgrade');
-      } else if (rt.state === 'Table_Occupied') {
-        this.openOrderModal(tid);
-      } else if (rt.state === 'Table_WaitingFood') {
-        const ord = this.orders.find((o) => o.id === rt.orderId);
-        if (ord && ord.status === 'ready') this.serveOrder(ord.id, false);
-        else this.toast('🍳 Bếp đang chế biến món cho ' + this.tblMap[tid].label);
-      } else if (rt.state === 'Table_Dining' && rt.thirsty) {
-        this.openWaterModal(tid);
-      } else if (rt.state === 'Table_Payment') {
-        this.openPaymentModal(tid);
-      } else if (rt.state === 'Table_Cleaning') {
-        this.cleanTable(tid, false);
-      }
-    };
-  }
-
-  renderIncidents() {
-    const layer = document.getElementById('rs-incidents-layer');
-    layer.innerHTML = this.incidents.map((inc) => `
-      <button type="button" class="rs-incident-pin" style="left:${inc.x}%;top:${inc.y}%" data-inc="${inc.id}">
-        <span class="rs-bubble incident" style="position:relative;top:0;left:0;transform:none">${inc.type === 'broken' ? '💥' : '🧹'}</span>
-      </button>`).join('');
-    layer.onclick = (e) => {
-      const b = e.target.closest('[data-inc]');
-      if (b) this.openIncidentModal(b.dataset.inc);
-    };
-  }
-
-  renderHotspots() {
-    const dw = document.getElementById('dishwash-count');
-    dw.hidden = this.dirtyStack <= 0;
-    dw.textContent = String(this.dirtyStack);
-
-    const del = document.getElementById('hs-delivery');
-    del.hidden = !this.pendingDelivery || !this.pendingDelivery.ready;
-
-    const cooking = this.orders.some((o) => o.status === 'cooking');
-    document.getElementById('kitchen-fire').hidden = !cooking;
-  }
-
-  floatFx(tid, text) {
-    const t = this.tblMap[tid];
-    if (!t) return;
-    const fx = document.createElement('div');
-    fx.className = 'rs-float-fx';
-    fx.style.left = `${t.x}%`;
-    fx.style.top = `${t.y - 5}%`;
-    fx.textContent = text;
-    document.getElementById('rs-fx-layer').appendChild(fx);
-    setTimeout(() => fx.remove(), 1350);
-  }
-
-  // ---------- MODAL & TOAST HELPERS ----------
-  openModal(title, html) {
-    document.getElementById('rs-modal-title').innerHTML = title;
-    document.getElementById('rs-modal-body').innerHTML = html;
-    document.getElementById('rs-modal').hidden = false;
-  }
-  closeModal() {
-    document.getElementById('rs-modal').hidden = true;
-    document.getElementById('rs-modal-body').onclick = null;
-  }
-  bindSayButtons() {
-    document.querySelectorAll('#rs-modal-body [data-say]').forEach((b) => {
-      b.onclick = (e) => { e.stopPropagation(); speakZh(b.dataset.say, true); };
-    });
-  }
-  toast(msg, warn = false) {
-    const wrap = document.getElementById('rs-toasts');
-    const el = document.createElement('div');
-    el.className = `rs-toast ${warn ? 'warn' : ''}`;
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), 3000);
-  }
 }
 
+Object.assign(RestaurantGame.prototype, restaurantUI, {
+  speak(text) { speakZh(text, this.sfx.enabled); }
+});
+
 const game = new RestaurantGame();
+window.restaurantGame = game;
 game.init().catch((err) => {
   console.error('Failed to init Restaurant Game:', err);
 });

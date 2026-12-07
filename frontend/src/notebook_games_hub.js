@@ -88,45 +88,11 @@ export class NotebookGamesHub {
         </div>
 
         <div class="games-selector-grid-6">
-          <!-- CARD GAME BOBA: TIỆM TRÀ SỮA CỦA TÔI -->
-          <div class="game-choice-card card-boba" id="btn-choose-boba" style="cursor: pointer; border: 2px solid #fda4af;">
-            <div class="card-tag" style="background: linear-gradient(135deg, #f43f5e, #e11d48); color: #ffffff;">🧋 MỚI RA MẮT • 📱 MÔ PHỎNG PHA CHẾ ANIME 1:1</div>
-            <div class="card-icon-hero">🧋 🌸</div>
-            <h3 class="card-title" style="color: #f43f5e;">Tiệm Trà Sữa Của Tôi</h3>
-            <p class="card-desc">
-              Trở thành Barista tiệm trà sữa Anime! Đọc/nghe khách gọi món bằng tiếng Trung, rót trà, múc 6 loại topping, chọn đường đá và hoàn thành đơn hàng nhận tiền vàng & kinh nghiệm!
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-mug-hot"></i> 5 Trạm pha chế</span>
-              <span><i class="fa-solid fa-headphones"></i> Phát âm tiếng Trung</span>
-            </div>
-            <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #f43f5e, #e11d48); color: #ffffff;">
-              Vào Tiệm Trà Sữa <i class="fa-solid fa-play"></i>
-            </button>
-          </div>
-
-          <!-- CARD GAME GROCERY: TIỆM TẠP HÓA CỦA TÔI -->
-          <div class="game-choice-card card-grocery" id="btn-choose-grocery" style="cursor: pointer; border: 2px solid #fdba74;">
-            <div class="card-tag" style="background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff;">🏪 MỚI RA MẮT • 💴 MÔ PHỎNG TẠP HÓA 3 CỘT & TÍNH TIỀN THỐI</div>
-            <div class="card-icon-hero">🏪 🥢</div>
-            <h3 class="card-title" style="color: #ea580c;">Tiệm Tạp Hóa Của Tôi</h3>
-            <p class="card-desc">
-              Kinh doanh tiệm tạp hóa Trung Hoa tuổi thơ! Dùng vốn nhập hàng, bày 5 gian hàng, đón khách mua sắm, nhặt đồ vào giỏ và tính tiền thối bằng tiền RMB cực thú vị!
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-store"></i> 3 Cột: Kệ • Giỏ • Thu ngân</span>
-              <span><i class="fa-solid fa-coins"></i> Tính tiền thối RMB</span>
-            </div>
-            <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff;">
-              Vào Tiệm Tạp Hóa <i class="fa-solid fa-play"></i>
-            </button>
-          </div>
-
           <!-- CARD GAME 0: QUIZ GAME (UNLOCKED ALL) -->
           <div class="game-choice-card card-quiz-highlight" id="btn-choose-quiz" style="cursor: pointer;">
             <div class="card-tag">⭐ GAME ĐỀ XUẤT • 📱 CHƠI MƯỢT MỌI THIẾT BỊ (ĐT / IPAD / PC)</div>
             <div class="card-icon-hero">🎮 ⚡</div>
-            <h3 class="card-title">Đấu Trường Quiz Game</h3>
+            <h3 class="card-title">Quizzy</h3>
             <p class="card-desc">
               Trò chơi trắc nghiệm 4 đáp án kiểu Quizizz kinh điển! Ôn tập nhận diện chữ Hán, Pinyin, nghĩa tiếng Việt và phản xạ nghe âm thanh với chuỗi Combo nhân điểm!
             </p>
@@ -135,7 +101,7 @@ export class NotebookGamesHub {
               <span><i class="fa-solid fa-mobile-screen"></i> Cảm ứng chạm 1 chạm</span>
             </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: #ffffff;">
-              Chơi Quiz Game <i class="fa-solid fa-play"></i>
+              Chơi Quizzy <i class="fa-solid fa-play"></i>
             </button>
           </div>
 
@@ -177,7 +143,7 @@ export class NotebookGamesHub {
           <div class="game-choice-card card-cannon" id="btn-choose-cannon" style="cursor: pointer;">
             <div class="card-tag">🗡️ PHI ĐAO LUYỆN CHỮ • ⌨️ DÀNH CHO MÁY TÍNH (CẦN BÀN PHÍM)</div>
             <div class="card-icon-hero">🗡️ 🥷</div>
-            <h3 class="card-title">Phi Đao Luyện Chữ</h3>
+            <h3 class="card-title">Bắn Từ Vựng</h3>
             <p class="card-desc">
               Từ vựng rơi từ trời đêm! Nhanh tay gõ <strong>Pinyin (không dấu)</strong> trên bàn phím máy tính để ninja phóng phi đao bắn nổ chữ Hán.
             </p>
@@ -186,7 +152,7 @@ export class NotebookGamesHub {
               <span><i class="fa-solid fa-music"></i> Nhạc nền Lo-fi thư giãn</span>
             </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c); color: #ffffff;">
-              Chơi Phi Đao <i class="fa-solid fa-play"></i>
+              Chơi Bắn Từ Vựng <i class="fa-solid fa-play"></i>
             </button>
           </div>
         </div>
@@ -200,22 +166,6 @@ export class NotebookGamesHub {
       backBtn.addEventListener('click', (e) => {
         e.preventDefault();
         this.exitHub();
-      });
-    }
-
-    const bobaCard = this.container.querySelector('#btn-choose-boba');
-    if (bobaCard) {
-      bobaCard.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = '/boba-game.html';
-      });
-    }
-
-    const groceryCard = this.container.querySelector('#btn-choose-grocery');
-    if (groceryCard) {
-      groceryCard.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.location.href = '/grocery-game.html';
       });
     }
 

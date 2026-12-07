@@ -61,7 +61,7 @@ export const py = (zh) => {
 };
 export const say = (zh, vi) => ({ zh, pin: py(zh), vi });
 
-const CUSTOMERS = [
+export const CUSTOMERS = [
   { id: 'xiaoyu', zh: '小雨', vi: 'Bé Mưa', img: '/assets/boba_customer_girl.jpg' },
   { id: 'xiaohao', zh: '小浩', vi: 'Tiểu Hạo', img: '/assets/boba_customer_boy.jpg' },
   { id: 'xiaotong', zh: '晓彤', vi: 'Hiểu Đồng', img: '/assets/boba_customer_xiaotong.jpg' },
@@ -122,7 +122,7 @@ class ShopAudio {
 // ---------------------------------------------------------------------------------------------------------------------
 // Máy chủ + bản lưu trên máy (tách theo tài khoản)
 // ---------------------------------------------------------------------------------------------------------------------
-function makeCloud(key) {
+export function makeCloud(key) {
   const cloud = {
     key,
     apiBase() {

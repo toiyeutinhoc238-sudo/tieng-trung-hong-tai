@@ -49,7 +49,9 @@ class SnakeSoundFX {
 }
 
 export class SnakeGameEngine {
-  constructor(containerEl, wordsList, onExitCallback) {
+  // options.competitive: khoá luật thi đấu (3 tim); options.onScore: nhận điểm khi kết thúc lượt
+  constructor(containerEl, wordsList, onExitCallback, options = {}) {
+    this.options = options;
     this.container = containerEl;
     this.rawWords = wordsList && wordsList.length >= 4 ? wordsList : [
       { word: '勤奋', pinyin: 'qínfèn', meaning: 'chăm chỉ' },
@@ -100,7 +102,7 @@ export class SnakeGameEngine {
     this.nextDir = { x: 1, y: 0 };
 
     // Play & Speech Modes
-    this.playMode = localStorage.getItem('snake_play_mode') || 'practice'; // 'practice' (infinite lives) or 'challenge' (3 hearts)
+    this.playMode = options.competitive ? 'challenge' : localStorage.getItem('snake_play_mode') || 'practice';// 'practice' (infinite lives) or 'challenge' (3 hearts)
     this.autoSpeech = localStorage.getItem('snake_auto_speech') !== 'false'; // default true
 
     // Targets & Obstacles
@@ -425,6 +427,7 @@ export class SnakeGameEngine {
     if (playmodeToggleBtn) {
       playmodeToggleBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        if (this.options.competitive) return;
         this.playMode = (this.playMode === 'practice') ? 'challenge' : 'practice';
         localStorage.setItem('snake_play_mode', this.playMode);
         const modeTextEl = this.container.querySelector('#snake-mode-icon-text');
@@ -1263,6 +1266,7 @@ export class SnakeGameEngine {
     }
 
     this.isStopping = false;
+    this.scoreReported = false;
     this.isRunning = true;
     this.isPaused = false;
     this.level = 1;
@@ -1302,7 +1306,14 @@ export class SnakeGameEngine {
     this.animFrameId = requestAnimationFrame((t) => this.loop(t));
   }
 
+  reportScore() {
+    if (this.scoreReported || !(this.score > 0) || !this.options.onScore) return;
+    this.scoreReported = true;
+    this.options.onScore(this.score);
+  }
+
   gameOver(isVictory) {
+    this.reportScore();
     this.isRunning = false;
     if (this.timerInterval) clearInterval(this.timerInterval);
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
@@ -1454,6 +1465,7 @@ export class SnakeGameEngine {
   }
 
   restart() {
+    this.reportScore();
     const overlay = this.container.querySelector('#snake-modal-overlay');
     if (overlay) {
       overlay.style.setProperty('display', 'none', 'important');
@@ -1469,6 +1481,7 @@ export class SnakeGameEngine {
       }
     }
 
+    this.reportScore();
     this.isRunning = false;
     this.isStopping = true;
     if (this.timerInterval) {

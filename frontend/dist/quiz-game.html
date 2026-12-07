@@ -1199,10 +1199,10 @@
     }
   </style>
     <!-- Kaiti WebFont for standard Chinese handwriting & textbook characters -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-QTscTiM7.js"></script>
+  <script type="module" crossorigin src="/assets/global_sidebar-zfvyAQBu.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/global_sidebar-UEsj2WVq.css">
 </head>
 
@@ -1539,7 +1539,15 @@
     let quizStreak = 0;
 
     let currentMode = 'zh-vi';
-    let gamePlayMode = localStorage.getItem('quiz_play_mode') || 'practice'; // 'practice' (no hearts ♾️) or 'challenge' (3 hearts ❤️)
+    // Mở từ trang Game thi đấu (games.html): khoá luật 3 tim và báo điểm ra trang cha
+    const isArenaMode = new URLSearchParams(window.location.search).get('arena') === '1';
+    let gamePlayMode = isArenaMode ? 'challenge' : (localStorage.getItem('quiz_play_mode') || 'practice'); // 'practice' (no hearts ♾️) or 'challenge' (3 hearts ❤️)
+
+    function reportArenaScore(done) {
+      // Không tải được từ vựng (đang dùng bộ từ dự phòng) thì điểm không được tính vào bảng của cấp đã chọn
+      if (!isArenaMode || window.self === window.top || vocabData.length === 0) return;
+      window.parent.postMessage({ type: 'ARENA_SCORE', score: score, level: selLevel.value, done: done }, window.location.origin);
+    }
     let autoSpeechEnabled = localStorage.getItem('quiz_auto_speech') !== 'false'; // default true
     let audioCtx = null;
 
@@ -1771,6 +1779,7 @@
 
     if (hudToggleMode) {
       hudToggleMode.addEventListener('click', () => {
+        if (isArenaMode) return;
         gamePlayMode = (gamePlayMode === 'practice') ? 'challenge' : 'practice';
         localStorage.setItem('quiz_play_mode', gamePlayMode);
         updatePlayModeUI();
@@ -2009,7 +2018,7 @@
       const urlPlayMode = params.get('playmode') || params.get('game_mode');
       const autoStart = params.get('autostart') || params.get('auto');
 
-      if (urlPlayMode === 'challenge' || urlPlayMode === 'practice') {
+      if (!isArenaMode && (urlPlayMode === 'challenge' || urlPlayMode === 'practice')) {
         gamePlayMode = urlPlayMode;
         localStorage.setItem('quiz_play_mode', gamePlayMode);
         updatePlayModeUI();
@@ -2812,6 +2821,7 @@
         if (btn) btn.classList.add('selected-correct');
         score += Math.max(10, Math.floor((timer / timerMax) * 50));
         hudScore.textContent = score;
+        reportArenaScore(false);
         playBeep(1200, 'sine', 0.15);
 
         quizStreak = (typeof quizStreak === 'number' ? quizStreak : 0) + 1;
@@ -3163,6 +3173,11 @@
       document.getElementById('go-title').textContent = title;
       document.getElementById('go-desc').innerHTML = desc ? `<div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 2px;">${desc}</div>${starsText}` : starsText;
       document.getElementById('go-score').textContent = score;
+      reportArenaScore(true);
+      if (isArenaMode) {
+        // Chạy sau phần hiển thị nút ôn lại câu sai: thi đấu không cho chơi lại riêng câu sai
+        setTimeout(() => { if (btnRetryWrong) btnRetryWrong.style.display = 'none'; }, 0);
+      }
 
       // Auto select wrong tab if there are mistakes
       if (wrongCount > 0) {
