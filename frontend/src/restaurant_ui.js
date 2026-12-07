@@ -5,12 +5,12 @@
  */
 import { ShopGame, makeCloud, CUSTOMERS, esc, fmt, pickOne } from './shop_engine.js';
 import { createCheckoutDialogue, pickOption } from './shop_dialogue.js';
+import { floorHtml, fitFloor } from './restaurant_floor.js';
 
 const SAVE_VERSION = 1;
 const OPEN_MIN = 9 * 60;
 const CLOSE_MIN = 22 * 60;
 const STAR_BONUS = 60;
-const ZONES = [['1F', '🏠 Tầng 1', '一楼'], ['2F', '🪟 Tầng 2', '二楼'], ['garden', '🌿 Sân vườn', '花园']];
 const PANEL_TABS = [['shop', '📦 Nhập hàng'], ['warehouse', '🧺 Kho'], ['menu', '🍽️ Thực đơn'], ['upgrade', '🔧 Nâng cấp'], ['staff', '👥 Nhân viên']];
 
 // Mượn đúng các hàm tài khoản / bảng xếp hạng của 8 game kia để hiển thị giống hệt
@@ -138,6 +138,7 @@ export const restaurantUI = {
     });
     this.$('set-pin').addEventListener('change', (e) => { this.showPinyin = e.target.checked; this.renderAll(); });
     this.$('set-vi').addEventListener('change', (e) => { this.showVi = e.target.checked; this.renderAll(); });
+    window.addEventListener('resize', fitFloor);
     this.$('set-voice').addEventListener('change', (e) => { this.sfx.enabled = e.target.checked; });
   },
 
@@ -427,6 +428,7 @@ export const restaurantUI = {
     this.renderHall();
     this.renderPay();
     this.syncTabs();
+    fitFloor();
   },
   // restaurant_game.js gọi các tên cũ sau mỗi thay đổi
   renderOrderBar() { this.renderAll(); },
@@ -491,40 +493,8 @@ export const restaurantUI = {
       + `<div class="sh-footer greet"><div class="sh-hint">${hint}</div></div>`);
   },
 
-  tableCard(t) {
-    const rt = this.tableRT[t.id];
-    const ord = rt.orderId ? this.orders.find((o) => o.id === rt.orderId) : null;
-    let status = 'Bàn trống'; let btn = ''; let cls = 'free';
-    const button = (act, label, extra = '') => `<button type="button" class="sh-btn small" data-act="${act}" data-tid="${t.id}" ${extra}>${label}</button>`;
-    if (rt.state === 'Table_Occupied') { cls = 'todo'; status = 'Chờ gọi món'; btn = button('order', '📝 Ghi order'); }
-    else if (rt.state === 'Table_WaitingFood') {
-      if (ord && ord.status === 'ready') { cls = 'todo'; status = 'Món đã xong'; btn = button('serve', '🍽️ Bưng món', `data-id="${ord.id}"`); }
-      else { cls = 'busy'; status = '🍳 Đang nấu'; }
-    } else if (rt.state === 'Table_Dining') {
-      cls = rt.thirsty ? 'todo' : 'busy';
-      status = rt.thirsty ? 'Khách xin nước' : '😋 Đang ăn';
-      if (rt.thirsty) btn = button('water', '💧 Rót nước');
-    } else if (rt.state === 'Table_Payment') { cls = 'todo'; status = 'Gọi tính tiền'; btn = button('pay-table', '💬 Tính tiền'); }
-    else if (rt.state === 'Table_Cleaning') { cls = 'todo'; status = 'Cần dọn'; btn = button('clean', '🧹 Dọn bàn'); }
-    const who = rt.group ? `<img src="${rt.group.profile.img}" alt="">` : '<span>🪑</span>';
-    const food = ord ? ord.items.map((i) => i.icon).join('') : rt.dishesOnTable.join('');
-    return `<div class="rs-table ${cls}"><div class="rs-table-head">${who}<div><b class="zh">${esc(t.zhLabel)}</b><small>${t.seats} chỗ${rt.group ? ` · ${rt.group.size} khách` : ''}</small></div></div>`
-      + `<div class="rs-table-state">${status} <span>${food}</span></div>${rt.state === 'Table_WaitingFood' || rt.state === 'Table_Dining' ? `<i class="rs-bar" data-bar="${t.id}"><u></u></i>` : ''}${btn}</div>`;
-  },
-
   renderHall() {
-    const delivery = this.pendingDelivery && this.pendingDelivery.ready;
-    const jobs = [
-      delivery ? '<button type="button" class="sh-btn small" data-act="receive">📦 Nhận hàng vào kho</button>' : '',
-      this.dirtyStack > 0 ? `<button type="button" class="sh-btn small" data-act="wash">🧼 <span class="zh">洗碗</span> Rửa chén (${this.dirtyStack})</button>` : '',
-      ...this.incidents.map((i) => `<button type="button" class="sh-btn small" data-act="incident" data-id="${i.id}">${i.type === 'broken' ? '💥 Ly bị vỡ' : '🧹 Sàn bị đổ'}</button>`)
-    ].join('');
-    const zones = ZONES.map(([zone, vi, zh]) => {
-      const tables = this.data.tables.filter((t) => t.zone === zone && this.tableRT[t.id].state !== 'Table_Locked');
-      return tables.length ? `<h4 class="rs-zone">${vi} <span class="zh">${zh}</span></h4><div class="rs-tables">${tables.map((t) => this.tableCard(t)).join('')}</div>` : '';
-    }).join('');
-    this.paint('st-hall', `${jobs ? `<div class="rs-jobs">${jobs}</div>` : ''}${zones}`
-      + '<div class="sh-footer"><div class="sh-hint">💡 Bàn viền đậm là bàn đang cần bạn. Bếp tự nấu sau khi ghi order.</div><button type="button" class="sh-btn small ghost" data-act="panel" data-panel="upgrade">➕ Mở thêm bàn</button></div>');
+    this.paint('st-hall', floorHtml(this));
     this.updateBars();
   },
   updateBars() {
