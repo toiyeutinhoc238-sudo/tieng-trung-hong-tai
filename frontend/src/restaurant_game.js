@@ -106,7 +106,7 @@ class RestaurantGame {
         DRK_01: 15
       },
       unlockedTables: ['TBL_01', 'TBL_02', 'TBL_03', 'TBL_04'],
-      upgrades: { UPG_TBL_QUAL: 1, UPG_STOVE: 1, UPG_STORAGE: 1, UPG_DECOR: 1 },
+      upgrades: { UPG_TBL_QUAL: 1, UPG_STOVE: 1, UPG_WAREHOUSE: 1, UPG_DECOR: 1 },
       staff: {
         CHAR_MAIN: { hired: true, capLv: 1, speedLv: 1 },
         STAFF_CHEF: { hired: true, capLv: 1, speedLv: 1 }
@@ -223,8 +223,8 @@ class RestaurantGame {
     return [0, 0.05, 0.12, 0.2, 0.3][lv - 1] || 0;
   }
   storageCap() {
-    const lv = this.state.upgrades.UPG_STORAGE || 1;
-    return [120, 220, 360, 550, 800][lv - 1] || 120;
+    const lv = this.state.upgrades.UPG_WAREHOUSE || 1;
+    return [200, 300, 420, 580, 800][lv - 1] || 200;   // khớp mô tả trong upgrades.json
   }
   storageUsed() {
     return Object.values(this.state.inventory).reduce((s, v) => s + (Number(v) || 0), 0);

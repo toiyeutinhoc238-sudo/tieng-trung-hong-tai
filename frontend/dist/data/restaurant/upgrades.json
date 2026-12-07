@@ -82,31 +82,31 @@
         "level": 1,
         "unlockLv": 1,
         "cost": 0,
-        "desc": "60 phần · (Sẵn có)"
+        "desc": "200 phần · (Sẵn có)"
       },
       {
         "level": 2,
         "unlockLv": 4,
         "cost": 400,
-        "desc": "120 phần ·"
+        "desc": "300 phần ·"
       },
       {
         "level": 3,
         "unlockLv": 10,
         "cost": 1000,
-        "desc": "220 phần ·"
+        "desc": "420 phần ·"
       },
       {
         "level": 4,
         "unlockLv": 18,
         "cost": 2200,
-        "desc": "380 phần ·"
+        "desc": "580 phần ·"
       },
       {
         "level": 5,
         "unlockLv": 28,
         "cost": 4500,
-        "desc": "600 phần ·"
+        "desc": "800 phần ·"
       }
     ]
   },
