@@ -1,3 +1,4 @@
+import { takePendingStudy, keepPendingStudy } from './pending_study.js';
 /**
  * Tiếng Trung HongTai - Ultra-Smooth Seasonal Particles Engine (Xuân - Hạ - Thu - Đông)
  * Optimized for Mobile 60Hz/120Hz Displays:
@@ -459,12 +460,16 @@ document.addEventListener('click', (e) => {
           headers['x-session-token'] = token;
         }
 
+        const toSend = increment + takePendingStudy();
         fetch(API_BASE_URL + '/api/user/stats/sync', {
           method: 'POST',
           headers: headers,
-          body: JSON.stringify({ incrementStudyTime: increment, localDateStr: todayStr }),
+          body: JSON.stringify({ incrementStudyTime: toSend, localDateStr: todayStr }),
           credentials: 'include'
-        }).then(res => res.ok ? res.json() : null)
+        }).then(res => {
+          if (res.status >= 500) keepPendingStudy(toSend);
+          return res.ok ? res.json() : null;
+        })
           .then(stats => {
             if (stats && stats.dailyHistory) {
               let userEmail = null;
@@ -483,7 +488,7 @@ document.addEventListener('click', (e) => {
               }
             }
           })
-          .catch(() => { });
+          .catch(() => keepPendingStudy(toSend));
       }
     }
   }, 1000);

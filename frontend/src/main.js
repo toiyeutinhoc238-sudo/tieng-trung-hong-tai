@@ -1,4 +1,5 @@
 // HSK Vocabulary Flashcard - Main Frontend Controller
+import { takePendingStudy, keepPendingStudy } from './pending_study.js';
 import { HSK1_STRUCTURED_GRAMMAR } from '../grammar_hsk1.js';
 import { HSK2_STRUCTURED_GRAMMAR } from '../grammar_hsk2.js';
 import { HSK3_STRUCTURED_GRAMMAR } from '../grammar_hsk3.js';
@@ -4643,7 +4644,7 @@ window.addEventListener('user-auth-changed', (e) => {
     if (typeof window.initUserSessionTracking === 'function') {
       window.initUserSessionTracking();
     }
-    try { fetchVocabulary(); } catch (ve) {}
+    try { fetchVocabulary(); } catch (ve) { }
   }
 });
 
@@ -4654,7 +4655,7 @@ window.addEventListener('hongtai-auth-success', (e) => {
     if (typeof window.initUserSessionTracking === 'function') {
       window.initUserSessionTracking();
     }
-    try { fetchVocabulary(); } catch (ve) {}
+    try { fetchVocabulary(); } catch (ve) { }
   }
 });
 
@@ -12244,19 +12245,16 @@ function startStudyTimer() {
       if (increment <= 0 || !currentUser) return;
       sessionStudyTime = 0;
       recordDailyStudyTime(increment);
+      const toSend = increment + takePendingStudy();
       try {
-        const payload = JSON.stringify({ incrementStudyTime: increment, localDateStr: new Date().toLocaleDateString('sv') });
-        const blob = new Blob([payload], { type: 'application/json' });
-        if (!navigator.sendBeacon || !navigator.sendBeacon(API_BASE_URL + '/api/user/stats/sync', blob)) {
-          fetch(API_BASE_URL + '/api/user/stats/sync', {
-            method: 'POST',
-            headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-            body: payload,
-            credentials: 'include',
-            keepalive: true
-          }).catch(() => { });
-        }
-      } catch (e) { }
+        fetch(API_BASE_URL + '/api/user/stats/sync', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ incrementStudyTime: toSend, localDateStr: new Date().toLocaleDateString('sv') }),
+          credentials: 'include',
+          keepalive: true
+        }).then((res) => { if (res.status >= 500) keepPendingStudy(toSend); }).catch(() => keepPendingStudy(toSend));
+      } catch (e) { keepPendingStudy(toSend); }
     };
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flushStudyTime();
@@ -12303,11 +12301,12 @@ async function syncStudyStats() {
   const todayStr = new Date().toLocaleDateString('sv'); // YYYY-MM-DD
 
   if (currentUser) {
+    const toSend = increment + takePendingStudy();
     try {
       const response = await fetch(API_BASE_URL + '/api/user/stats/sync', {
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ incrementStudyTime: increment, localDateStr: todayStr }),
+        body: JSON.stringify({ incrementStudyTime: toSend, localDateStr: todayStr }),
         credentials: 'include'
       });
       if (response.ok) {
@@ -12319,7 +12318,9 @@ async function syncStudyStats() {
         }
         updateStatsUI();
       }
+      if (response.status >= 500) keepPendingStudy(toSend);
     } catch (err) {
+      keepPendingStudy(toSend);
       console.error('Failed to sync study stats:', err);
     }
   } else {

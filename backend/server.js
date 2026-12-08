@@ -39,6 +39,9 @@ import os from 'os';
 import * as XLSX from 'xlsx';
 import { processYouTubeVideo } from './services/youtube_transcriber.js';
 import { registerArenaRoutes } from './services/arena.js';
+import { createMongoGuard } from './services/mongo_guard.js';
+import { mergeSnapshot, mergeStats, buildUserUpdate } from './services/user_store.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { Resend } from 'resend';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -72,14 +75,26 @@ function flushOnExit() {
     console.error("[Shutdown] Flush error:", err.message);
   }
 }
-process.on('SIGTERM', () => {
-  flushOnExit();
-  process.exit(0);
-});
-process.on('SIGINT', () => {
-  flushOnExit();
-  process.exit(0);
-});
+// Trước khi tắt (Render deploy / restart): đẩy hết thay đổi đang chờ lên MongoDB rồi mới thoát
+let isShuttingDown = false;
+async function shutdown() {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  try {
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline && mongoose.connection.readyState === 1 && (isPersistingToMongo || dirtyUserEmails.size > 0 || dirtySessionTokens.size > 0)) {
+      await processMongoPersistenceQueue();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  } catch (err) {
+    console.error('[Shutdown] Chưa đẩy hết dữ liệu lên MongoDB:', err.message);
+  } finally {
+    flushOnExit();
+    process.exit(0);
+  }
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
 
 // AI Clients initialization
 const groqApiKey = process.env.GROQ_API_KEY;
@@ -102,6 +117,13 @@ fs.mkdir(AUDIO_CACHE_DIR, { recursive: true }).catch(err => {
 const MONGODB_URI = process.env.MONGODB_URI;
 
 let isConnectingMongo = false;
+// Không để bản sao lưu user_data.json (cũ) ghi đè dữ liệu thật sau khi khởi động lại
+const mongoGuard = createMongoGuard({
+  required: !!MONGODB_URI,
+  isReady: () => mongoose.connection.readyState === 1,
+  connect: () => connectMongoDB()
+});
+
 async function connectMongoDB() {
   if (!MONGODB_URI) {
     console.error("Warning: MONGODB_URI is not set in environment variables!");
@@ -200,6 +222,16 @@ const sessionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now, expires: '7d' }
 });
 const Session = mongoose.model('Session', sessionSchema);
+
+// Bản sao hằng ngày (chụp trước lần ghi đầu tiên trong ngày của mỗi người) để khôi phục khi cần; tự xoá sau 21 ngày
+const userBackupSchema = new mongoose.Schema({
+  _id: String, // email|YYYY-MM-DD
+  email: { type: String, index: true },
+  day: String,
+  data: { type: Object },
+  createdAt: { type: Date, default: Date.now, expires: '21d' }
+}, { minimize: false });
+const UserBackup = mongoose.model('UserBackup', userBackupSchema);
 
 const commentSchema = new mongoose.Schema({
   id: String,
@@ -393,6 +425,12 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+// Chưa đọc được MongoDB (vừa khởi động / mất kết nối) thì không nhận thao tác ghi
+app.use('/api', mongoGuard.middleware(() => readUserData()));
+
+// Nhớ người đang gửi request để writeUserData luôn biết phải lưu dữ liệu của ai vào MongoDB
+app.use('/api', (req, res, next) => requestUser.run(getLoggedInUserEmail(req), next));
+
 // Helper to read built-in database with singleton in-memory cache to prevent OOM
 let cachedMasterDatabase = null;
 async function readDatabase() {
@@ -427,7 +465,7 @@ const USER_DATA_CACHE_TTL = 30 * 1000; // 30 seconds
 async function readUserData(forceRefresh = false) {
   const now = Date.now();
   // 1. FAST PATH: Return in-memory cache instantly (0.1ms) if populated and fresh (< 30s)
-  if (!forceRefresh && cachedUserData && Object.keys(cachedUserData.users || {}).length >= 50 && (now - lastUserDataRefreshTime < USER_DATA_CACHE_TTL)) {
+  if (!forceRefresh && mongoGuard.trusted() && cachedUserData && Object.keys(cachedUserData.users || {}).length >= 50 && (now - lastUserDataRefreshTime < USER_DATA_CACHE_TTL)) {
     return cachedUserData;
   }
 
@@ -442,10 +480,15 @@ async function readUserData(forceRefresh = false) {
       connectMongoDB().catch(() => {});
     }
 
+    // Lần đọc đầu phải lấy từ MongoDB: chờ kết nối và cho thời gian dài hơn
+    const firstLoad = !mongoGuard.trusted();
+    if (firstLoad) await mongoGuard.waitReady(15000);
+
     if (mongoose.connection.readyState === 1) {
       try {
+        const queryStart = Date.now();
         // Enforce strict 2.5s timeout on Mongo reads so requests never stall
-        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Mongo read timeout')), 2500));
+        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Mongo read timeout')), firstLoad ? 20000 : 2500));
         const [usersList, sessionsList] = await Promise.race([
           Promise.all([User.find({}).lean(), Session.find({}).lean()]),
           timeoutPromise
@@ -498,7 +541,11 @@ async function readUserData(forceRefresh = false) {
           }
         });
 
-        cachedUserData = { users, progress, customWords, sessions, chats, quizHistory };
+        // Người có thay đổi chưa chắc đã nằm trong bản vừa đọc thì giữ bản trong RAM
+        const isNewer = (key) => dirtyUserEmails.has(key) || dirtySessionTokens.has(key) || persistingKeys.has(key) || (lastTouched.get(key) || 0) >= queryStart - 2000;
+        const fresh = { users, progress, customWords, sessions, chats, quizHistory };
+        cachedUserData = firstLoad ? fresh : mergeSnapshot(cachedUserData, fresh, { keepEmail: isNewer, keepToken: isNewer });
+        mongoGuard.markLoaded();
         lastUserDataRefreshTime = Date.now();
         cachedTotalUsersCount = Math.max(Object.keys(users).length, cachedTotalUsersCount, 231);
         return cachedUserData;
@@ -569,6 +616,25 @@ const dirtyUserEmails = new Set();
 const dirtySessionTokens = new Set();
 let isPersistingToMongo = false;
 let isDiskWriteScheduled = false;
+const requestUser = new AsyncLocalStorage();
+const persistingKeys = new Set();   // đang ghi dở
+const lastTouched = new Map();      // email / token → lần sửa gần nhất trong RAM
+function markUserTouched(key) { lastTouched.set(key, Date.now()); }
+
+const GAME_FIELDS = ['bobaGame', 'groceryGame', 'farmGame', 'clothesGame', 'banhmiGame', 'cavienGame', 'myphamGame', 'stationeryGame', 'restaurantGame', 'arena'];
+
+const backedUpToday = new Set();
+async function backupOncePerDay(email, doc) {
+  const day = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const id = `${email}|${day}`;
+  if (backedUpToday.has(id)) return;
+  try {
+    await UserBackup.updateOne({ _id: id }, { $setOnInsert: { email, day, data: doc, createdAt: new Date() } }, { upsert: true });
+    backedUpToday.add(id);
+  } catch (err) {
+    console.warn('[Backup] Không tạo được bản sao trong ngày:', err.message);
+  }
+}
 
 // Debounced Disk Persistence: write at most once every 10s to prevent disk I/O & heap churn
 function scheduleDiskWrite() {
@@ -586,8 +652,6 @@ function scheduleDiskWrite() {
     }
   }, 10000);
 }
-
-const failedEmailRetries = new Map();
 
 // Background queue to persist ONLY dirty users & sessions to MongoDB
 async function processMongoPersistenceQueue() {
@@ -609,6 +673,7 @@ async function processMongoPersistenceQueue() {
 
     const tokensToProcess = Array.from(dirtySessionTokens);
     dirtySessionTokens.clear();
+    [...emailsToProcess, ...tokensToProcess].forEach((key) => persistingKeys.add(key));
 
     const data = cachedUserData || {};
 
@@ -617,48 +682,22 @@ async function processMongoPersistenceQueue() {
       const batch = emailsToProcess.slice(i, i + 5);
       await Promise.all(batch.map(async (email) => {
         try {
-          const u = (data.users && data.users[email]) || { name: "", picture: "", role: "user", stats: { streak: 0, studyTime: 0, lastActiveDate: "" } };
-          const updateDoc = {
-            name: u.name || "",
-            picture: u.picture || "",
-            role: u.role || 'user',
-            lastSeenTime: u.lastSeenTime || new Date(),
-            stats: u.stats || { streak: 0, studyTime: 0, lastActiveDate: "" },
-            gameHistory: u.gameHistory || [],
-            quizHistory: (data.quizHistory && data.quizHistory[email]) || [],
-            progress: (data.progress && data.progress[email]) || {},
-            customWords: (data.customWords && data.customWords[email]) || [],
-            chats: (data.chats && data.chats[email]) || [],
-            accessLogs: (data.users && data.users[email] && data.users[email].accessLogs) || (u.accessLogs || []),
-            isVip: !!u.isVip,
-            vipStatus: u.vipStatus || (u.isVip ? 'vip' : 'normal'),
-            vipActivatedAt: u.vipActivatedAt || null,
-            vipExpiresAt: u.vipExpiresAt || null,
-            vipPackage: u.vipPackage || null
-          };
-          // bobaGame được ghi thẳng bởi /api/boba/progress; chỉ đồng bộ khi cache có dữ liệu (không bao giờ xoá)
-          if (u.bobaGame) updateDoc.bobaGame = u.bobaGame;
-          if (u.groceryGame) updateDoc.groceryGame = u.groceryGame;
-          if (u.farmGame) updateDoc.farmGame = u.farmGame;
-          if (u.clothesGame) updateDoc.clothesGame = u.clothesGame;
-          if (u.banhmiGame) updateDoc.banhmiGame = u.banhmiGame;
-          if (u.cavienGame) updateDoc.cavienGame = u.cavienGame;
-          if (u.myphamGame) updateDoc.myphamGame = u.myphamGame;
-          if (u.stationeryGame) updateDoc.stationeryGame = u.stationeryGame;
-          if (u.restaurantGame) updateDoc.restaurantGame = u.restaurantGame;
-          if (u.arena) updateDoc.arena = u.arena;
+          const updateDoc = buildUserUpdate(data, email, GAME_FIELDS);
+          if (!updateDoc) return; // không có trong cache thì không ghi gì (tránh ghi rỗng đè dữ liệu thật)
+          const saved = await User.findById(email, { chats: 0, accessLogs: 0 }).lean();
+          if (saved) {
+            await backupOncePerDay(email, saved);
+            if (updateDoc.stats) {
+              updateDoc.stats = mergeStats(saved.stats, updateDoc.stats);
+              data.users[email].stats = updateDoc.stats;
+            }
+          }
           await User.updateOne({ _id: email }, { $set: updateDoc }, { upsert: true });
-          failedEmailRetries.delete(email);
         } catch (err) {
           console.warn(`[MongoPersistence] Failed updating user ${email}:`, err.message);
-          const retries = (failedEmailRetries.get(email) || 0) + 1;
-          if (retries <= 3) {
-            failedEmailRetries.set(email, retries);
-            dirtyUserEmails.add(email); // Re-queue on temporary failure
-          } else {
-            console.warn(`[MongoPersistence] Max retries reached for ${email}, keeping in local JSON only.`);
-            failedEmailRetries.delete(email);
-          }
+          dirtyUserEmails.add(email); // thử lại cho tới khi ghi được, không bỏ
+        } finally {
+          persistingKeys.delete(email);
         }
       }));
     }
@@ -675,7 +714,10 @@ async function processMongoPersistenceQueue() {
             await Session.deleteOne({ _id: token });
           }
         } catch (err) {
-          console.warn(`[MongoPersistence] Failed updating session ${token}:`, err.message);
+          console.warn('[MongoPersistence] Failed updating a session:', err.message);
+          dirtySessionTokens.add(token);
+        } finally {
+          persistingKeys.delete(token);
         }
       }));
     }
@@ -689,6 +731,9 @@ async function processMongoPersistenceQueue() {
     }
   }
 }
+
+// Còn gì chưa ghi (mất kết nối, ghi lỗi) thì cứ 10 giây thử lại
+setInterval(() => { processMongoPersistenceQueue().catch(() => {}); }, 10000);
 
 // Full database persistence (only used during initial migration)
 async function persistAllToMongoDB(data) {
@@ -718,20 +763,28 @@ async function persistAllToMongoDB(data) {
 
 // Helper to write user data with dirty-tracking and non-blocking background persistence
 async function writeUserData(data, targetEmail = null, targetSessionToken = null) {
+  if (!mongoGuard.trusted()) {
+    console.warn('[writeUserData] Chưa đọc được MongoDB, bỏ qua thao tác ghi để không đè dữ liệu cũ.');
+    return false;
+  }
   // Never allow a degraded data set with fewer users to overwrite known users!
-  if (cachedUserData && cachedUserData.users) {
+  if (cachedUserData && cachedUserData !== data && cachedUserData.users) {
     data.users = { ...cachedUserData.users, ...data.users };
   }
   // Sync instantly to in-memory cache (zero latency for users!)
   cachedUserData = data;
 
   // Track which user/session changed
-  if (targetEmail) {
-    dirtyUserEmails.add(targetEmail);
+  // Không chỉ rõ thì là người đang gửi request
+  const changedEmail = targetEmail || requestUser.getStore() || null;
+  if (changedEmail) {
+    dirtyUserEmails.add(changedEmail);
+    markUserTouched(changedEmail);
   }
 
   if (targetSessionToken) {
     dirtySessionTokens.add(targetSessionToken);
+    markUserTouched(targetSessionToken);
   }
 
   // Schedule debounced disk backup (non-blocking)
@@ -1633,7 +1686,7 @@ app.post('/api/admin/users/role', async (req, res) => {
     userData.users[normalizedTarget].role = role;
   }
 
-  await writeUserData(userData);
+  await writeUserData(userData, normalizedTarget);
 
   if (mongoose.connection.readyState === 1) {
     await User.updateOne({ _id: normalizedTarget }, { $set: { role } }, { upsert: true }).catch(console.error);
@@ -2768,6 +2821,7 @@ function registerMiniGameRoutes({ key, field, limits }) {
           userData.users[email] = { name: (current && current.name) || email.split('@')[0], picture: (current && current.picture) || '', stats: { streak: 0, studyTime: 0, lastActiveDate: '' }, gameHistory: [] };
         }
         userData.users[email][field] = g;
+        markUserTouched(email);
         if (savedToMongo) {
           scheduleDiskWrite();
         } else {
@@ -2887,6 +2941,7 @@ registerArenaRoutes(app, {
       userData.users[email] = { name: (current && current.name) || email.split('@')[0], picture: (current && current.picture) || '', stats: { streak: 0, studyTime: 0, lastActiveDate: '' }, gameHistory: [] };
     }
     userData.users[email].arena = arena;
+    markUserTouched(email);
     if (savedToMongo) scheduleDiskWrite();
     else await writeUserData(userData, email);
   },
@@ -3505,6 +3560,8 @@ app.delete('/api/vocabulary/:id', async (req, res) => {
   }
 
   // Remove custom word
+  userCustomWords.splice(wordIndex, 1);
+  await writeUserData(userData, email);
   res.json({ message: 'Word deleted successfully', id: wordId });
 });
 
@@ -6605,15 +6662,18 @@ app.post('/api/dictation/record-completion', async (req, res) => {
       currentCount = doc.studyCount;
       completedUsersList = doc.completedUsers;
 
-      // Cập nhật tiến độ của User trong MongoDB
+      // Cập nhật tiến độ của User: ghi qua cache để lần đồng bộ sau không đè mất
       if (email && email !== 'guest') {
         try {
-          await User.findByIdAndUpdate(email, {
-            $addToSet: { 'progress.completedVideos': lessonId },
-            $inc: { 'stats.videoCompletions': 1 }
-          });
+          const userData = await readUserData();
+          if (userData.users && userData.users[email]) {
+            if (!userData.progress[email]) userData.progress[email] = {};
+            const done = userData.progress[email].completedVideos || [];
+            userData.progress[email].completedVideos = [...new Set([...done, lessonId])];
+            await writeUserData(userData, email);
+          }
         } catch (userErr) {
-          console.warn("Could not update User in MongoDB:", userErr.message);
+          console.warn("Could not update User progress:", userErr.message);
         }
       }
     }
