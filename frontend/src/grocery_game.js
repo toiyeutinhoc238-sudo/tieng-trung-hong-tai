@@ -1,4 +1,4 @@
-import { createCheckoutDialogue, pickOption, renderChatHtml, renderOptionsHtml } from './shop_dialogue.js';
+import { createPayment, payAct, renderPayChat, renderPayActions, methodLabel, bindPayClicks } from './shop_payment.js';
 /**
  * Tiệm Tạp Hóa Của Tôi (我的小卖部)
  * Mô phỏng quản lý tiệm tạp hóa kiểu Papa's:
@@ -766,7 +766,7 @@ class GroceryGame {
     on('btn-quick-restock-header', 'click', () => this.openMarket(this.shelfZone));
     on('btn-trigger-scanner', 'click', () => this.scanNextItem());
     const payBox = this.$('pay-opts');
-    if (payBox) payBox.addEventListener('click', (e) => { const b = e.target.closest('[data-pay-opt]'); if (b) this.chooseDialogue(+b.dataset.payOpt); });
+    bindPayClicks(payBox, (act, v) => this.chooseDialogue(act, v));
 
     // Bảng điểm, nhiệm vụ, tổng kết
     on('btn-next-customer-grocery', 'click', () => this.closeScorecard());
@@ -1739,20 +1739,21 @@ class GroceryGame {
   }
 
   // Người chơi chọn câu đáp thứ i trong hội thoại thanh toán
-  chooseDialogue(i) {
+  chooseDialogue(act, v) {
     const c = this.current;
     if (!c || !c.dlg || c.completing || !this.isReadyToCharge()) return;
-    const r = pickOption(c.dlg, i);
+    const r = payAct(c.dlg, act, v);
     if (r.ignored) return;
     c.changeWrong = c.dlg.wrong;
     if (!r.ok) {
       this.audio.error();
-      this.showToast('💢', r.why || 'Câu này chưa đúng — chọn lại nhé!', 'warn');
+      this.showToast('💢', r.why || 'Chưa đúng — thử lại nhé!', 'warn');
       this.renderChange();
       return;
     }
+    if (r.silent) { if (act === 'add') this.audio.coin(); this.renderChange(); return; }
     this.audio.coin();
-    this.audio.speak(r.spoken[0]);
+    if (r.spoken[0]) this.audio.speak(r.spoken[0]);
     if (r.spoken.length > 1) setTimeout(() => { if (this.current === c) this.audio.speak(r.spoken.slice(1).join('，')); }, 1700);
     this.renderChange();
     if (r.finished) {
@@ -2553,13 +2554,12 @@ class GroceryGame {
   renderChange() {
     const c = this.current;
     const ready = this.isReadyToCharge();
-    if (ready && !c.dlg) c.dlg = createCheckoutDialogue({ due: c.order.due, pay: c.order.pay });
+    if (ready && !c.dlg) c.dlg = createPayment({ due: c.order.due, pay: c.order.pay });
     const dlg = ready ? c.dlg : null;
     this.setText('change-due-amount', ready ? `${fmt(c.order.due)} ¥` : '—');
-    const method = dlg && dlg.payMethod;
-    this.setText('pay-method-label', method === 'cash' ? '💵 Tiền mặt' : method === 'qr' ? '📱 Chuyển khoản' : '…');
+    this.setText('pay-method-label', methodLabel(dlg));
     const qr = this.$('pay-qr');
-    if (qr) qr.classList.toggle('show', method === 'qr');
+    if (qr) qr.classList.remove('show');
     const chat = this.$('pay-chat');
     const box = this.$('pay-opts');
     if (!dlg) {
@@ -2568,8 +2568,8 @@ class GroceryGame {
       return;
     }
     const opts = { showPinyin: this.showPinyin, showVi: this.showVietnamese };
-    if (chat) { chat.innerHTML = renderChatHtml(dlg, opts); chat.scrollTop = chat.scrollHeight; }
-    if (box) box.innerHTML = renderOptionsHtml(dlg, opts);
+    if (chat) { chat.innerHTML = renderPayChat(dlg, opts); chat.scrollTop = chat.scrollHeight; }
+    if (box) box.innerHTML = renderPayActions(dlg, opts);
   }
 
   renderMarket() {

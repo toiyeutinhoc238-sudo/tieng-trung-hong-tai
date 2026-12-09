@@ -6,6 +6,7 @@
 import './shop_engine.css';
 import './restaurant_game.css';
 import { restaurantUI } from './restaurant_ui.js';
+import { restaurantMap } from './restaurant_map.js';
 
 const SAVE_PREFIX = 'restaurant_save_';
 const DATA_BASE = '/data/restaurant/';
@@ -259,6 +260,7 @@ class RestaurantGame {
   tick(dt) {
     // tạm dừng như các game kia khi đang ở màn hình chờ, đang mở cửa sổ hoặc ẩn tab
     if (this.titleVisible() || document.hidden) return;
+    this.mapTick(dt);   // nhân vật đi trên bản đồ (không phụ thuộc đang mở cửa hay chưa)
     // Delivery timer runs even before opening
     if (this.pendingDelivery && !this.pendingDelivery.ready) {
       this.pendingDelivery.arriveIn -= dt;
@@ -609,16 +611,12 @@ class RestaurantGame {
 
   spawnIncident() {
     const type = Math.random() < 0.5 ? 'broken' : 'spill';
-    const spots = [
-      { x: 30, y: 62 }, { x: 46, y: 66 }, { x: 38, y: 74 },
-      { x: 74, y: 48 }, { x: 79, y: 60 }
-    ];
-    const pos = pick(spots);
+    const [x, y] = this.floorSpot();   // một ô sàn thoáng trên bản đồ
     this.incidents.push({
       id: `INC_${this.nextId++}`,
       type,
-      x: pos.x,
-      y: pos.y
+      x: Math.round(x),
+      y: Math.round(y)
     });
     this.sfx.warn();
     this.renderIncidents();
@@ -1179,7 +1177,7 @@ class RestaurantGame {
 
 }
 
-Object.assign(RestaurantGame.prototype, restaurantUI, {
+Object.assign(RestaurantGame.prototype, restaurantUI, restaurantMap, {
   speak(text) { speakZh(text, this.sfx.enabled); }
 });
 

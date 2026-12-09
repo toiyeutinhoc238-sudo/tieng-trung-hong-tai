@@ -1,11 +1,10 @@
 /**
- * Giao diện Quản Lý Nhà Hàng theo CÙNG KHUNG với 8 game nhập vai còn lại (shop_engine):
- *   màn hình chờ → HUD → hàng khách → 3 trạm (接待 Đón khách · 大厅 Phục vụ · 收银台 Thanh toán) → thanh tab gỗ.
+ * Giao diện Quản Lý Nhà Hàng: màn hình chờ → HUD → bản đồ nhìn từ trên xuống (restaurant_map.js).
+ * Người chơi bấm vào bàn / cửa / bếp, nhân vật đi tới rồi mới làm việc (như game Nông Trại).
  * Luật chơi (bàn, bếp, nhân viên, đánh giá…) nằm ở restaurant_game.js; các hàm ở đây được gắn vào class đó.
  */
 import { ShopGame, makeCloud, CUSTOMERS, esc, fmt, pickOne } from './shop_engine.js';
-import { createCheckoutDialogue, pickOption } from './shop_dialogue.js';
-import { floorHtml, fitFloor } from './restaurant_floor.js';
+import { createPayment, payAct, renderPayChat, renderPayActions, bindPayClicks } from './shop_payment.js';
 
 const SAVE_VERSION = 1;
 const OPEN_MIN = 9 * 60;
@@ -23,9 +22,10 @@ const plainCard = (id, inner, cls = '') => `<div class="sh-modal" id="${id}" sty
 const GUIDE = [
   ['🕘', 'Mở cửa 09:00 → 22:00', 'Mỗi ngày là một ca bán tính theo thời gian. Cuối ngày chấm sao theo doanh thu, đánh giá của khách và hội thoại thanh toán.'],
   ['📦', '进货 · Chuẩn bị trước khi mở cửa', 'Bấm <b>Nhập hàng</b> để mua nguyên liệu, nhận hàng ở trạm <b>Phục vụ</b>, và chọn món trong <b>Thực đơn</b>.'],
-  ['🛎️', 'Đón khách · 接待', 'Nghe nhóm khách nói mấy người rồi <b>dẫn vào bàn</b>, hoặc mời khách đợi.'],
-  ['🍳', 'Phục vụ · 大厅', 'Ghi order, bếp nấu, bưng món, rót nước, dọn bàn, rửa chén và xử lý sự cố.'],
-  ['💬', 'Thanh toán bằng hội thoại · 收银台', 'Đọc hóa đơn và chọn câu tiếng Trung đúng: nói tổng tiền, hỏi <b>转账</b> hay <b>现金</b>, rồi cảm ơn. Chọn sai làm giảm sao đánh giá.'],
+  ['🚶', 'Bấm để đi · 点击移动', 'Bấm vào <b>nền nhà</b> để nhân vật đi tới đó, hoặc bấm thẳng vào <b>bàn · cửa · quầy bếp</b>: nhân vật tự đi tới rồi mới làm việc. Cầu thang nối tầng 1, tầng 2 và sân vườn.'],
+  ['🛎️', 'Đón khách · 接待', 'Khách đứng chờ ở <b>cửa vào</b> (dưới cùng). Bấm vào họ, nghe mấy người rồi <b>dẫn vào bàn</b>, hoặc mời khách đợi.'],
+  ['🍳', 'Phục vụ · 大厅', 'Bấm bàn để ghi order, bếp nấu xong thì bấm bàn đó để lấy món ở quầy bếp rồi bưng ra. Rót nước, dọn bàn, rửa chén và xử lý sự cố đều phải đi tới tận nơi.'],
+  ['💳', 'Thanh toán · 收银', 'Khách nói trả bằng <b>转账</b> (chuyển khoản), <b>刷卡</b> (quẹt thẻ) hay <b>现金</b> (tiền mặt). Bạn chọn đúng rồi làm: đưa mã QR và bấm quét · nhập số tiền trên máy · hoặc thối tiền. Làm sai sẽ giảm sao đánh giá.'],
   ['🔧', 'Mở rộng & nâng cấp', 'Dùng tiền để mở thêm bàn, nâng cấp bếp, kho, trang trí và thuê nhân viên. Bấm ô <b>Cấp</b> để nhận thưởng nhiệm vụ.']
 ];
 
@@ -73,19 +73,21 @@ function template() {
     </div>
   </header>
 
-  <div class="sh-rail"><span class="sh-rail-lb">🧾 <span class="zh">排队</span></span><div class="sh-rail-q" id="sh-rail-q"></div><span class="sh-rail-info" id="sh-rail-info"></span></div>
-
   <main class="sh-main">
-    <section class="sh-station active" id="st-greet"></section>
-    <section class="sh-station" id="st-hall"></section>
-    <section class="sh-station" id="st-pay"></section>
+    <section class="sh-station active" id="st-map">
+      <div class="rm-status" id="rm-status"></div>
+      <div class="rm-view" id="rm-view">
+        <div class="rm-sizer" id="rm-sizer">
+          <div class="rm-world" id="rm-world">
+            <img class="rm-bg" src="/assets/restaurant_map.jpg" alt="Nhà hàng" draggable="false">
+            <div class="rm-layer" id="rm-layer"></div>
+            <div class="rm-marker" id="rm-marker"></div>
+            <div class="rm-player" id="rm-player"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
-
-  <nav class="sh-tabs">
-    <button type="button" class="sh-tab active" data-act="station" data-st="greet"><span>🛎️</span><b class="zh">接待</b><small>1. Đón khách</small><i class="rs-dot" id="dot-greet" hidden></i></button>
-    <button type="button" class="sh-tab" data-act="station" data-st="hall"><span>🍳</span><b class="zh">大厅</b><small>2. Phục vụ</small><i class="rs-dot" id="dot-hall" hidden></i></button>
-    <button type="button" class="sh-tab" data-act="station" data-st="pay"><span>💬</span><b class="zh">收银台</b><small>3. Thanh toán</small><i class="rs-dot" id="dot-pay" hidden></i></button>
-  </nav>
 
   <div class="sh-toasts" id="sh-toasts"></div>
 
@@ -99,6 +101,8 @@ function template() {
       <label class="sh-set"><input type="checkbox" id="set-voice" checked> Âm thanh & đọc tiếng Trung</label>
       <button type="button" class="sh-btn" data-close="m-pause">▶️ Tiếp tục chơi</button>
       <button type="button" class="sh-btn ghost" data-act="reset">🗑️ Chơi lại từ đầu</button>`)}
+    ${plainCard('m-greet', '<div id="greet-body"></div>', 'rs-greet')}
+    ${headCard('m-pay', '💳 <span class="zh">收银</span> · Thanh toán', '<div id="pay-body"></div>', 'rs-pay')}
     ${plainCard('m-mission', '<h3 id="mission-title"></h3><div id="mission-body"></div><div class="sh-row"><button type="button" class="sh-btn ghost" data-act="market">📦 <span class="zh">进货</span> Nhập hàng</button><button type="button" class="sh-btn" data-act="open-day"><span class="zh">开门</span> Mở cửa</button></div>')}
     ${plainCard('m-summary', '<div id="summary-body"></div><div class="sh-row"><button type="button" class="sh-btn ghost" data-act="sum-market">📦 Nhập hàng</button><button type="button" class="sh-btn" data-act="next-day"><span class="zh">下一天</span> Ngày mới</button></div>', 'wide')}
   </div>
@@ -114,7 +118,6 @@ export const restaurantUI = {
     this.cloudApi = cloud;
     this.cloud = { checked: false, loggedIn: false, offline: false, name: '', picture: '', best: null, history: [] };
     this.rankTab = 'global';
-    this.station = 'greet';
     this.showVi = true;
     this.curGroupId = null;
     this.payTid = null;
@@ -122,6 +125,7 @@ export const restaurantUI = {
     this.htmlCache = new Map();
     document.getElementById('shop-root').innerHTML = template();
     this.bindEvents();
+    this.initMap();
     this.showTitle();
     this.initCloud().catch(() => {}).finally(() => { this.cloud.checked = true; this.renderAccount(); });
   },
@@ -138,7 +142,7 @@ export const restaurantUI = {
     });
     this.$('set-pin').addEventListener('change', (e) => { this.showPinyin = e.target.checked; this.renderAll(); });
     this.$('set-vi').addEventListener('change', (e) => { this.showVi = e.target.checked; this.renderAll(); });
-    window.addEventListener('resize', fitFloor);
+    bindPayClicks(this.$('pay-body'), (act, v) => this.choosePay(act, v));
     this.$('set-voice').addEventListener('change', (e) => { this.sfx.enabled = e.target.checked; });
   },
 
@@ -162,21 +166,43 @@ export const restaurantUI = {
       hot: () => this.openHotModal(),
       'open-day': () => this.startDay(),
       'next-day': () => { this.hideModal('m-summary'); this.showMission(); },
-      station: () => { this.station = data.st; this.renderAll(); },
-      group: () => { this.curGroupId = id; this.station = 'greet'; this.renderAll(); },
-      seat: () => { this.seatGroup(id, tid); this.curGroupId = null; this.station = 'hall'; this.renderAll(); },
-      wait: () => this.askToWait(id),
-      order: () => this.openOrderModal(tid),
-      serve: () => this.serveOrder(id, false),
-      water: () => this.openWaterModal(tid),
-      clean: () => this.cleanTable(tid, false),
-      incident: () => this.openIncidentModal(id),
-      wash: () => this.washDishesManual(),
-      receive: () => this.receiveDelivery(),
-      'pay-table': () => { this.payTid = tid; this.station = 'pay'; this.renderAll(); },
-      answer: () => this.choosePay(+data.i)
+      table: () => this.tableJob(tid),
+      grp: () => this.groupJob(id),
+      'serve-order': () => this.serveFromPass(id),
+      seat: () => { this.hideModal('m-greet'); this.seatGroup(id, tid); this.curGroupId = null; this.renderAll(); },
+      wait: () => { this.hideModal('m-greet'); this.askToWait(id); },
+      incident: () => this.incidentJob(id),
+      wash: () => this.washJob(),
+      receive: () => this.parcelJob()
     };
     if (actions[action]) actions[action]();
+  },
+
+  // --------------------------------------------------------------------------- khách ở cửa vào
+  openGreet(gid) {
+    const g = this.groups.find((x) => x.id === gid);
+    if (!g) return;
+    this.curGroupId = gid;
+    const table = this.findAvailableTable(g.size);
+    const zh = `你好，我们一共${g.size}位。`;
+    this.$('greet-body').innerHTML = `<h3>🛎️ <span class="zh">接待</span> · Đón khách</h3>
+      <div class="rs-greet-who"><img src="${g.profile.img}" alt=""><div><b class="zh">${esc(g.profile.zh)}</b><small>${esc(g.profile.vi)} · ${g.size} người</small></div></div>
+      <div class="sh-bubble"><div class="sh-bubble-head"><span>🗣️ Khách nói</span><button type="button" class="sh-say-btn" data-say="${zh}"><i class="fa-solid fa-volume-high"></i></button></div>${this.sayBlock(zh, `Nǐ hǎo, wǒmen yīgòng ${g.size} wèi.`, `Chào bạn, chúng tôi đi tất cả ${g.size} người.`, 'big')}</div>
+      ${table ? `<button type="button" class="sh-btn" data-act="seat" data-id="${g.id}" data-tid="${table.id}"><span class="zh">这边请</span> Dẫn vào ${esc(table.label.split(' (')[0])} · ${esc(table.zoneLabel.split(' (')[0])}</button>` : `<div class="sh-taken warn">Chưa có bàn trống đủ ${g.size} chỗ. Dọn bàn hoặc mở thêm bàn trong Nâng cấp nhé.</div>`}
+      ${g.waiting ? '<div class="sh-taken">⏳ Khách đang đợi ở cửa.</div>' : `<button type="button" class="sh-btn ghost" data-act="wait" data-id="${g.id}"><span class="zh">请稍等</span> Mời khách đợi</button>`}
+      <button type="button" class="sh-btn ghost" data-close="m-greet">Đóng</button>`;
+    this.speak(zh);
+    this.showModal('m-greet');
+  },
+
+  // --------------------------------------------------------------------------- thanh toán
+  openPay(tid) {
+    this.payTid = tid;
+    this.payDialogue(tid);
+    this.showModal('m-pay');
+    this.renderPayModal();
+    const first = this.tableRT[tid].dlg.log[0];
+    if (first) this.speak(first.zh);
   },
 
   // --------------------------------------------------------------------------- cửa sổ
@@ -257,7 +283,6 @@ export const restaurantUI = {
     this.state.dayStats = this.freshStats();
     this.closed = false;
     this.spawnTimer = 1.5;
-    this.station = 'greet';
     this.sfx.ding();
     this.speak('欢迎光临！');
     this.renderAll();
@@ -383,30 +408,35 @@ export const restaurantUI = {
     if (!grp) return;
     grp.waiting = true;
     this.speak('请稍等一下！');
-    const next = this.groups.find((g) => !g.waiting);
-    this.curGroupId = next ? next.id : gid;
     this.renderAll();
   },
-  currentGroup() { return this.groups.find((g) => g.id === this.curGroupId) || this.groups.find((g) => !g.waiting) || this.groups[0] || null; },
 
   // --------------------------------------------------------------------------- thanh toán bằng hội thoại
   payingTables() { return Object.keys(this.tableRT).filter((tid) => this.tableRT[tid].state === 'Table_Payment'); },
   payDialogue(tid) {
     const rt = this.tableRT[tid];
-    if (!rt.dlg) rt.dlg = createCheckoutDialogue({ due: rt.bill, pay: Math.random() < 0.55 ? 'cash' : 'qr' });
+    if (!rt.dlg) rt.dlg = createPayment({ due: rt.bill });
     return rt.dlg;
   },
-  choosePay(i) {
+  choosePay(act, v) {
     const tid = this.payTid;
     const rt = tid && this.tableRT[tid];
-    if (!rt || rt.state !== 'Table_Payment') return;
-    const result = pickOption(this.payDialogue(tid), i);
+    if (!rt || rt.state !== 'Table_Payment' || !rt.dlg || rt.dlg.finished) return;
+    const result = payAct(rt.dlg, act, v);
     if (result.ignored) return;
-    if (!result.ok) { this.sfx.warn(); this.toast(`❌ ${result.why}`, true); this.renderAll(); return; }
+    if (!result.ok) { this.sfx.warn(); this.toast(`❌ ${result.why}`, true); this.renderPayModal(); return; }
+    if (result.silent) { if (act === 'add') this.sfx.coin(); this.renderPayModal(); return; }
     this.sfx.pop();
-    this.speak(result.spoken[result.spoken.length - 1]);
-    this.renderAll();
-    if (result.finished) setTimeout(() => { if (this.tableRT[tid] === rt) { this.completePayment(tid, false); this.renderAll(); } }, 900);
+    if (result.spoken && result.spoken.length) this.speak(result.spoken.join('，'));
+    this.renderPayModal();
+    if (result.finished) {
+      setTimeout(() => {
+        if (this.tableRT[tid] !== rt) return;
+        this.hideModal('m-pay');
+        this.completePayment(tid, false);
+        this.renderAll();
+      }, 1100);
+    }
   },
 
   // --------------------------------------------------------------------------- vẽ giao diện
@@ -423,12 +453,8 @@ export const restaurantUI = {
   renderAll() {
     if (!this.$('sh-money')) return;
     this.renderHUD();
-    this.renderRail();
-    this.renderGreet();
-    this.renderHall();
-    this.renderPay();
-    this.syncTabs();
-    fitFloor();
+    this.renderMap();
+    this.renderPayModal();
   },
   // restaurant_game.js gọi các tên cũ sau mỗi thay đổi
   renderOrderBar() { this.renderAll(); },
@@ -454,52 +480,16 @@ export const restaurantUI = {
     this.$('sh-hud-close').style.display = s.isOpen && !this.closed ? '' : 'none';
   },
 
-  renderRail() {
-    const cur = this.currentGroup();
-    this.paint('sh-rail-q', this.groups.map((g) => `<button type="button" class="sh-rq ${cur && g.id === cur.id ? 'cur' : ''} ${g.waiting ? 'waiting' : ''}" data-act="group" data-id="${g.id}" title="${esc(g.profile.zh)} · ${g.size} người"><img src="${g.profile.img}" alt=""><b class="zh">${g.size}位</b></button>`).join('') || '<small>Chưa có khách</small>');
-    this.setText('sh-rail-info', this.state.isOpen ? `✅ Đã phục vụ ${this.state.dayStats.served} bàn · 🍳 Đang nấu ${this.orders.length} đơn` : '');
-  },
-
-  renderGreet() {
-    const s = this.state;
-    const g = this.currentGroup();
-    const dishes = s.activeDishes.map((id) => this.recMap[id]).filter(Boolean);
-    const revenue = `<div class="sh-revenue"><b class="zh">今日营收</b><strong>${fmt(s.isOpen ? s.dayStats.revenue : 0)} ¥</strong><div><span>✅ Bàn đã phục vụ</span><b>${s.isOpen ? s.dayStats.served : 0}</b></div></div>`;
-    let door; let bubble = ''; let hint;
-    if (!g) {
-      const status = s.isOpen ? (this.closed ? 'Đã đóng cửa…' : 'Đang chờ khách…') : 'Bấm ▶ để mở cửa';
-      door = `<div class="sh-door"><div class="sh-bell">🔔</div><div class="sh-door-glass empty"><b class="zh">欢迎光临</b><small>${status}</small></div></div>`;
-      if (!s.isOpen) bubble = '<div class="sh-bubble"><button type="button" class="sh-btn" data-act="play"><span class="zh">开门</span> Mở cửa đón khách</button></div>';
-      hint = '💡 Khi có khách, nghe họ đi mấy người rồi dẫn vào bàn phù hợp.';
-    } else {
-      const table = this.findAvailableTable(g.size);
-      door = `<div class="sh-door"><div class="sh-bell">🔔</div><div class="sh-door-glass"><img src="${g.profile.img}" alt=""></div></div><div class="sh-nametag"><b class="zh">${esc(g.profile.zh)}</b><span>${esc(g.profile.vi)} · ${g.size} người</span></div>`;
-      const zh = `你好，我们一共${g.size}位。`;
-      bubble = `<div class="sh-bubble"><div class="sh-bubble-head"><span>🗣️ Khách nói</span><button type="button" class="sh-say-btn" data-say="${zh}"><i class="fa-solid fa-volume-high"></i></button></div>`
-        + this.sayBlock(zh, `Nǐ hǎo, wǒmen yīgòng ${g.size} wèi.`, `Chào bạn, chúng tôi đi tất cả ${g.size} người.`, 'big')
-        + (table ? `<button type="button" class="sh-btn" data-act="seat" data-id="${g.id}" data-tid="${table.id}"><span class="zh">这边请</span> Dẫn vào ${esc(table.label.split(' (')[0])}</button>` : `<div class="sh-taken warn">Chưa có bàn trống đủ ${g.size} chỗ.</div>`)
-        + (g.waiting ? '<div class="sh-taken">⏳ Khách đang đợi ở cửa.</div>' : `<button type="button" class="sh-btn ghost" data-act="wait" data-id="${g.id}"><span class="zh">请稍等</span> Mời khách đợi</button>`)
-        + '</div>';
-      hint = table ? `✅ Còn bàn phù hợp: ${table.seats} chỗ ở ${esc(table.zoneLabel.split(' (')[0])}.` : '💡 Dọn bàn hoặc mở thêm bàn trong Nâng cấp. Khách đợi không bị trừ điểm.';
-    }
-    const open = Object.values(this.tableRT).filter((r) => r.state !== 'Table_Locked');
-    this.paint('st-greet', '<div class="sh-scene"><div class="sh-awning-big"><span class="sh-awning-sign zh">餐厅经理</span></div><div class="sh-scene-main">'
-      + `<div class="sh-wall-left"><div class="sh-chalk"><b class="zh">今日菜单</b><ul>${dishes.slice(0, 4).map((d) => `<li><span>${d.icon} ${esc(d.vi)}</span><em>${d.price}¥</em></li>`).join('')}</ul></div>${revenue}</div>`
-      + `<div class="sh-center"><div class="sh-doorbox">${door}</div>${bubble}</div>`
-      + `<div class="sh-wall-right"><div class="sh-shelf">${dishes.slice(0, 6).map((d) => `<span>${d.icon}</span>`).join('')}</div></div></div>`
-      + `<div class="sh-counter"><div class="sh-counter-top"><div class="sh-counter-items">${dishes.slice(0, 8).map((d) => `<span class="sh-citem" title="${esc(d.vi)}">${d.icon}</span>`).join('')}</div><div class="sh-counter-decor"><span class="sh-register"><i></i></span><span class="sh-jar j1"></span><span class="sh-jar j2"></span></div></div>`
-      + `<div class="sh-counter-front"><div class="sh-signboard"><b class="zh">餐厅经理</b><small>🪑 Bàn trống ${open.filter((r) => r.state === 'Table_Available').length}/${open.length}</small></div></div></div>`
-      + `<div class="sh-counter-board">${revenue}</div></div>`
-      + `<div class="sh-footer greet"><div class="sh-hint">${hint}</div></div>`);
-  },
-
-  renderHall() {
-    this.paint('st-hall', floorHtml(this));
+  renderMap() {
+    this.paint('rm-layer', this.mapHtml());
+    const rev = this.state.isOpen ? this.state.dayStats.revenue : 0;
+    this.paint('rm-status', `<span>✅ Đã phục vụ <b>${this.state.isOpen ? this.state.dayStats.served : 0}</b> bàn</span><span>🍳 Đang nấu <b>${this.orders.length}</b> đơn</span><span>🧑‍🤝‍🧑 Khách chờ <b>${this.groups.length}</b></span><span>🪙 Hôm nay <b>${fmt(rev)} ¥</b></span>`);
     this.updateBars();
   },
   updateBars() {
     document.querySelectorAll('[data-bar]').forEach((el) => {
       const rt = this.tableRT[el.dataset.bar];
+      if (!rt) return;
       const waiting = rt.state === 'Table_WaitingFood';
       const ratio = waiting ? 1 - rt.waitSec / rt.maxWait : rt.eatSec / rt.eatTotal;
       const u = el.firstElementChild;
@@ -508,44 +498,19 @@ export const restaurantUI = {
     });
   },
 
-  renderPay() {
-    const waiting = this.payingTables();
-    // giữ bàn đang nói chuyện cho tới khi xong
-    if (!waiting.includes(this.payTid)) this.payTid = waiting[0] || null;
-    if (!this.payTid) { this.paint('st-pay', '<div class="sh-wait">Chưa có bàn nào gọi tính tiền.</div>'); return; }
-    const t = this.tblMap[this.payTid];
-    const rt = this.tableRT[this.payTid];
-    const dlg = this.payDialogue(this.payTid);
-    const last = [...dlg.log].reverse().find((m) => m.who === 'cust');
-    const turn = dlg.turns[dlg.idx];
-    const opts = turn && turn.who === 'me'
-      ? '<div class="sh-ps-optgrid col">' + turn.options.map((o, i) => `<button type="button" class="pay-opt ${o.tried ? 'wrong' : ''}" data-act="answer" data-i="${i}" ${o.tried ? 'disabled' : ''}><span class="lt">💬</span><span class="tx"><b class="zh">${esc(o.zh)}</b>${this.showPinyin ? `<small class="pin">${esc(o.pin)}</small>` : ''}${this.showVi ? `<small class="vi">${esc(o.vi)}</small>` : ''}</span></button>`).join('') + '</div>'
-      : '<div class="pay-done">✅ Xong! Cảm ơn quý khách.</div>';
-    const rows = (rt.lines || []).map((l) => `<div class="sh-pt-row"><span class="pr"><span class="ic">${l.icon}</span><span class="nm"><b>${esc(l.vi)}</b><small class="zh">(${esc(l.zh)})</small></span></span><span class="qt"><i>${l.qty}</i></span><span class="un">¥${l.unit}</span><b class="sub">¥${l.unit * l.qty}</b></div>`).join('');
-    const cash = dlg.pay === 'cash';
-    const method = (on, icon, vi, zh) => `<div class="sh-pt-m ${on ? 'on' : ''}"><span>${icon}</span><b>${vi}</b><small class="zh">${zh}</small>${on ? '<i>✔</i>' : ''}</div>`;
-    const chips = waiting.length > 1 ? `<div class="rs-jobs">${waiting.map((id) => `<button type="button" class="sh-btn small ${id === this.payTid ? '' : 'ghost'}" data-act="pay-table" data-tid="${id}"><span class="zh">${esc(this.tblMap[id].zhLabel)}</span></button>`).join('')}</div>` : '';
-    this.paint('st-pay', chips + '<div class="sh-payscene table">'
-      + `<div class="sh-pt-left"><div class="sh-pt-custrow"><div class="sh-ps-cust"><div class="sh-ps-face"><img src="${rt.group.profile.img}" alt=""></div><b class="zh">${esc(rt.group.profile.zh)}</b></div>`
-      + `<div class="sh-ps-bubble"><div class="sh-bubble-head"><span class="sh-ps-tag">${esc(t.label.split(' (')[0])}<span class="rs-due"> · Tổng ¥${rt.bill}</span></span><button type="button" class="sh-say-btn" data-say="${esc(last ? last.zh : '')}"><i class="fa-solid fa-volume-high"></i></button></div>${last ? this.sayBlock(last.zh, last.pin, last.vi, 'big') : ''}</div></div>`
-      + `<div class="sh-ps-answer single"><div class="sh-opts">${opts}</div></div></div>`
-      + '<div class="sh-pt-right"><div class="sh-pt-card nosize"><div class="sh-pt-ribbon">🛒 Thanh toán <span class="zh">(结账)</span></div>'
-      + `<div class="sh-pt-head"><span>Món <span class="zh">(菜)</span></span><span>SL</span><span>Đơn giá</span><span>Thành tiền</span></div>${rows}`
-      + `<div class="sh-pt-total"><span>Tổng cộng <span class="zh">(合计)</span>:</span><strong>¥${rt.bill}</strong></div></div>`
-      + `<div class="sh-pt-method"><div class="sh-pt-mh">Phương thức thanh toán <span class="zh">(支付方式)</span></div><div class="sh-pt-mrow">${method(cash, '💵', 'Tiền mặt', '(现金)')}${method(!cash, '📱', 'Chuyển khoản', '(转账 / 扫码)')}</div></div></div></div>`);
-  },
-
-  syncTabs() {
-    document.querySelectorAll('.sh-tab').forEach((b) => b.classList.toggle('active', b.dataset.st === this.station));
-    document.querySelectorAll('.sh-station').forEach((s) => s.classList.toggle('active', s.id === `st-${this.station}`));
-    const rts = Object.values(this.tableRT);
-    const ready = new Set(this.orders.filter((o) => o.status === 'ready').map((o) => o.id));
-    const counts = {
-      greet: this.groups.filter((g) => !g.waiting).length,
-      hall: rts.filter((r) => r.state === 'Table_Occupied' || r.state === 'Table_Cleaning' || r.thirsty || (r.state === 'Table_WaitingFood' && ready.has(r.orderId))).length + this.incidents.length,
-      pay: this.payingTables().length
-    };
-    Object.entries(counts).forEach(([key, n]) => { const dot = this.$(`dot-${key}`); dot.hidden = !n; dot.textContent = n; });
+  // cửa sổ thanh toán: khách nói cách trả → chọn đúng → đưa mã QR / nhập số tiền / thối tiền
+  renderPayModal() {
+    if (!this.visible('m-pay')) return;
+    const tid = this.payTid;
+    const rt = tid && this.tableRT[tid];
+    if (!rt || rt.state !== 'Table_Payment' || !rt.group) { this.hideModal('m-pay'); return; }
+    const t = this.tblMap[tid];
+    const dlg = this.payDialogue(tid);
+    const opts = { showPinyin: this.showPinyin, showVi: this.showVi };
+    const rows = (rt.lines || []).map((l) => `<div class="rs-pbill-row"><span>${l.icon} ${esc(l.vi)} <small class="zh">(${esc(l.zh)})</small></span><em>×${l.qty}</em><b>¥${l.unit * l.qty}</b></div>`).join('');
+    this.paint('pay-body', `<div class="rs-pay-who"><img src="${rt.group.profile.img}" alt=""><div><b>${esc(t.label.split(' (')[0])}</b><small class="zh">${esc(rt.group.profile.zh)} · ${rt.group.size}位</small></div><button type="button" class="sh-say-btn" data-say="${esc(dlg.log[0].zh)}" title="Nghe lại"><i class="fa-solid fa-volume-high"></i></button></div>`
+      + `<div class="rs-pbill">${rows}<div class="rs-pbill-total"><span>合计 Tổng cộng</span><strong>¥${rt.bill}</strong></div></div>`
+      + `<div class="rs-pchat">${renderPayChat(dlg, opts)}</div><div class="rs-pact">${renderPayActions(dlg, opts)}</div>`);
   },
 
   newCustomer() {
