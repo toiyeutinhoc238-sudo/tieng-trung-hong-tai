@@ -1021,7 +1021,8 @@ if (window.pdfjsLib) {
     } catch (err) {
       console.error('Error loading PDF:', err);
       showReaderLoading(false);
-      showToast('Không thể mở tệp sách. Vui lòng thử lại sau.', true);
+      const missing = err && (err.name === 'MissingPDFException' || err.status === 404);
+      showToast(missing ? 'Sách này đang được cập nhật, bạn quay lại sau nhé.' : 'Không thể mở tệp sách. Vui lòng thử lại sau.', true);
       closeReader();
     }
   };
