@@ -100,8 +100,8 @@
   {
     "id": "TBL_08",
     "num": 8,
-    "zone": "garden",
-    "zoneLabel": "Sân vườn (花园)",
+    "zone": "1F",
+    "zoneLabel": "Tầng 1 (一楼)",
     "label": "Bàn 8 (8号桌)",
     "zhLabel": "8号桌",
     "seats": 8,

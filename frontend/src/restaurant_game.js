@@ -442,6 +442,7 @@ class RestaurantGame {
     this.sfx.pop();
     speakZh('这边请！', this.sfx.enabled);
     this.floatFx(tid, `👥 ${grp.size}位入座`);
+    if (this.spawnWalkers) this.spawnWalkers(tid, grp, 'in');
     this.renderEntrance();
     this.renderTables();
   }
@@ -668,6 +669,7 @@ class RestaurantGame {
   completePayment(tid, auto = false) {
     const rt = this.tableRT[tid];
     if (!rt || rt.state !== 'Table_Payment') return;
+    if (this.spawnWalkers && rt.group) this.spawnWalkers(tid, rt.group, 'out');
     const tip = (auto ? Math.round(rt.bill * 0.1) : 0) + (this.state.upgrades.UPG_TBL_QUAL >= 5 ? Math.round(rt.bill * 0.1) : 0);
     const totalEarned = rt.bill + tip;
     this.state.money += totalEarned;
