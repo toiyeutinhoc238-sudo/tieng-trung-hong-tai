@@ -84,75 +84,43 @@ export class NotebookGamesHub {
       <div class="games-selector-container">
         <div class="games-selector-intro">
           <h3>Chọn trò chơi để bắt đầu ôn luyện từ vựng</h3>
-          <p>Học tập và rèn luyện phản xạ nhẹ nhàng từ <strong>${this.notebookTitle}</strong>, không tính điểm xếp hạng hay khóa cấp!</p>
+          <p>Ôn luyện phản xạ từ <strong>${this.notebookTitle}</strong></p>
         </div>
 
         <div class="games-selector-grid-6">
-          <!-- CARD GAME 0: QUIZ GAME (UNLOCKED ALL) -->
+          <!-- CARD GAME 0: QUIZ GAME -->
           <div class="game-choice-card card-quiz-highlight" id="btn-choose-quiz" style="cursor: pointer;">
-            <div class="card-tag">⭐ GAME ĐỀ XUẤT • 📱 CHƠI MƯỢT MỌI THIẾT BỊ (ĐT / IPAD / PC)</div>
             <div class="card-icon-hero">🎮 ⚡</div>
             <h3 class="card-title">Quizzy</h3>
-            <p class="card-desc">
-              Trò chơi trắc nghiệm 4 đáp án kiểu Quizizz kinh điển! Ôn tập nhận diện chữ Hán, Pinyin, nghĩa tiếng Việt và phản xạ nghe âm thanh với chuỗi Combo nhân điểm!
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-brain"></i> 4 Lựa chọn nhanh</span>
-              <span><i class="fa-solid fa-mobile-screen"></i> Cảm ứng chạm 1 chạm</span>
-            </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: #ffffff;">
-              Chơi Quizzy <i class="fa-solid fa-play"></i>
+              Chơi <i class="fa-solid fa-play"></i>
             </button>
           </div>
 
           <!-- CARD GAME 1: MAHJONG -->
           <div class="game-choice-card card-mahjong" id="btn-choose-mahjong" style="cursor: pointer;">
-            <div class="card-tag">🀄 PHẢN XẠ NỐI CẶP • 📱 CHẠM CẢM ỨNG SIÊU MƯỢT</div>
             <div class="card-icon-hero">🀄 🔍</div>
             <h3 class="card-title">Mạt Chược Nối Từ</h3>
-            <p class="card-desc">
-              Tìm và chạm nối các cặp quân bài mạt chược tương ứng (<strong>Chữ Hán ↔ Pinyin ↔ Nghĩa</strong>) theo quy tắc đường gấp khúc tối đa 3 đoạn thẳng!
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-link"></i> Nối đường gấp khúc</span>
-              <span><i class="fa-solid fa-shuffle"></i> Gió lốc & Bom hỗ trợ</span>
-            </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff;">
-              Chơi Mạt Chược <i class="fa-solid fa-play"></i>
+              Chơi <i class="fa-solid fa-play"></i>
             </button>
           </div>
 
           <!-- CARD GAME 2: SNAKE -->
           <div class="game-choice-card card-snake" id="btn-choose-snake" style="cursor: pointer;">
-            <div class="card-tag">🐍 NHẬN DIỆN MẶT CHỮ • 📱 VUỐT CẢM ỨNG & ⌨️ PHÍM MŨI TÊN</div>
             <div class="card-icon-hero">🐍 🍏</div>
             <h3 class="card-title">Nuôi Rắn Từ Vựng</h3>
-            <p class="card-desc">
-              Quan sát chữ Hán đề bài ở trên, điều khiển chú rắn ăn quả táo mang <strong>nghĩa Tiếng Việt chính xác</strong>. Tích đủ <strong>10 chuỗi ngọc</strong> để lên cấp!
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-book-open"></i> Nhớ nghĩa tiếng Việt</span>
-              <span><i class="fa-solid fa-layer-group"></i> 5 Cấp độ thử thách</span>
-            </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #059669, #047857); color: #ffffff;">
-              Chơi Nuôi Rắn <i class="fa-solid fa-play"></i>
+              Chơi <i class="fa-solid fa-play"></i>
             </button>
           </div>
 
           <!-- CARD GAME 3: PHI DAO (CANNON) -->
           <div class="game-choice-card card-cannon" id="btn-choose-cannon" style="cursor: pointer;">
-            <div class="card-tag">🗡️ PHI ĐAO LUYỆN CHỮ • ⌨️ DÀNH CHO MÁY TÍNH (CẦN BÀN PHÍM)</div>
             <div class="card-icon-hero">🗡️ 🥷</div>
             <h3 class="card-title">Bắn Từ Vựng</h3>
-            <p class="card-desc">
-              Từ vựng rơi từ trời đêm! Nhanh tay gõ <strong>Pinyin (không dấu)</strong> trên bàn phím máy tính để ninja phóng phi đao bắn nổ chữ Hán.
-            </p>
-            <div class="card-features">
-              <span><i class="fa-solid fa-keyboard"></i> Cần bàn phím máy tính gõ Pinyin</span>
-              <span><i class="fa-solid fa-music"></i> Nhạc nền Lo-fi thư giãn</span>
-            </div>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c); color: #ffffff;">
-              Chơi Bắn Từ Vựng <i class="fa-solid fa-play"></i>
+              Chơi <i class="fa-solid fa-play"></i>
             </button>
           </div>
         </div>

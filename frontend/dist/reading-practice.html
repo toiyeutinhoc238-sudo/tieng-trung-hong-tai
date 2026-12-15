@@ -515,14 +515,47 @@
 
     .rd-catalog-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1120px) {
+      .rd-catalog-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+    @media (max-width: 720px) {
+      .rd-catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .rd-random-btn {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #ffffff !important;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+      transition: transform 0.16s, box-shadow 0.16s;
+      white-space: nowrap;
+    }
+    .rd-random-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.42);
     }
 
     .rd-card-article {
       background: var(--rd-bg-glass);
       border: 1.5px solid var(--rd-border);
-      border-radius: 20px;
+      border-radius: 16px;
       overflow: hidden;
       box-shadow: var(--rd-shadow-sub);
       cursor: pointer;
@@ -531,14 +564,14 @@
       transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .rd-card-article:hover {
-      transform: translateY(-5px);
+      transform: translateY(-4px);
       border-color: var(--rd-accent);
       box-shadow: var(--rd-shadow);
     }
 
     .rd-card-banner {
-      height: 138px;
-      padding: 16px 18px;
+      height: 116px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -546,17 +579,17 @@
       background-size: cover;
       background-position: center;
       overflow: hidden;
-      border-radius: 18px 18px 0 0;
+      border-radius: 14px 14px 0 0;
     }
     .rd-card-banner-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.22) 100%);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.48) 100%);
       pointer-events: none;
       z-index: 1;
     }
     html.dark .rd-card-banner-overlay {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.38) 100%);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.58) 100%);
     }
 
     .rd-card-banner-watermark {
@@ -645,65 +678,66 @@
     }
 
     .rd-card-body {
-      padding: 16px 18px;
+      padding: 10px 12px 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 3px;
       flex: 1;
     }
     .rd-card-title-zh {
       font-family: var(--font-hanzi);
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 900;
       color: var(--rd-text-title) !important;
       line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .rd-card-title-vi {
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--rd-text-sub) !important;
-      line-height: 1.4;
-    }
-    .rd-card-preview {
-      font-size: 0.82rem;
-      color: var(--rd-text-muted) !important;
-      line-height: 1.5;
+      line-height: 1.35;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      margin-top: 4px;
     }
     .rd-card-footer {
-      padding: 12px 18px;
+      padding: 8px 12px;
       border-top: 1px solid var(--rd-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       background: var(--rd-bg-card-sub);
     }
     .rd-card-meta {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--rd-text-sub) !important;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .rd-card-btn-action {
       background: var(--rd-accent);
       color: #ffffff !important;
       border: none;
-      border-radius: 10px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.2s;
+      white-space: nowrap;
     }
     .rd-card-btn-action:hover {
       background: #0284c7;
@@ -1680,10 +1714,10 @@
         border-radius: 99px !important;
       }
 
-      /* Catalog Cards Grid: 1 column */
+      /* Catalog Cards Grid: compact 2 columns on mobile */
       .rd-catalog-grid {
-        grid-template-columns: 1fr !important;
-        gap: 14px !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
       }
 
       .rd-card-article {
@@ -1745,7 +1779,7 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/reading-BTFc7RMw.js"></script>
+  <script type="module" crossorigin src="/assets/reading-rvgW93fg.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-BfYXEYrK.js">
   <link rel="modulepreload" crossorigin href="/assets/global_sidebar-MBqKVXfT.js">
@@ -1834,10 +1868,13 @@
 
     <!-- 3. VIEW MODE A: ARTICLE CATALOG GRID (DÀN RA NHƯ SHADOWING) -->
     <section class="rd-catalog-section" id="rd-catalog-view-section">
-      <div class="rd-catalog-header-row">
+      <div class="rd-catalog-header-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div class="rd-catalog-count-text">
           <i class="fa-solid fa-layer-group" style="color: var(--rd-accent);"></i> Danh sách bài đọc (<span id="rd-matching-count-val">0</span> bài)
         </div>
+        <button type="button" class="rd-random-btn" id="rd-random-article-btn" title="Chọn ngẫu nhiên một bài đọc">
+          <i class="fa-solid fa-shuffle"></i> Bài ngẫu nhiên
+        </button>
       </div>
       <div class="rd-catalog-grid" id="rd-catalog-cards-grid"></div>
     </section>
@@ -1858,6 +1895,9 @@
           <select id="rd-article-select" class="rd-article-select-dropdown" aria-label="Chọn bài đọc" style="max-width: 280px;"></select>
           <button type="button" class="rd-nav-article-btn" id="rd-next-article-btn" title="Bài kế tiếp">
             Bài kế <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button type="button" class="rd-random-btn" id="rd-workspace-random-btn" title="Đọc ngẫu nhiên bài khác" style="padding:7px 13px;font-size:0.8rem;">
+            <i class="fa-solid fa-shuffle"></i> Ngẫu nhiên
           </button>
         </div>
       </div>

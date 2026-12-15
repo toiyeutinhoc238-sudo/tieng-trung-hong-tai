@@ -157,6 +157,11 @@ class ReadingPracticeApp {
     if (prevBtn) prevBtn.addEventListener('click', () => this.navigateArticle(-1));
     if (nextBtn) nextBtn.addEventListener('click', () => this.navigateArticle(1));
 
+    const randomBtn = document.getElementById('rd-random-article-btn');
+    const wsRandomBtn = document.getElementById('rd-workspace-random-btn');
+    if (randomBtn) randomBtn.addEventListener('click', () => this.openRandomArticle());
+    if (wsRandomBtn) wsRandomBtn.addEventListener('click', () => this.openRandomArticle());
+
     // Continue study button
     const continueBtn = document.getElementById('rd-continue-study-btn');
     if (continueBtn) {
@@ -403,6 +408,29 @@ class ReadingPracticeApp {
   // VIEW MODE A: RENDER ARTICLE CATALOG GRID (DÀN RA NHƯ SHADOWING)
   // -------------------------------------------------------------
 
+  openRandomArticle() {
+    const basePool = this.filteredArticles.length > 0 ? this.filteredArticles : this.articles;
+    if (!basePool || basePool.length === 0) {
+      this.showToast('Không có bài đọc nào trong bộ lọc hiện tại!');
+      return;
+    }
+    const isVip = typeof window.isUserVip === 'function' ? window.isUserVip() : true;
+    const accessible = basePool.filter(a => {
+      const isFree = a.level === 'HSK 1' || a.level === '1' || a.level === 'HSK1';
+      return isVip || isFree;
+    });
+    const pool = accessible.length > 0 ? accessible : basePool;
+    const curId = this.currentArticle ? this.currentArticle.id : null;
+    const unread = pool.filter(a => !this.readArticles.has(a.id) && a.id !== curId);
+    const others = pool.filter(a => a.id !== curId);
+    const pickPool = unread.length > 0 ? unread : (others.length > 0 ? others : pool);
+    const chosen = pickPool[Math.floor(Math.random() * pickPool.length)];
+    if (!chosen) return;
+    this.selectArticle(chosen);
+    this.switchView('workspace');
+    this.showToast(`🎲 Bài đọc ngẫu nhiên: ${chosen.title_vi || chosen.title_zh}`);
+  }
+
   renderCatalogGrid() {
     const grid = document.getElementById('rd-catalog-cards-grid');
     if (!grid) return;
@@ -445,26 +473,33 @@ class ReadingPracticeApp {
       news: 'fa-newspaper'
     };
 
+    const catCovers = {
+      daily: '/assets/reading_daily.jpg',
+      textbook: '/assets/reading_textbook.jpg',
+      hskk: '/assets/reading_hskk.jpg',
+      idiom: '/assets/reading_idiom.jpg',
+      fairy_tale: '/assets/reading_fairy_tale.jpg',
+      news: '/assets/reading_news.jpg'
+    };
+
     this.filteredArticles.forEach((article) => {
       const isDone = this.readArticles.has(article.id);
       const card = document.createElement('div');
       card.className = 'rd-card-article';
       card.dataset.id = article.id;
 
-      const bannerBg = catColors[article.category] || (isDark ? 'linear-gradient(135deg, #082f49, #0284c7)' : 'linear-gradient(135deg, #38bdf8, #0284c7)');
+      const coverImg = article.image || catCovers[article.category] || '/assets/reading_daily.jpg';
+      const fallbackBg = catColors[article.category] || (isDark ? 'linear-gradient(135deg, #082f49, #0284c7)' : 'linear-gradient(135deg, #38bdf8, #0284c7)');
       const catIcon = catIcons[article.category] || 'fa-book-open';
       const vocabCount = Array.isArray(article.vocabulary) ? article.vocabulary.length : 0;
-      const idiomCount = Array.isArray(article.idioms) ? article.idioms.length : 0;
-      const previewText = article.content_zh.slice(0, 80) + (article.content_zh.length > 80 ? '...' : '');
 
       const isFree = article.level === 'HSK 1' || article.level === '1' || article.level === 'HSK1';
       const isVipLocked = !isFree && typeof window.isUserVip === 'function' && !window.isUserVip();
-      const vipBadgeHtml = isVipLocked ? `<span class="rd-badge-vip" style="background: rgba(245, 158, 11, 0.95); color: #000; font-weight: 800; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-left: 6px;"><i class="fa-solid fa-crown"></i> VIP</span>` : '';
+      const vipBadgeHtml = isVipLocked ? `<span class="rd-badge-vip" style="background: rgba(245, 158, 11, 0.95); color: #000; font-weight: 800; font-size: 0.7rem; padding: 2px 7px; border-radius: 999px;"><i class="fa-solid fa-crown"></i> VIP</span>` : '';
 
       card.innerHTML = `
-        <div class="rd-card-banner" style="background: ${bannerBg};">
+        <div class="rd-card-banner" style="background-image: url('${coverImg}'), ${fallbackBg};">
           <div class="rd-card-banner-overlay"></div>
-          <i class="fa-solid ${catIcon} rd-card-banner-watermark"></i>
           <div class="rd-card-banner-top">
             <span class="rd-badge-lvl">${article.level}</span>
             ${vipBadgeHtml}
@@ -478,16 +513,14 @@ class ReadingPracticeApp {
         <div class="rd-card-body">
           <div class="rd-card-title-zh">${article.title_zh}</div>
           <div class="rd-card-title-vi">${article.title_vi || ''}</div>
-          <div class="rd-card-preview">${previewText}</div>
         </div>
 
         <div class="rd-card-footer">
           <div class="rd-card-meta">
             <span><i class="fa-solid fa-book-bookmark" style="color: var(--rd-accent);"></i> ${vocabCount} từ</span>
-            ${idiomCount > 0 ? `<span><i class="fa-solid fa-feather" style="color: var(--rd-accent-gold);"></i> ${idiomCount} thành ngữ</span>` : ''}
           </div>
           <button type="button" class="rd-card-btn-action" title="Đọc bài này">
-            ${isVipLocked ? 'Mở khóa VIP <i class="fa-solid fa-crown"></i>' : 'Đọc ngay <i class="fa-solid fa-arrow-right"></i>'}
+            ${isVipLocked ? 'VIP <i class="fa-solid fa-crown"></i>' : 'Đọc <i class="fa-solid fa-arrow-right"></i>'}
           </button>
         </div>
       `;
