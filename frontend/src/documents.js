@@ -21,6 +21,9 @@ if (window.pdfjsLib) {
   // Reader State
   let currentBook = null;
   let pdfDoc = null;
+  let activeLoadingTask = null;
+  let activeRenderTask = null;
+  let readerSessionId = 0;
   let currentPageNum = 1;
   let totalPagesCount = 0;
   let pageRendering = false;
@@ -35,10 +38,6 @@ if (window.pdfjsLib) {
   let commentsFilterMode = 'page'; // 'page' or 'all'
   let currentNotes = [];
   let selectedNoteColor = '#fef08a';
-
-  // Mobile Touch Swipe
-  let touchStartX = 0;
-  let touchStartY = 0;
 
   // DOM Elements cache
   let elGrid, elSearch, elSearchClear, elFilterBtns;
@@ -57,7 +56,6 @@ if (window.pdfjsLib) {
     setupEventListeners();
     setupAntiDownloadProtection();
     loadBooksCatalog();
-    renderBookshelves();
   });
 
   function initDOMElements() {
@@ -301,31 +299,6 @@ if (window.pdfjsLib) {
         closeReader();
       }
     });
-
-    // Mobile Swipe Gestures
-    const viewport = document.getElementById('reader-viewport');
-    if (viewport) {
-      viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length === 1) {
-          const deltaX = e.changedTouches[0].clientX - touchStartX;
-          const deltaY = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
-            if (deltaX < 0) {
-              onNextPage();
-            } else {
-              onPrevPage();
-            }
-          }
-        }
-      }, { passive: true });
-    }
   }
 
   // --- ANTI-DOWNLOAD SECURITY SYSTEM ---
@@ -371,6 +344,7 @@ if (window.pdfjsLib) {
       }
     } catch (err) {
       console.error('Failed to load books catalog:', err);
+      renderBookshelves();
       if (elGrid) {
         elGrid.innerHTML = `
           <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: #ef4444;">
@@ -674,7 +648,7 @@ if (window.pdfjsLib) {
           (b.matchFile && item.name === b.matchFile) ||
           (b.matchTitle && item.titleVi && item.titleVi.toLowerCase().includes(b.matchTitle.toLowerCase()))
         );
-        const resolvedBookId = foundBook ? foundBook.id : b.bookId;
+        const resolvedBookId = (foundBook && foundBook.available !== false) ? foundBook.id : (foundBook ? null : b.bookId);
         const prog = getBookProgressInfo(resolvedBookId);
         const hasPdf = Boolean(resolvedBookId);
 
@@ -896,19 +870,23 @@ if (window.pdfjsLib) {
       else if (book.category.includes('Ngữ Pháp')) tagClass = 'tag-ngu-phap';
 
       const coverThumb = book.coverUrl || `/covers/thumbnails/${book.id}.jpg`;
+      const isAvailable = book.available !== false;
+      const openAction = isAvailable
+        ? `window.openBookReader('${book.id}')`
+        : `window.openShelfBook(null, '${escapeHTML(book.titleVi).replace(/'/g, "\\'")}', '${coverThumb.replace(/'/g, "\\'")}', 'Tệp sách này đang được đồng bộ lên máy chủ, bạn vui lòng quay lại sau nhé.', null)`;
 
       return `
         <div class="book-card" id="card-${book.id}">
           <div class="book-card-spine"></div>
           
           <div class="book-card-main-content">
-            <div class="book-card-cover-wrapper" onclick="window.openBookReader('${book.id}')" title="Nhấn để đọc: ${escapeHTML(book.titleVi)}">
+            <div class="book-card-cover-wrapper" onclick="${openAction}" title="${isAvailable ? 'Nhấn để đọc: ' : 'Đang cập nhật: '}${escapeHTML(book.titleVi)}">
               <img src="${coverThumb}" alt="${escapeHTML(book.titleVi)}" class="book-card-cover-thumb" loading="lazy" onerror="this.style.display='none'">
               <div class="book-card-cover-spine-edge"></div>
               <div class="book-card-cover-shine"></div>
               <div class="book-card-hover-overlay">
-                <i class="fa-solid fa-book-open-reader"></i>
-                <span>Đọc ngay</span>
+                <i class="fa-solid ${isAvailable ? 'fa-book-open-reader' : 'fa-clock'}"></i>
+                <span>${isAvailable ? 'Đọc ngay' : 'Đang cập nhật'}</span>
               </div>
             </div>
 
@@ -919,14 +897,14 @@ if (window.pdfjsLib) {
               </div>
 
               <div class="book-card-body">
-                <h3 class="book-title-vi" onclick="window.openBookReader('${book.id}')" title="${escapeHTML(book.titleVi)}">${escapeHTML(book.titleVi)}</h3>
+                <h3 class="book-title-vi" onclick="${openAction}" title="${escapeHTML(book.titleVi)}">${escapeHTML(book.titleVi)}</h3>
                 <p class="book-title-original" title="${escapeHTML(book.titleOriginal)}">${escapeHTML(book.titleOriginal)}</p>
                 <p class="book-desc">${escapeHTML(book.description)}</p>
               </div>
             </div>
           </div>
 
-          ${hasProgress ? `
+          ${hasProgress && isAvailable ? `
             <div class="book-card-progress">
               <div class="book-progress-text">
                 <span><i class="fa-solid fa-bookmark" style="color: #38bdf8;"></i> Đang đọc: Trang ${progress.lastPage}${progress.totalPages ? '/' + progress.totalPages : ''}</span>
@@ -939,9 +917,9 @@ if (window.pdfjsLib) {
           ` : ''}
 
           <div class="book-card-actions">
-            <button class="btn-read-book ${hasProgress ? 'has-progress' : ''}" onclick="window.openBookReader('${book.id}')">
-              <i class="fa-solid ${hasProgress ? 'fa-book-open-reader' : 'fa-book-open'}"></i>
-              <span>${hasProgress ? `Tiếp tục đọc (Trang ${progress.lastPage})` : 'Đọc Sách Ngay'}</span>
+            <button class="btn-read-book ${hasProgress && isAvailable ? 'has-progress' : ''}" onclick="${openAction}">
+              <i class="fa-solid ${!isAvailable ? 'fa-clock' : (hasProgress ? 'fa-book-open-reader' : 'fa-book-open')}"></i>
+              <span>${!isAvailable ? 'Đang cập nhật PDF' : (hasProgress ? `Tiếp tục đọc (Trang ${progress.lastPage})` : 'Đọc Sách Ngay')}</span>
             </button>
             <div class="book-interaction-badges">
               <span class="interaction-badge" title="Bình luận"><i class="fa-regular fa-comment"></i> ${book.totalComments || 0}</span>
@@ -954,6 +932,27 @@ if (window.pdfjsLib) {
   }
 
   // --- E-BOOK READER ENGINE (PDF.JS) ---
+  function cleanupActivePdfState() {
+    if (activeRenderTask) {
+      try { activeRenderTask.cancel(); } catch (e) { }
+      activeRenderTask = null;
+    }
+    if (activeLoadingTask) {
+      try { activeLoadingTask.destroy(); } catch (e) { }
+      activeLoadingTask = null;
+    }
+    if (pdfDoc) {
+      try { pdfDoc.destroy(); } catch (e) { }
+      pdfDoc = null;
+    }
+    pageRendering = false;
+    pageNumPending = null;
+    totalPagesCount = 0;
+    if (elCanvas && elCanvasCtx) {
+      elCanvasCtx.clearRect(0, 0, elCanvas.width, elCanvas.height);
+    }
+  }
+
   window.openBookReader = async function (bookId) {
     if (typeof window.isUserVip === 'function' && !window.isUserVip()) {
       if (typeof window.requireVip === 'function') {
@@ -963,7 +962,18 @@ if (window.pdfjsLib) {
     const book = allBooks.find(b => b.id === bookId);
     if (!book) return;
 
+    if (!window.pdfjsLib) {
+      showToast('Trình đọc PDF chưa sẵn sàng. Vui lòng tải lại trang và thử lại.', true);
+      return;
+    }
+    if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
+    }
+
+    const sessionId = ++readerSessionId;
+    cleanupActivePdfState();
     currentBook = book;
+
     if (elReaderModal) {
       elReaderModal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
@@ -981,14 +991,16 @@ if (window.pdfjsLib) {
     }
 
     if (elBookTitle) elBookTitle.textContent = book.titleVi;
-    if (elBookMeta) elBookMeta.innerHTML = `<span>${book.category}</span> • <span>${book.titleOriginal}</span>`;
+    if (elBookMeta) elBookMeta.innerHTML = `<span>${escapeHTML(book.category)}</span> • <span>${escapeHTML(book.titleOriginal)}</span>`;
+    if (elTotalPages) elTotalPages.textContent = '/ ...';
+    if (elPageInput) elPageInput.value = 1;
 
     showReaderLoading(true, 'Đang mở sách và tải trang đầu...');
 
     // Determine start page
     const localProgress = getLocalProgress(bookId);
-    const startPage = (book.userProgress && book.userProgress.lastPage) || (localProgress && localProgress.lastPage) || 1;
-    currentPageNum = startPage;
+    const rawStartPage = (book.userProgress && book.userProgress.lastPage) || (localProgress && localProgress.lastPage) || 1;
+    currentPageNum = Math.max(1, parseInt(rawStartPage, 10) || 1);
 
     // Load comments and notes for this book
     fetchBookComments(bookId);
@@ -1000,11 +1012,26 @@ if (window.pdfjsLib) {
         url: streamUrl,
         withCredentials: true,
         cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
-        cMapPacked: true
+        cMapPacked: true,
+        disableAutoFetch: true,
+        disableStream: false,
+        rangeChunkSize: 262144
       });
+      activeLoadingTask = loadingTask;
 
-      pdfDoc = await loadingTask.promise;
+      const loadedDoc = await loadingTask.promise;
+      if (sessionId !== readerSessionId) {
+        try { loadedDoc.destroy(); } catch (e) { }
+        return;
+      }
+
+      activeLoadingTask = null;
+      pdfDoc = loadedDoc;
       totalPagesCount = pdfDoc.numPages;
+
+      // Clamp restored page to valid bounds
+      const clampedStart = Math.max(1, Math.min(totalPagesCount, currentPageNum));
+      currentPageNum = clampedStart;
 
       if (elTotalPages) elTotalPages.textContent = `/ ${totalPagesCount}`;
       if (elPageInput) {
@@ -1013,12 +1040,13 @@ if (window.pdfjsLib) {
       }
 
       showReaderLoading(false);
-      renderPage(currentPageNum);
+      renderPage(currentPageNum, sessionId);
 
-      if (startPage > 1) {
-        showToast(`Đã khôi phục trang bạn đang đọc dở: Trang ${startPage}`);
+      if (clampedStart > 1) {
+        showToast(`Đã khôi phục trang bạn đang đọc dở: Trang ${clampedStart}`);
       }
     } catch (err) {
+      if (sessionId !== readerSessionId) return;
       console.error('Error loading PDF:', err);
       showReaderLoading(false);
       const missing = err && (err.name === 'MissingPDFException' || err.status === 404);
@@ -1027,38 +1055,45 @@ if (window.pdfjsLib) {
     }
   };
 
-  async function renderPage(num) {
-    if (!pdfDoc) return;
+  async function renderPage(num, sessionId = readerSessionId) {
+    if (!pdfDoc || sessionId !== readerSessionId) return;
+    const targetNum = Math.max(1, Math.min(totalPagesCount, Number(num) || 1));
+
+    // Cancel any in-flight render before starting a new one
+    if (activeRenderTask) {
+      try { activeRenderTask.cancel(); } catch (e) { }
+      activeRenderTask = null;
+    }
+
     pageRendering = true;
-    showReaderLoading(true, `Đang nạp trang ${num}...`);
+    showReaderLoading(true, `Đang nạp trang ${targetNum}...`);
 
     try {
-      const page = await pdfDoc.getPage(num);
+      const page = await pdfDoc.getPage(targetNum);
+      if (!pdfDoc || sessionId !== readerSessionId) return;
 
       // Calculate scale to fit width or fit page
       const viewportContainer = document.getElementById('reader-viewport');
       const unscaledViewport = page.getViewport({ scale: 1.0 });
       const isMobile = window.innerWidth <= 768;
 
-      if (autoFitMode === 'fitWidth' && viewportContainer) {
+      if (autoFitMode === 'fitWidth' && viewportContainer && viewportContainer.clientWidth > 0) {
         const availableWidth = viewportContainer.clientWidth - (isMobile ? 12 : 48);
         currentScale = Math.max(0.35, Math.min(2.8, availableWidth / unscaledViewport.width));
-      } else if (autoFitMode === 'fitPage' && viewportContainer) {
+      } else if (autoFitMode === 'fitPage' && viewportContainer && viewportContainer.clientHeight > 0) {
         const availableHeight = viewportContainer.clientHeight - (isMobile ? 24 : 60);
         currentScale = Math.max(0.35, Math.min(2.5, availableHeight / unscaledViewport.height));
       }
 
-      const pixelRatio = window.devicePixelRatio || 1;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2.5);
       const viewport = page.getViewport({ scale: currentScale * pixelRatio });
 
-      elCanvas.height = viewport.height;
-      elCanvas.width = viewport.width;
+      elCanvas.height = Math.floor(viewport.height);
+      elCanvas.width = Math.floor(viewport.width);
       elCanvas.style.width = `${viewport.width / pixelRatio}px`;
       elCanvas.style.height = `${viewport.height / pixelRatio}px`;
 
       // Smart dynamic vertical margin:
-      // When rendered page is taller than viewport (zoomed in), set marginTop to 0
-      // so user can scroll from the exact top down to bottom without clipping!
       const canvasWrapper = elCanvas.parentElement;
       if (canvasWrapper && viewportContainer) {
         const renderHeight = viewport.height / pixelRatio;
@@ -1077,56 +1112,80 @@ if (window.pdfjsLib) {
         viewport: viewport
       };
 
-      await page.render(renderContext).promise;
+      const renderTask = page.render(renderContext);
+      activeRenderTask = renderTask;
+      await renderTask.promise;
+
+      if (sessionId !== readerSessionId) return;
+      activeRenderTask = null;
       pageRendering = false;
       showReaderLoading(false);
 
-      if (pageNumPending !== null) {
-        renderPage(pageNumPending);
-        pageNumPending = null;
-      }
-
       // Reset scroll to top if moving to a new page
-      if (viewportContainer && currentPageNum !== num) {
+      if (viewportContainer && currentPageNum !== targetNum) {
         viewportContainer.scrollTop = 0;
         viewportContainer.scrollLeft = 0;
       }
 
       // Update UI
-      currentPageNum = num;
-      if (elPageInput) elPageInput.value = num;
+      currentPageNum = targetNum;
+      if (elPageInput) elPageInput.value = targetNum;
       updateNavButtons();
 
       // Trigger debounced progress save
-      debouncedSaveProgress(num, totalPagesCount);
+      debouncedSaveProgress(targetNum, totalPagesCount);
 
       // Refresh drawer page views
       if (elCommentsDrawer && elCommentsDrawer.classList.contains('open') && commentsFilterMode === 'page') {
         renderCommentsList();
       }
+
+      if (pageNumPending !== null) {
+        const nextNum = pageNumPending;
+        pageNumPending = null;
+        renderPage(nextNum, sessionId);
+      }
     } catch (err) {
+      if (err && err.name === 'RenderingCancelledException') {
+        return;
+      }
+      if (sessionId !== readerSessionId) return;
       console.error('Error rendering page:', err);
+      activeRenderTask = null;
       pageRendering = false;
       showReaderLoading(false);
     }
   }
 
   function queueRenderPage(num) {
+    if (!pdfDoc) return;
+    const clamped = Math.max(1, Math.min(totalPagesCount, Number(num) || 1));
     if (pageRendering) {
-      pageNumPending = num;
+      pageNumPending = clamped;
+      if (elPageInput) elPageInput.value = clamped;
+      if (activeRenderTask) {
+        try { activeRenderTask.cancel(); } catch (e) { }
+        activeRenderTask = null;
+        pageRendering = false;
+        const nextNum = pageNumPending;
+        pageNumPending = null;
+        renderPage(nextNum, readerSessionId);
+      }
     } else {
-      renderPage(num);
+      renderPage(clamped, readerSessionId);
     }
   }
 
   function onPrevPage() {
-    if (currentPageNum <= 1) return;
-    queueRenderPage(currentPageNum - 1);
+    const basePage = pageNumPending !== null ? pageNumPending : currentPageNum;
+    if (!pdfDoc || basePage <= 1) return;
+    queueRenderPage(basePage - 1);
   }
 
   function onNextPage() {
-    if (!pdfDoc || currentPageNum >= totalPagesCount) return;
-    queueRenderPage(currentPageNum + 1);
+    const basePage = pageNumPending !== null ? pageNumPending : currentPageNum;
+    if (!pdfDoc || basePage >= totalPagesCount) return;
+    queueRenderPage(basePage + 1);
   }
 
   function updateNavButtons() {
@@ -1147,17 +1206,21 @@ if (window.pdfjsLib) {
   }
 
   function closeReader() {
+    readerSessionId++;
+    if (progressSaveTimeout) {
+      clearTimeout(progressSaveTimeout);
+      progressSaveTimeout = null;
+    }
     if (elReaderModal) {
       elReaderModal.style.display = 'none';
       document.body.style.overflow = '';
     }
+    showReaderLoading(false);
     closeDrawer(elCommentsDrawer);
     closeDrawer(elNotesDrawer);
-    if (pdfDoc) {
-      pdfDoc.destroy();
-      pdfDoc = null;
-    }
+    cleanupActivePdfState();
     renderBooksGrid(); // Refresh progress on cards
+    renderBookshelves(); // Refresh progress badges on bookshelf
   }
 
   // --- READING PROGRESS PERSISTENCE ---

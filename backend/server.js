@@ -5958,6 +5958,22 @@ function resolveUserIdentifier(req) {
   return 'guest_device';
 }
 
+function resolveBookPdfPath(book) {
+  if (!book || !book.relPath) return null;
+  const trimmedRel = String(book.relPath).replace(/^PDF Sách tiếng Trung[\\/]/i, '');
+  const candidatePaths = [
+    path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', book.relPath),
+    path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', 'PDF Sách tiếng Trung', book.relPath),
+    path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', 'PDF Sách tiếng Trung', trimmedRel),
+    path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', trimmedRel),
+    path.resolve(__dirname, '..', book.relPath),
+    path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', book.relPath),
+    path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', trimmedRel),
+    path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', 'PDF Sách tiếng Trung', trimmedRel)
+  ];
+  return candidatePaths.find(p => p && existsSync(p)) || null;
+}
+
 // GET /api/books - Danh sách toàn bộ sách kèm thống kê tương tác & tiến độ đọc
 app.get('/api/books', async (req, res) => {
   try {
@@ -5982,8 +5998,10 @@ app.get('/api/books', async (req, res) => {
 
     const enrichedBooks = catalog.map(b => {
       const progress = userProgressMap[b.id] || null;
+      const available = Boolean(resolveBookPdfPath(b) || b.pdfUrl);
       return {
         ...b,
+        available,
         totalComments: commentsCountByBook[b.id] || 0,
         totalUserNotes: notesCountByBook[b.id] || 0,
         userProgress: progress
@@ -6017,6 +6035,7 @@ app.get('/api/books/:id', async (req, res) => {
       success: true,
       book: {
         ...book,
+        available: Boolean(resolveBookPdfPath(book) || book.pdfUrl),
         userProgress,
         totalComments: bookComments.length,
         totalNotes: userNotes.length
@@ -6028,7 +6047,7 @@ app.get('/api/books/:id', async (req, res) => {
   }
 });
 
-// GET /api/books/:id/stream - Stream PDF binary với hỗ trợ byte range & bảo mật chống tải
+// GET & HEAD /api/books/:id/stream - Stream PDF binary với hỗ trợ byte range & bảo mật chống tải
 app.get('/api/books/:id/stream', async (req, res) => {
   try {
     const { id } = req.params;
@@ -6038,24 +6057,20 @@ app.get('/api/books/:id/stream', async (req, res) => {
       return res.status(404).json({ error: 'Không tìm thấy sách.' });
     }
 
-    const trimmedRel = (book.relPath || '').replace(/^PDF Sách tiếng Trung[\\/]/i, '');
-    const candidatePaths = [
-      path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', book.relPath),
-      path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', 'PDF Sách tiếng Trung', book.relPath),
-      path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', 'PDF Sách tiếng Trung', trimmedRel),
-      path.resolve(__dirname, '..', 'PDF SACH TIENG TRUNG NEW', trimmedRel),
-      path.resolve(__dirname, '..', book.relPath),
-      path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', book.relPath),
-      path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', trimmedRel),
-      path.resolve(__dirname, '..', 'PDF Sách tiếng Trung', 'PDF Sách tiếng Trung', trimmedRel)
-    ];
-    const fullPdfPath = candidatePaths.find(p => p && existsSync(p)) || null;
+    const fullPdfPath = resolveBookPdfPath(book);
     if (!fullPdfPath) {
+      if (book.pdfUrl) {
+        return res.redirect(302, book.pdfUrl);
+      }
       return res.status(404).json({ error: 'Tệp sách PDF không tồn tại trên máy chủ.' });
     }
 
     const stat = await fs.stat(fullPdfPath);
     const fileSize = stat.size;
+    if (!fileSize || fileSize <= 0) {
+      return res.status(404).json({ error: 'Tệp sách PDF trống hoặc bị lỗi.' });
+    }
+
     const range = req.headers.range;
 
     res.setHeader('Content-Type', 'application/pdf');
@@ -6063,26 +6078,79 @@ app.get('/api/books/:id/stream', async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'private, max-age=86400');
     res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Access-Control-Expose-Headers', 'Accept-Ranges, Content-Encoding, Content-Length, Content-Range');
+
+    if (req.method === 'HEAD') {
+      res.setHeader('Content-Length', fileSize);
+      return res.status(200).end();
+    }
 
     if (range) {
-      const parts = range.replace(/bytes=/, "").split("-");
-      const start = parseInt(parts[0], 10);
-      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-      const chunksize = (end - start) + 1;
+      const match = /^bytes=(\d*)-(\d*)$/i.exec(String(range).trim());
+      if (!match) {
+        res.setHeader('Content-Range', `bytes */${fileSize}`);
+        return res.status(416).end();
+      }
 
+      let start;
+      let end;
+      if (match[1] === '' && match[2] !== '') {
+        // Suffix byte range: bytes=-500
+        const suffixLength = parseInt(match[2], 10);
+        if (isNaN(suffixLength) || suffixLength <= 0) {
+          res.setHeader('Content-Range', `bytes */${fileSize}`);
+          return res.status(416).end();
+        }
+        start = Math.max(0, fileSize - suffixLength);
+        end = fileSize - 1;
+      } else {
+        start = parseInt(match[1], 10);
+        end = match[2] !== '' ? parseInt(match[2], 10) : fileSize - 1;
+      }
+
+      if (isNaN(start) || isNaN(end) || start < 0 || start >= fileSize || start > end) {
+        res.setHeader('Content-Range', `bytes */${fileSize}`);
+        return res.status(416).end();
+      }
+      if (end >= fileSize) {
+        end = fileSize - 1;
+      }
+
+      const chunksize = (end - start) + 1;
       res.status(206);
       res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
       res.setHeader('Content-Length', chunksize);
+
       const fileStream = createReadStream(fullPdfPath, { start, end });
+      fileStream.on('error', (streamErr) => {
+        console.error('PDF range stream error:', streamErr.message);
+        if (!res.headersSent) res.status(500).end();
+        else res.end();
+      });
+      res.on('close', () => {
+        if (!fileStream.destroyed) fileStream.destroy();
+      });
       fileStream.pipe(res);
     } else {
       res.setHeader('Content-Length', fileSize);
       const fileStream = createReadStream(fullPdfPath);
+      fileStream.on('error', (streamErr) => {
+        console.error('PDF full stream error:', streamErr.message);
+        if (!res.headersSent) res.status(500).end();
+        else res.end();
+      });
+      res.on('close', () => {
+        if (!fileStream.destroyed) fileStream.destroy();
+      });
       fileStream.pipe(res);
     }
   } catch (err) {
     console.error('Error streaming PDF:', err);
-    res.status(500).json({ error: 'Lỗi truyền luồng tài liệu PDF.' });
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Lỗi truyền luồng tài liệu PDF.' });
+    } else {
+      res.end();
+    }
   }
 });
 
