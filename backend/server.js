@@ -339,7 +339,7 @@ app.use((req, res, next) => {
 // 1. HTML files and Service Worker must NOT be cached so users always get fresh releases
 app.use((req, res, next) => {
   const p = (req.path || '').toLowerCase();
-  if (p === '/' || p.endsWith('.html') || p === '/service-worker.js' || p === '/manifest.json') {
+  if (p === '/' || p.endsWith('.html') || p.endsWith('.json') || p === '/service-worker.js') {
     res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     res.setHeader('Pragma', 'no-cache');
   }
@@ -370,7 +370,7 @@ app.use('/vendor', express.static(path.join(PUBLIC_DIR, 'vendor'), {
 // 3. General static files
 app.use(express.static(DIST_DIR, {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     } else {
       res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -379,7 +379,7 @@ app.use(express.static(DIST_DIR, {
 }));
 app.use(express.static(PUBLIC_DIR, {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
     } else {
       res.setHeader('Cache-Control', 'public, max-age=86400');

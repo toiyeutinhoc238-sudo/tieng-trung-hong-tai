@@ -52,8 +52,8 @@ class ReadingPracticeApp {
   async loadArticlesData() {
     try {
       const [resData, resDict] = await Promise.all([
-        fetch('/reading_practice_data.json').then(r => r.ok ? r.json() : []).catch(() => []),
-        fetch('/reading_vocab_dict.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
+        fetch('/reading_practice_data.json?v=20261215_178', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch('/reading_vocab_dict.json?v=20261215').then(r => r.ok ? r.json() : {}).catch(() => ({}))
       ]);
       this.articles = resData;
       this.vocabDict = resDict;
