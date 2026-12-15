@@ -52,7 +52,7 @@ class ReadingPracticeApp {
   async loadArticlesData() {
     try {
       const [resData, resDict] = await Promise.all([
-        fetch('/reading_practice_data.json?v=20261215_v2', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch('/reading_practice_data.json?v=20261215_v3', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []),
         fetch('/reading_vocab_dict.json?v=20261215').then(r => r.ok ? r.json() : {}).catch(() => ({}))
       ]);
       this.articles = resData;
@@ -700,6 +700,27 @@ class ReadingPracticeApp {
     if (bannerEl) {
       bannerEl.style.background = catColors[a.category] || (isDark ? 'linear-gradient(135deg, #1e293b, #334155)' : 'linear-gradient(135deg, #0284c7, #0369a1)');
     }
+
+    const catCovers = {
+      daily: '/assets/reading_daily.jpg',
+      textbook: '/assets/reading_textbook.jpg',
+      hskk: '/assets/reading_hskk.jpg',
+      idiom: '/assets/reading_idiom.jpg',
+      fairy_tale: '/assets/reading_fairy_tale.jpg',
+      news: '/assets/reading_news.jpg'
+    };
+    const illusBox = document.getElementById('rd-article-illustration');
+    const illusImg = document.getElementById('rd-article-illustration-img');
+    const coverImg = a.image || catCovers[a.category] || '';
+    if (illusBox && illusImg) {
+      if (coverImg) {
+        illusImg.src = coverImg;
+        illusImg.alt = a.title_vi || a.title_zh || 'Minh họa bài đọc';
+        illusBox.style.display = 'flex';
+      } else {
+        illusBox.style.display = 'none';
+      }
+    }
   }
 
   renderReadingContent() {
@@ -1181,7 +1202,23 @@ class ReadingPracticeApp {
       return;
     }
 
-    questions.forEach((q, qIdx) => {
+    // Shuffle options per question so correct answers are randomized across A/B/C/D
+    const shuffledQuestions = questions.map((q) => {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const origAnswerIdx = Number(q.answer_index) || 0;
+      const tagged = opts.map((opt, idx) => ({ opt, isCorrect: idx === origAnswerIdx }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      return {
+        ...q,
+        options: tagged.map(t => t.opt),
+        answer_index: Math.max(0, tagged.findIndex(t => t.isCorrect))
+      };
+    });
+
+    shuffledQuestions.forEach((q, qIdx) => {
       const card = document.createElement('div');
       card.className = 'rd-quiz-card';
 
@@ -1237,7 +1274,7 @@ class ReadingPracticeApp {
             this.showToast('Chưa chính xác, hãy xem lại giải thích nhé!', true);
           }
 
-          this.checkQuizCompletion(questions);
+          this.checkQuizCompletion(shuffledQuestions);
         });
       });
 
