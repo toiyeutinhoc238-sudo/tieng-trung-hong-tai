@@ -30,6 +30,7 @@ class ReadingPracticeApp {
 
     // Persistent state
     this.readArticles = new Set(JSON.parse(localStorage.getItem('reading_completed_articles') || '[]'));
+    this.randomSeenIds = new Set(JSON.parse(localStorage.getItem('reading_random_seen_ids') || '[]'));
     this.lastArticleId = localStorage.getItem('reading_last_article_id') || '';
 
     // Vocabulary Dictionary Database (12,000+ words)
@@ -245,23 +246,38 @@ class ReadingPracticeApp {
       });
     }
 
-    // Mark as done button
+    // Mark as done buttons (top + bottom)
+    const handleToggleMarkDone = () => {
+      if (!this.currentArticle) return;
+      if (this.readArticles.has(this.currentArticle.id)) {
+        this.readArticles.delete(this.currentArticle.id);
+        this.showToast('Đã bỏ đánh dấu hoàn thành');
+      } else {
+        this.readArticles.add(this.currentArticle.id);
+        this.showToast('🎉 Đã đánh dấu hoàn thành bài đọc này!');
+      }
+      this.persistReadArticles();
+    };
+
     const markDoneBtn = document.getElementById('rd-mark-done-btn');
     if (markDoneBtn) {
-      markDoneBtn.addEventListener('click', () => {
-        if (!this.currentArticle) return;
-        if (this.readArticles.has(this.currentArticle.id)) {
-          this.readArticles.delete(this.currentArticle.id);
-          this.showToast('Đã bỏ đánh dấu hoàn thành');
-        } else {
+      markDoneBtn.addEventListener('click', handleToggleMarkDone);
+    }
+
+    const markDoneBottomBtn = document.getElementById('rd-mark-done-bottom-btn');
+    if (markDoneBottomBtn) {
+      markDoneBottomBtn.addEventListener('click', handleToggleMarkDone);
+    }
+
+    const nextRandomBottomBtn = document.getElementById('rd-next-random-bottom-btn');
+    if (nextRandomBottomBtn) {
+      nextRandomBottomBtn.addEventListener('click', () => {
+        if (this.currentArticle && !this.readArticles.has(this.currentArticle.id)) {
           this.readArticles.add(this.currentArticle.id);
-          this.showToast('🎉 Đã hoàn thành bài đọc này!');
+          this.persistReadArticles();
         }
-        localStorage.setItem('reading_completed_articles', JSON.stringify([...this.readArticles]));
-        this.updateHeaderStats();
-        this.updateMarkDoneButton();
-        this.renderArticleDropdown();
-        this.renderCatalogGrid();
+        this.openRandomArticle();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
@@ -343,6 +359,10 @@ class ReadingPracticeApp {
 
   switchView(viewName) {
     this.currentView = viewName;
+    if (viewName === 'workspace' && this.currentArticle) {
+      this.randomSeenIds.add(this.currentArticle.id);
+      this.persistRandomSeen();
+    }
     const catSec = document.getElementById('rd-catalog-view-section');
     const workSec = document.getElementById('rd-workspace-view-section');
     const btnCat = document.getElementById('btn-view-catalog');
@@ -408,6 +428,22 @@ class ReadingPracticeApp {
   // VIEW MODE A: RENDER ARTICLE CATALOG GRID (DÀN RA NHƯ SHADOWING)
   // -------------------------------------------------------------
 
+  persistReadArticles() {
+    try {
+      localStorage.setItem('reading_completed_articles', JSON.stringify([...this.readArticles]));
+    } catch (e) { }
+    this.updateHeaderStats();
+    this.updateMarkDoneButton();
+    this.renderArticleDropdown();
+    this.renderCatalogGrid();
+  }
+
+  persistRandomSeen() {
+    try {
+      localStorage.setItem('reading_random_seen_ids', JSON.stringify([...this.randomSeenIds]));
+    } catch (e) { }
+  }
+
   openRandomArticle() {
     const basePool = this.filteredArticles.length > 0 ? this.filteredArticles : this.articles;
     if (!basePool || basePool.length === 0) {
@@ -421,14 +457,45 @@ class ReadingPracticeApp {
     });
     const pool = accessible.length > 0 ? accessible : basePool;
     const curId = this.currentArticle ? this.currentArticle.id : null;
-    const unread = pool.filter(a => !this.readArticles.has(a.id) && a.id !== curId);
-    const others = pool.filter(a => a.id !== curId);
-    const pickPool = unread.length > 0 ? unread : (others.length > 0 ? others : pool);
+
+    // 1. Prioritize articles not yet marked as read AND not recently shown by random
+    const unreadUnseen = pool.filter(a => !this.readArticles.has(a.id) && !this.randomSeenIds.has(a.id) && a.id !== curId);
+    // 2. Next: any unread article in current filter (reset seen history for this pool if all unread were already previewed)
+    const unreadAll = pool.filter(a => !this.readArticles.has(a.id) && a.id !== curId);
+    // 3. Fallback when 100% of filtered articles are already read: cycle through unseen articles without repeating
+    let pickPool = unreadUnseen;
+    let allReadInPool = false;
+
+    if (pickPool.length === 0 && unreadAll.length > 0) {
+      pool.forEach(a => this.randomSeenIds.delete(a.id));
+      pickPool = unreadAll;
+    } else if (pickPool.length === 0) {
+      allReadInPool = true;
+      const unseenRead = pool.filter(a => !this.randomSeenIds.has(a.id) && a.id !== curId);
+      if (unseenRead.length > 0) {
+        pickPool = unseenRead;
+      } else {
+        pool.forEach(a => this.randomSeenIds.delete(a.id));
+        const others = pool.filter(a => a.id !== curId);
+        pickPool = others.length > 0 ? others : pool;
+      }
+    }
+
     const chosen = pickPool[Math.floor(Math.random() * pickPool.length)];
     if (!chosen) return;
+
+    this.randomSeenIds.add(chosen.id);
+    this.persistRandomSeen();
+
     this.selectArticle(chosen);
     this.switchView('workspace');
-    this.showToast(`🎲 Bài đọc ngẫu nhiên: ${chosen.title_vi || chosen.title_zh}`);
+
+    const remainingUnread = pool.filter(a => !this.readArticles.has(a.id) && a.id !== chosen.id).length;
+    if (allReadInPool) {
+      this.showToast(`🎉 Bạn đã đọc hết mục này! Ôn lại bài: ${chosen.title_vi || chosen.title_zh}`);
+    } else {
+      this.showToast(`🎲 Bài ngẫu nhiên (còn ${remainingUnread} bài chưa đọc): ${chosen.title_vi || chosen.title_zh}`);
+    }
   }
 
   renderCatalogGrid() {
@@ -569,6 +636,10 @@ class ReadingPracticeApp {
     this.currentArticle = article;
     this.lastArticleId = article.id;
     localStorage.setItem('reading_last_article_id', article.id);
+    if (shouldUpdateUI && this.currentView === 'workspace') {
+      this.randomSeenIds.add(article.id);
+      this.persistRandomSeen();
+    }
 
     const selectEl = document.getElementById('rd-article-select');
     if (selectEl && selectEl.value !== article.id) {
@@ -619,15 +690,24 @@ class ReadingPracticeApp {
   }
 
   updateMarkDoneButton() {
-    const btn = document.getElementById('rd-mark-done-btn');
-    const txt = document.getElementById('rd-done-btn-text');
-    if (!btn || !txt || !this.currentArticle) return;
-
+    if (!this.currentArticle) return;
     const isDone = this.readArticles.has(this.currentArticle.id);
-    btn.classList.toggle('active', isDone);
-    btn.innerHTML = isDone
-      ? '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <span id="rd-done-btn-text">Đã đọc xong</span>'
-      : '<i class="fa-regular fa-circle-check"></i> <span id="rd-done-btn-text">Đánh dấu đã đọc</span>';
+
+    const btn = document.getElementById('rd-mark-done-btn');
+    if (btn) {
+      btn.classList.toggle('active', isDone);
+      btn.innerHTML = isDone
+        ? '<i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <span id="rd-done-btn-text">Đã đọc xong</span>'
+        : '<i class="fa-regular fa-circle-check"></i> <span id="rd-done-btn-text">Đánh dấu đã đọc</span>';
+    }
+
+    const bottomBtn = document.getElementById('rd-mark-done-bottom-btn');
+    if (bottomBtn) {
+      bottomBtn.classList.toggle('is-done', isDone);
+      bottomBtn.innerHTML = isDone
+        ? '<i class="fa-solid fa-circle-check"></i> <span>Đã hoàn thành bài đọc này</span>'
+        : '<i class="fa-regular fa-circle-check"></i> <span>Đánh dấu đã đọc bài này</span>';
+    }
   }
 
   switchTab(tabKey) {
@@ -1226,7 +1306,7 @@ class ReadingPracticeApp {
         const text = typeof opt === 'string' ? opt : (opt.text_zh || opt.text || '');
         return `
           <button type="button" class="rd-quiz-opt-btn" data-qidx="${qIdx}" data-oidx="${oIdx}">
-            <span><strong>${String.fromCharCode(65 + oIdx)}.</strong> ${text}</span>
+            <span><span class="rd-quiz-opt-letter">${String.fromCharCode(65 + oIdx)}.</span>${text}</span>
             <i class="fa-regular fa-circle"></i>
           </button>
         `;

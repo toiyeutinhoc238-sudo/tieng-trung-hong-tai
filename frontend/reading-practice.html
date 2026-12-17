@@ -1542,17 +1542,26 @@
       box-shadow: var(--rd-shadow-sub);
     }
     .rd-quiz-q-title {
-      font-size: 1.15rem;
-      font-weight: 900;
+      font-family: var(--font-hanzi);
+      font-size: 1.2rem;
+      font-weight: 500;
       color: var(--rd-text-title) !important;
       display: flex;
+      align-items: baseline;
       gap: 8px;
-      line-height: 1.4;
+      line-height: 1.65;
+      letter-spacing: 0.03em;
+      -webkit-font-smoothing: antialiased;
+    }
+    .rd-quiz-q-title > span:first-child {
+      color: var(--rd-accent);
+      font-weight: 600;
+      flex-shrink: 0;
     }
     .rd-quiz-q-sub {
       font-size: 0.92rem;
       color: var(--rd-text-sub) !important;
-      font-weight: 600;
+      font-weight: 500;
       margin-top: 2px;
     }
     .rd-quiz-options-list {
@@ -1565,8 +1574,11 @@
       border: 1.5px solid var(--rd-border-sub);
       border-radius: 12px;
       padding: 12px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-family: var(--font-hanzi);
+      font-size: 1.08rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.6;
       color: var(--rd-text-title) !important;
       cursor: pointer;
       text-align: left;
@@ -1574,6 +1586,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .rd-quiz-opt-btn .rd-quiz-opt-letter {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-right: 6px;
+      color: var(--rd-accent);
     }
     .rd-quiz-opt-btn:hover:not(:disabled) {
       background: var(--rd-accent-light);
@@ -1582,16 +1603,85 @@
       transform: translateX(4px);
     }
     .rd-quiz-opt-btn.correct {
-      background: rgba(16, 185, 129, 0.25) !important;
+      background: rgba(16, 185, 129, 0.22) !important;
       border-color: #10b981 !important;
       color: #059669 !important;
-      font-weight: 800 !important;
+      font-weight: 500 !important;
+    }
+    html.dark .rd-quiz-opt-btn.correct {
+      color: #34d399 !important;
     }
     .rd-quiz-opt-btn.wrong {
-      background: rgba(239, 68, 68, 0.2) !important;
+      background: rgba(239, 68, 68, 0.18) !important;
       border-color: #ef4444 !important;
       color: #dc2626 !important;
-      font-weight: 800 !important;
+      font-weight: 500 !important;
+    }
+    html.dark .rd-quiz-opt-btn.wrong {
+      color: #f87171 !important;
+    }
+
+    /* BOTTOM MARK-AS-READ & NEXT RANDOM BAR */
+    .rd-reading-bottom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 14px 16px;
+      background: var(--rd-bg-card-sub);
+      border: 1.5px solid var(--rd-border);
+      border-radius: 14px;
+    }
+    .rd-mark-done-bottom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    html.dark .rd-mark-done-bottom-btn {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .rd-mark-done-bottom-btn:hover {
+      background: rgba(16, 185, 129, 0.22);
+      transform: translateY(-1px);
+    }
+    .rd-mark-done-bottom-btn.is-done {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #10b981;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .rd-next-random-bottom-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(139, 92, 246, 0.45);
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #ffffff;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+    }
+    .rd-next-random-bottom-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
     }
     .rd-quiz-explain-box {
       background: var(--rd-accent-light) !important;
@@ -2022,6 +2112,18 @@
                   <i class="fa-solid fa-chevron-down rd-accordion-icon"></i>
                 </div>
                 <div class="rd-accordion-body" id="rd-translation-body"></div>
+              </div>
+
+              <!-- BOTTOM ACTION BAR: MARK DONE + NEXT RANDOM -->
+              <div class="rd-reading-bottom-actions" id="rd-reading-bottom-actions">
+                <button type="button" class="rd-mark-done-bottom-btn" id="rd-mark-done-bottom-btn" title="Xác nhận đã đọc xong bài này">
+                  <i class="fa-regular fa-circle-check"></i>
+                  <span>Đánh dấu đã đọc bài này</span>
+                </button>
+                <button type="button" class="rd-next-random-bottom-btn" id="rd-next-random-bottom-btn" title="Đánh dấu đã đọc và mở bài ngẫu nhiên mới">
+                  <i class="fa-solid fa-shuffle"></i>
+                  <span>Bài ngẫu nhiên tiếp theo</span>
+                </button>
               </div>
             </div>
 
