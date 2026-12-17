@@ -36,6 +36,124 @@ export function mergeStats(saved, next) {
   };
 }
 
+// Gộp appState an toàn giữa các thiết bị (không làm mất bài đã đọc / điểm thi / sổ tay)
+export function mergeAppState(saved, next, options = {}) {
+  const a = (saved && typeof saved === 'object') ? saved : {};
+  const b = (next && typeof next === 'object') ? next : {};
+  const out = { ...a };
+  const exactSections = new Set(Array.isArray(options.exactSections) ? options.exactSections : []);
+
+  const unionArr = (x, y, maxLen = 2000) => {
+    const set = new Set();
+    if (Array.isArray(x)) x.forEach(v => { if (v !== undefined && v !== null && v !== '') set.add(String(v)); });
+    if (Array.isArray(y)) y.forEach(v => { if (v !== undefined && v !== null && v !== '') set.add(String(v)); });
+    const arr = Array.from(set);
+    return arr.length > maxLen ? arr.slice(-maxLen) : arr;
+  };
+
+  for (const key of Object.keys(b)) {
+    const nextVal = b[key];
+    if (nextVal === undefined) continue;
+    const prevVal = a[key];
+
+    if (exactSections.has(key)) {
+      out[key] = nextVal;
+      continue;
+    }
+
+    if (key === 'reading' && nextVal && typeof nextVal === 'object') {
+      const p = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+      // Allow explicit removal when nextVal._exactCompleted === true, otherwise union
+      const completedArticles = nextVal._exactCompleted
+        ? (Array.isArray(nextVal.completedArticles) ? [...new Set(nextVal.completedArticles.map(String))] : [])
+        : unionArr(p.completedArticles, nextVal.completedArticles);
+      const randomSeenIds = nextVal._exactSeen
+        ? (Array.isArray(nextVal.randomSeenIds) ? [...new Set(nextVal.randomSeenIds.map(String))] : [])
+        : unionArr(p.randomSeenIds, nextVal.randomSeenIds);
+      out.reading = {
+        completedArticles,
+        randomSeenIds,
+        lastArticleId: nextVal.lastArticleId || p.lastArticleId || '',
+        updatedAt: Math.max(Number(p.updatedAt) || 0, Number(nextVal.updatedAt) || Date.now())
+      };
+    } else if (key === 'sentenceReorder' && nextVal && typeof nextVal === 'object') {
+      const p = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+      out.sentenceReorder = {
+        streak: Math.max(Number(p.streak) || 0, Number(nextVal.streak) || 0),
+        correctCount: Math.max(Number(p.correctCount) || 0, Number(nextVal.correctCount) || 0),
+        isRandomMode: typeof nextVal.isRandomMode === 'boolean' ? nextVal.isRandomMode : !!p.isRandomMode,
+        updatedAt: Math.max(Number(p.updatedAt) || 0, Number(nextVal.updatedAt) || Date.now())
+      };
+    } else if (key === 'dictation' && nextVal && typeof nextVal === 'object') {
+      const p = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+      const mergedNotes = { ...(p.notes || {}), ...(nextVal.notes || {}) };
+      const mergedVideosMap = new Map();
+      if (Array.isArray(p.customVideos)) p.customVideos.forEach(v => { if (v && v.id) mergedVideosMap.set(v.id, v); });
+      if (Array.isArray(nextVal.customVideos)) nextVal.customVideos.forEach(v => { if (v && v.id) mergedVideosMap.set(v.id, v); });
+      out.dictation = {
+        completedVideos: unionArr(p.completedVideos, nextVal.completedVideos),
+        completedPassages: unionArr(p.completedPassages, nextVal.completedPassages),
+        lastPassageId: nextVal.lastPassageId || p.lastPassageId || '',
+        customVideos: nextVal._exactCustomVideos && Array.isArray(nextVal.customVideos)
+          ? nextVal.customVideos
+          : Array.from(mergedVideosMap.values()),
+        notes: mergedNotes,
+        updatedAt: Math.max(Number(p.updatedAt) || 0, Number(nextVal.updatedAt) || Date.now())
+      };
+    } else if (key === 'quizStars' && nextVal && typeof nextVal === 'object') {
+      const merged = { ...(prevVal || {}) };
+      for (const [k, v] of Object.entries(nextVal)) {
+        merged[k] = Math.max(Number(merged[k]) || 0, Number(v) || 0);
+      }
+      out.quizStars = merged;
+    } else if (key === 'examProgress' && nextVal && typeof nextVal === 'object') {
+      const p = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+      const mergeMap = (m1, m2) => {
+        const res = { ...(m1 || {}) };
+        for (const [pid, rec] of Object.entries(m2 || {})) {
+          const old = res[pid];
+          if (!old || (Number(rec?.score) || 0) >= (Number(old?.score) || 0) || (Number(rec?.updatedAt) || 0) > (Number(old?.updatedAt) || 0)) {
+            res[pid] = rec;
+          }
+        }
+        return res;
+      };
+      out.examProgress = {
+        v3: mergeMap(p.v3, nextVal.v3),
+        v2: mergeMap(p.v2, nextVal.v2)
+      };
+    } else if (key === 'bookProgress' && nextVal && typeof nextVal === 'object') {
+      const merged = { ...(prevVal || {}) };
+      for (const [bid, rec] of Object.entries(nextVal)) {
+        const old = merged[bid];
+        const tOld = old && old.updatedAt ? new Date(old.updatedAt).getTime() : 0;
+        const tNew = rec && rec.updatedAt ? new Date(rec.updatedAt).getTime() : Date.now();
+        if (!old || tNew >= tOld) merged[bid] = rec;
+      }
+      out.bookProgress = merged;
+    } else if (key === 'bookNotes' && nextVal && typeof nextVal === 'object') {
+      out.bookNotes = { ...(prevVal || {}), ...nextVal };
+    } else if (key === 'customLists' && Array.isArray(nextVal)) {
+      if (options.exactCustomLists) {
+        out.customLists = nextVal;
+      } else {
+        const set = new Set();
+        const objMap = new Map();
+        const addItem = (item) => {
+          if (typeof item === 'string' && item.trim()) set.add(item.trim());
+          else if (item && typeof item === 'object' && item.id) objMap.set(item.id, item);
+        };
+        if (Array.isArray(prevVal)) prevVal.forEach(addItem);
+        nextVal.forEach(addItem);
+        out.customLists = [...Array.from(set), ...Array.from(objMap.values())];
+      }
+    } else {
+      out[key] = nextVal;
+    }
+  }
+  return out;
+}
+
 // Nội dung ghi xuống database cho một người. Phần nào cache không có thì KHÔNG ghi (tránh ghi rỗng đè dữ liệu thật).
 export function buildUserUpdate(data, email, gameFields) {
   const u = data && data.users && data.users[email];
@@ -52,6 +170,7 @@ export function buildUserUpdate(data, email, gameFields) {
     vipPackage: u.vipPackage || null
   };
   if (u.stats) update.stats = u.stats;
+  if (u.appState && typeof u.appState === 'object') update.appState = u.appState;
   for (const field of ['gameHistory', 'accessLogs']) if (u[field] !== undefined) update[field] = u[field];
   for (const field of ['quizHistory', 'progress', 'customWords', 'chats']) {
     if (data[field] && data[field][email] !== undefined) update[field] = data[field][email];

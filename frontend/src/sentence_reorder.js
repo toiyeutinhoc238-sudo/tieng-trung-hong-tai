@@ -1,6 +1,7 @@
 /**
  * Tiếng Trung HongTai - Sentence Reorder Interactive Practice (790 Questions HSK 1 - 6)
  */
+import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail } from './cloud_state.js';
 
 let allQuestionsData = {
   meta: { total: 0 },
@@ -27,6 +28,28 @@ let showPinyinHint = false;
 // 1. Initialize
 async function initSentenceReorder() {
   updateStatsDisplay();
+
+  // Hydrate authoritative stats from cloud if logged in
+  try {
+    const email = getCurrentUserEmail();
+    if (email) {
+      const appState = await fetchCloudAppState(true);
+      if (appState && appState.sentenceReorder) {
+        const sr = appState.sentenceReorder;
+        streak = Number(sr.streak) || 0;
+        correctCount = Number(sr.correctCount) || 0;
+        if (typeof sr.isRandomMode === 'boolean') isRandomMode = sr.isRandomMode;
+        localStorage.setItem('hongtai_reorder_streak', String(streak));
+        localStorage.setItem('hongtai_reorder_correct', String(correctCount));
+        localStorage.setItem('hongtai_reorder_random', isRandomMode ? 'true' : 'false');
+        const modeText = document.getElementById('mode-text');
+        if (modeText) modeText.textContent = isRandomMode ? 'Ngẫu nhiên' : 'Theo thứ tự';
+        updateStatsDisplay();
+      } else if (streak > 0 || correctCount > 0) {
+        queueCloudAppStateSave('sentenceReorder', { streak, correctCount, isRandomMode, updatedAt: Date.now() });
+      }
+    }
+  } catch { }
 
   try {
     let res = await fetch('/api/sentence-reorder');
@@ -373,6 +396,7 @@ window.switchLevel = function (lvl, btnEl) {
 window.toggleOrderMode = function () {
   isRandomMode = !isRandomMode;
   localStorage.setItem('hongtai_reorder_random', isRandomMode ? 'true' : 'false');
+  queueCloudAppStateSave('sentenceReorder', { streak, correctCount, isRandomMode, updatedAt: Date.now() });
 
   const modeText = document.getElementById('mode-text');
   if (modeText) {
@@ -419,6 +443,7 @@ window.speakTargetAnswer = function () {
 function saveStats() {
   localStorage.setItem('hongtai_reorder_streak', String(streak));
   localStorage.setItem('hongtai_reorder_correct', String(correctCount));
+  queueCloudAppStateSave('sentenceReorder', { streak, correctCount, isRandomMode, updatedAt: Date.now() }, { immediate: true });
 }
 
 function updateStatsDisplay() {

@@ -2726,14 +2726,16 @@
         } catch (e) {}
       });
 
-      // Always also save to guest_progress
-      try {
-        const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
-        if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
-        if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
-        if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
-        localStorage.setItem('guest_progress', JSON.stringify(guestData));
-      } catch (e) {}
+      // Only save to guest_progress when NOT logged in (prevents bleeding across accounts/devices)
+      if (!userKeys || userKeys.length === 0) {
+        try {
+          const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
+          if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
+          if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
+          if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
+          localStorage.setItem('guest_progress', JSON.stringify(guestData));
+        } catch (e) {}
+      }
 
       // 3. PostMessage to opener / parent (e.g. notebook hub iframe or separate tab)
       const payload = {
@@ -3152,6 +3154,9 @@
             const prevStars = parseInt(localStorage.getItem(starKey) || '0', 10);
             if (earnedStars > prevStars) {
               localStorage.setItem(starKey, earnedStars.toString());
+              if (window.HongTaiCloudState && typeof window.HongTaiCloudState.queueCloudAppStateSave === 'function') {
+                window.HongTaiCloudState.queueCloudAppStateSave('quizStars', { [starKey]: earnedStars }, { immediate: true });
+              }
             }
           }
           starsText = earnedStars > 0

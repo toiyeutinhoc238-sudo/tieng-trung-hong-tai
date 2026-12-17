@@ -1,5 +1,6 @@
 import { DICTATION_LESSONS } from './dictation_data.js';
 import './particles.js';
+import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail as getCloudUserEmail } from './cloud_state.js';
 /**
  * Tiếng Trung HongTai - Video Dictation & Shadowing Engine (Luyện Nghe Chép Chính Tả & Shadowing Video)
  * Bản quyền thuộc về Tiếng Trung HongTai
@@ -2220,6 +2221,61 @@ function saveLocalCustomVideos(videos) {
   try {
     localStorage.setItem(`custom_video_dictation_${email}`, JSON.stringify(videos));
   } catch (e) { }
+  if (getCloudUserEmail()) {
+    queueCloudAppStateSave('dictation', {
+      completedVideos: getCompletedVideos(),
+      completedPassages: Array.from(getCompletedPassages()),
+      lastPassageId: localStorage.getItem('hsk_passage_last_id_global') || '',
+      customVideos: Array.isArray(videos) ? videos : [],
+      _exactCustomVideos: true,
+      updatedAt: Date.now()
+    }, { immediate: true });
+  }
+}
+
+async function hydrateDictationFromCloud() {
+  const email = getCloudUserEmail();
+  if (!email) return;
+  try {
+    const appState = await fetchCloudAppState(true);
+    const d = appState && appState.dictation;
+    if (!d) {
+      const localVids = getCompletedVideos();
+      const localPass = Array.from(getCompletedPassages());
+      const localCustom = typeof getLocalCustomVideos === 'function' ? getLocalCustomVideos() : [];
+      if (localVids.length || localPass.length || localCustom.length) {
+        queueCloudAppStateSave('dictation', {
+          completedVideos: localVids,
+          completedPassages: localPass,
+          lastPassageId: localStorage.getItem('hsk_passage_last_id_global') || '',
+          customVideos: localCustom,
+          updatedAt: Date.now()
+        });
+      }
+      return;
+    }
+    if (Array.isArray(d.completedVideos)) {
+      localStorage.setItem(`completed_dictation_videos_${email}`, JSON.stringify(d.completedVideos));
+    }
+    if (Array.isArray(d.completedPassages)) {
+      localStorage.setItem('hsk_completed_passages', JSON.stringify(d.completedPassages));
+    }
+    if (d.lastPassageId) {
+      localStorage.setItem('hsk_passage_last_id_global', String(d.lastPassageId));
+    }
+    if (Array.isArray(d.customVideos) && d.customVideos.length > 0) {
+      localStorage.setItem(`custom_video_dictation_${email}`, JSON.stringify(d.customVideos));
+    }
+    if (typeof renderCatalogGrid === 'function') renderCatalogGrid();
+    if (typeof updateWorkspaceCompletedButton === 'function') updateWorkspaceCompletedButton();
+    if (typeof renderPassageGrid === 'function') renderPassageGrid();
+    if (typeof updatePassageResumeBanner === 'function') updatePassageResumeBanner();
+  } catch { }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => { hydrateDictationFromCloud(); }, 180);
+  });
 }
 
 function updateMyVideosBadge() {
@@ -3028,6 +3084,9 @@ async function handleLessonVideoEnded() {
     list.push(currentLesson.id);
     localStorage.setItem(storageKey, JSON.stringify(list));
     updateWorkspaceCompletedButton();
+    if (getCloudUserEmail()) {
+      queueCloudAppStateSave('dictation', { completedVideos: list, updatedAt: Date.now() }, { immediate: true });
+    }
   }
 
   // 2. Tăng studyCount tại chỗ ngay lập tức trên UI (Optimistic Update)
@@ -3092,6 +3151,9 @@ function toggleLessonCompleted(lessonId, event) {
     }).catch(() => {});
   }
   localStorage.setItem(storageKey, JSON.stringify(list));
+  if (getCloudUserEmail()) {
+    queueCloudAppStateSave('dictation', { completedVideos: list, updatedAt: Date.now() }, { immediate: true });
+  }
   renderCatalogGrid();
   updateWorkspaceCompletedButton();
 }
@@ -3971,7 +4033,15 @@ function saveCompletedPassage(passageId) {
   try {
     const set = getCompletedPassages();
     set.add(passageId);
-    localStorage.setItem('hsk_completed_passages', JSON.stringify(Array.from(set)));
+    const arr = Array.from(set);
+    localStorage.setItem('hsk_completed_passages', JSON.stringify(arr));
+    if (getCloudUserEmail()) {
+      queueCloudAppStateSave('dictation', {
+        completedPassages: arr,
+        lastPassageId: String(passageId),
+        updatedAt: Date.now()
+      }, { immediate: true });
+    }
   } catch (e) {}
 }
 

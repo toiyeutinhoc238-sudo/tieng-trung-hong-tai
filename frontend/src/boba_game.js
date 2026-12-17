@@ -501,12 +501,7 @@ class PapaBobaGame {
   // Lưu ở mốc an toàn (đầu ngày, cuối ngày). Thoát giữa ngày → vào lại chơi lại ngày đó.
   // Kết quả mỗi ngày gửi lên tài khoản → bảng xếp hạng giữ thành tích cao nhất.
   async initCloud() {
-    if (!BobaCloud.token()) {
-      this.switchOwner('guest');
-      this.cloud.checked = true;
-      this.renderAccountChip();
-      return;
-    }
+    // Luôn hỏi server (kể cả khi dùng cookie phiên, giống Tạp Hóa & Nông Trại)
     let data;
     try {
       data = await BobaCloud.getProgress();

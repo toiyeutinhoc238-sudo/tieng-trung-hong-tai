@@ -1,6 +1,7 @@
 import './global_sidebar.js';
 import './particles.js';
 import './screen_drawing.js';
+import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail } from './cloud_state.js';
 
 class ReadingPracticeApp {
   constructor() {
@@ -28,10 +29,14 @@ class ReadingPracticeApp {
     // Quiz state
     this.quizAnswers = {};
 
-    // Persistent state
-    this.readArticles = new Set(JSON.parse(localStorage.getItem('reading_completed_articles') || '[]'));
-    this.randomSeenIds = new Set(JSON.parse(localStorage.getItem('reading_random_seen_ids') || '[]'));
-    this.lastArticleId = localStorage.getItem('reading_last_article_id') || '';
+    // Persistent state (scoped per logged-in user or guest)
+    this._storageOwner = getCurrentUserEmail() || 'guest';
+    const readKey = this._storageOwner === 'guest' ? 'reading_completed_articles' : `reading_completed_articles_${this._storageOwner}`;
+    const seenKey = this._storageOwner === 'guest' ? 'reading_random_seen_ids' : `reading_random_seen_ids_${this._storageOwner}`;
+    const lastKey = this._storageOwner === 'guest' ? 'reading_last_article_id' : `reading_last_article_id_${this._storageOwner}`;
+    this.readArticles = new Set(JSON.parse(localStorage.getItem(readKey) || localStorage.getItem('reading_completed_articles') || '[]'));
+    this.randomSeenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || localStorage.getItem('reading_random_seen_ids') || '[]'));
+    this.lastArticleId = localStorage.getItem(lastKey) || localStorage.getItem('reading_last_article_id') || '';
 
     // Vocabulary Dictionary Database (12,000+ words)
     this.vocabDict = {};
@@ -44,10 +49,63 @@ class ReadingPracticeApp {
 
   async init() {
     this.bindDOMEvents();
-    await this.loadArticlesData();
+    await Promise.all([
+      this.loadArticlesData(),
+      this.hydrateFromCloud()
+    ]);
     this.applyURLParams();
     this.renderFilterPills();
     this.applyFilters();
+  }
+
+  async hydrateFromCloud() {
+    const email = getCurrentUserEmail();
+    if (!email) return;
+    this._storageOwner = email;
+    const appState = await fetchCloudAppState(true);
+    if (!appState || !appState.reading) {
+      // First-time cloud upload if user already had local read articles
+      if (this.readArticles.size > 0 || this.randomSeenIds.size > 0 || this.lastArticleId) {
+        this._syncReadingToCloud(false);
+      }
+      return;
+    }
+    const r = appState.reading;
+    if (Array.isArray(r.completedArticles)) {
+      this.readArticles = new Set(r.completedArticles.map(String));
+    }
+    if (Array.isArray(r.randomSeenIds)) {
+      this.randomSeenIds = new Set(r.randomSeenIds.map(String));
+    }
+    if (r.lastArticleId) {
+      this.lastArticleId = String(r.lastArticleId);
+    }
+    this._saveLocalReadingSnapshot();
+  }
+
+  _saveLocalReadingSnapshot() {
+    const owner = getCurrentUserEmail() || 'guest';
+    this._storageOwner = owner;
+    try {
+      const readKey = owner === 'guest' ? 'reading_completed_articles' : `reading_completed_articles_${owner}`;
+      const seenKey = owner === 'guest' ? 'reading_random_seen_ids' : `reading_random_seen_ids_${owner}`;
+      const lastKey = owner === 'guest' ? 'reading_last_article_id' : `reading_last_article_id_${owner}`;
+      localStorage.setItem(readKey, JSON.stringify([...this.readArticles]));
+      localStorage.setItem(seenKey, JSON.stringify([...this.randomSeenIds]));
+      if (this.lastArticleId) localStorage.setItem(lastKey, this.lastArticleId);
+    } catch { }
+  }
+
+  _syncReadingToCloud(exact = true) {
+    if (!getCurrentUserEmail()) return;
+    queueCloudAppStateSave('reading', {
+      completedArticles: [...this.readArticles],
+      randomSeenIds: [...this.randomSeenIds],
+      lastArticleId: this.lastArticleId || '',
+      _exactCompleted: exact,
+      _exactSeen: exact,
+      updatedAt: Date.now()
+    }, { immediate: true });
   }
 
   async loadArticlesData() {
@@ -429,9 +487,8 @@ class ReadingPracticeApp {
   // -------------------------------------------------------------
 
   persistReadArticles() {
-    try {
-      localStorage.setItem('reading_completed_articles', JSON.stringify([...this.readArticles]));
-    } catch (e) { }
+    this._saveLocalReadingSnapshot();
+    this._syncReadingToCloud(true);
     this.updateHeaderStats();
     this.updateMarkDoneButton();
     this.renderArticleDropdown();
@@ -439,9 +496,8 @@ class ReadingPracticeApp {
   }
 
   persistRandomSeen() {
-    try {
-      localStorage.setItem('reading_random_seen_ids', JSON.stringify([...this.randomSeenIds]));
-    } catch (e) { }
+    this._saveLocalReadingSnapshot();
+    this._syncReadingToCloud(true);
   }
 
   openRandomArticle() {
@@ -635,7 +691,7 @@ class ReadingPracticeApp {
     }
     this.currentArticle = article;
     this.lastArticleId = article.id;
-    localStorage.setItem('reading_last_article_id', article.id);
+    this._saveLocalReadingSnapshot();
     if (shouldUpdateUI && this.currentView === 'workspace') {
       this.randomSeenIds.add(article.id);
       this.persistRandomSeen();

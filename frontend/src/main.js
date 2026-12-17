@@ -1,5 +1,12 @@
 // HSK Vocabulary Flashcard - Main Frontend Controller
 import { takePendingStudy, keepPendingStudy } from './pending_study.js';
+import {
+  fetchCloudAppState,
+  queueCloudAppStateSave,
+  flushCloudAppState,
+  clearLocalUserCachesOnLogout,
+  invalidateCloudAppStateCache
+} from './cloud_state.js';
 import { HSK1_STRUCTURED_GRAMMAR } from '../grammar_hsk1.js';
 import { HSK2_STRUCTURED_GRAMMAR } from '../grammar_hsk2.js';
 import { HSK3_STRUCTURED_GRAMMAR } from '../grammar_hsk3.js';
@@ -794,27 +801,55 @@ function processVocabData(rawList) {
     }
   });
 
-  // Merge user/guest progress from localStorage to ensure progress is never lost across login/logout
-  const userKey = currentUser ? (currentUser._id || currentUser.id || currentUser.email || 'user') : 'guest';
-  const userProg = JSON.parse(localStorage.getItem(`user_progress_${userKey}`) || '{}');
-  const guestProg = JSON.parse(localStorage.getItem('guest_progress') || '{}');
-  const mergedProg = { ...guestProg, ...userProg };
+  // Authoritative progress resolution:
+  // - Logged in + fresh from server: Server MongoDB is the SINGLE SOURCE OF TRUTH (never overwritten by stale local/guest cache!).
+  // - Logged in + instant Cache API render: use ONLY this user's own cached progress (never guest_progress).
+  // - Guest: use guest_progress only.
+  const isFromServer = !!(arguments[1] && arguments[1].fromServer);
+  const loggedInEmail = currentUser && currentUser.email ? String(currentUser.email).toLowerCase().trim() : null;
 
-  vocabList = filtered.map(w => {
-    // Dual lookup: check w.id, String(w.id), or w.word to ensure user progress is never lost
-    const state = mergedProg[w.id] || mergedProg[String(w.id)] || (w.word ? mergedProg[w.word] : null);
-    const isMem = state ? !!state.isMemorized : !!w.isMemorized;
-    const isStar = state ? !!state.isStarred : !!w.isStarred;
-    const isWr = state ? !!state.isWrong : !!w.isWrong;
-    const isStd = state ? !!state.isStudied : !!w.isStudied;
-    return {
-      ...w,
-      isMemorized: isMem,
-      isStarred: isStar,
-      isWrong: isWr,
-      isStudied: isStd || isMem || isStar || isWr
-    };
-  });
+  if (loggedInEmail && isFromServer) {
+    const serverSnapshot = {};
+    vocabList = filtered.map(w => {
+      const isMem = !!w.isMemorized;
+      const isStar = !!w.isStarred;
+      const isWr = !!w.isWrong;
+      const isStd = !!w.isStudied || isMem || isStar || isWr;
+      if (isMem || isStar || isWr || isStd) {
+        const entry = { isMemorized: isMem, isStarred: isStar, isWrong: isWr, isStudied: isStd };
+        serverSnapshot[String(w.id)] = entry;
+      }
+      return {
+        ...w,
+        isMemorized: isMem,
+        isStarred: isStar,
+        isWrong: isWr,
+        isStudied: isStd
+      };
+    });
+    try {
+      localStorage.setItem(`user_progress_${loggedInEmail}`, JSON.stringify(serverSnapshot));
+    } catch { }
+  } else {
+    const localProg = loggedInEmail
+      ? JSON.parse(localStorage.getItem(`user_progress_${loggedInEmail}`) || '{}')
+      : JSON.parse(localStorage.getItem('guest_progress') || '{}');
+
+    vocabList = filtered.map(w => {
+      const state = localProg[w.id] || localProg[String(w.id)] || (w.word ? localProg[w.word] : null);
+      const isMem = state ? !!state.isMemorized : !!w.isMemorized;
+      const isStar = state ? !!state.isStarred : !!w.isStarred;
+      const isWr = state ? !!state.isWrong : !!w.isWrong;
+      const isStd = state ? !!state.isStudied : !!w.isStudied;
+      return {
+        ...w,
+        isMemorized: isMem,
+        isStarred: isStar,
+        isWrong: isWr,
+        isStudied: isStd || isMem || isStar || isWr
+      };
+    });
+  }
 
   initCustomLists();
   renderCustomLists();
@@ -825,20 +860,60 @@ function processVocabData(rawList) {
 }
 
 const VOCAB_CACHE_NAME = 'tiengtrung_vocab_cache_v2';
-const VOCAB_CACHE_URL = '/api/vocabulary_cached_v2';
+function getVocabCacheUrl() {
+  const email = currentUser && currentUser.email ? String(currentUser.email).toLowerCase().trim() : 'guest';
+  return `/api/vocabulary_cached_v2?u=${encodeURIComponent(email)}`;
+}
+
+async function syncMainAppStateFromCloud(force = false) {
+  const email = currentUser && currentUser.email ? String(currentUser.email).toLowerCase().trim() : null;
+  if (!email) return;
+  const appState = await fetchCloudAppState(force);
+  if (!appState) return;
+
+  // 1. Hydrate Custom Lists (Sổ tay tự tạo)
+  if (Array.isArray(appState.customLists) && appState.customLists.length > 0) {
+    const merged = Array.from(new Set(['Mặc định', ...appState.customLists.filter(x => typeof x === 'string' && x.trim())]));
+    customLists = merged;
+    try { localStorage.setItem(`custom_lists_${email}`, JSON.stringify(customLists)); } catch { }
+    initCustomLists();
+    renderCustomLists();
+    if (typeof renderHubCustomNotebooks === 'function') renderHubCustomNotebooks();
+  }
+
+  // 2. Hydrate HSK Exam Progress (v2 & v3)
+  if (appState.examProgress && typeof appState.examProgress === 'object') {
+    if (appState.examProgress.v3 && typeof appState.examProgress.v3 === 'object') {
+      try { localStorage.setItem(`hsk_exam_progress_${email}`, JSON.stringify(appState.examProgress.v3)); } catch { }
+    }
+    if (appState.examProgress.v2 && typeof appState.examProgress.v2 === 'object') {
+      try { localStorage.setItem(`hsk_exam_progress_v2_${email}`, JSON.stringify(appState.examProgress.v2)); } catch { }
+    }
+  }
+
+  // 3. Hydrate Roadmap Quiz Stars
+  if (appState.quizStars && typeof appState.quizStars === 'object') {
+    for (const [starKey, stars] of Object.entries(appState.quizStars)) {
+      if (starKey && starKey.startsWith('quiz_stars_')) {
+        try { localStorage.setItem(starKey, String(Number(stars) || 0)); } catch { }
+      }
+    }
+  }
+}
 
 async function fetchVocabulary() {
   let hasRenderedFromCache = false;
+  const cacheUrl = getVocabCacheUrl();
 
-  // Stale-While-Revalidate: Instant render from Cache API if available (~20ms)
+  // Stale-While-Revalidate: Instant render from user-scoped Cache API if available (~20ms)
   if (typeof window !== 'undefined' && 'caches' in window) {
     try {
       const cache = await caches.open(VOCAB_CACHE_NAME);
-      const cachedResponse = await cache.match(VOCAB_CACHE_URL);
+      const cachedResponse = await cache.match(cacheUrl);
       if (cachedResponse) {
         const cachedData = await cachedResponse.json();
         if (Array.isArray(cachedData) && cachedData.length > 0) {
-          processVocabData(cachedData);
+          processVocabData(cachedData, { fromServer: false });
           hasRenderedFromCache = true;
           loadInitialStats();
           startStudyTimer();
@@ -852,18 +927,20 @@ async function fetchVocabulary() {
   try {
     const response = await fetch(API_BASE_URL + '/api/vocabulary', {
       headers: getAuthHeaders(),
-      credentials: 'include'
+      credentials: 'include',
+      cache: 'no-store'
     });
     if (!response.ok) throw new Error('Không thể tải từ vựng từ API');
     const freshData = await response.json();
 
-    processVocabData(freshData);
+    processVocabData(freshData, { fromServer: true });
+    syncMainAppStateFromCloud(false).catch(() => {});
 
-    // Save to Cache API for next instant load
+    // Save to user-scoped Cache API for next instant load
     if (typeof window !== 'undefined' && 'caches' in window && Array.isArray(freshData) && freshData.length > 0) {
       try {
         const cache = await caches.open(VOCAB_CACHE_NAME);
-        await cache.put(VOCAB_CACHE_URL, new Response(JSON.stringify(freshData), {
+        await cache.put(cacheUrl, new Response(JSON.stringify(freshData), {
           headers: { 'Content-Type': 'application/json' }
         }));
       } catch (cacheErr) {
@@ -4609,6 +4686,13 @@ async function handleCredentialResponse(response) {
 
     localStorage.setItem('user', JSON.stringify(currentUser));
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    localStorage.setItem('hongtai_user', JSON.stringify(currentUser));
+    localStorage.setItem('hongtai_current_user', JSON.stringify(currentUser));
+
+    invalidateCloudAppStateCache();
+    if ('caches' in window) {
+      try { await caches.delete(VOCAB_CACHE_NAME); } catch { }
+    }
 
     renderUserProfile();
     if (typeof window.initUserSessionTracking === 'function') {
@@ -4623,9 +4707,10 @@ async function handleCredentialResponse(response) {
       window.migrateGuestChatHistory();
     }
 
-    // Re-fetch vocabulary and reload user statistics
+    // Re-fetch authoritative cloud vocabulary, stats & appState
     try {
       await fetchVocabulary();
+      await syncMainAppStateFromCloud(true);
     } catch (ve) {
       console.warn('Fetch vocab after login:', ve);
     }
@@ -4663,6 +4748,14 @@ window.addEventListener('hongtai-auth-success', (e) => {
 export async function handleLogout(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
+  // Flush pending cloud appState & study time BEFORE revoking session
+  try {
+    await flushCloudAppState({ keepalive: true });
+    if (typeof syncStudyTimeToServer === 'function') {
+      await syncStudyTimeToServer();
+    }
+  } catch { }
+
   try {
     await fetch(API_BASE_URL + '/api/auth/logout', {
       method: 'POST',
@@ -4674,12 +4767,7 @@ export async function handleLogout(e) {
   }
 
   currentUser = null;
-  localStorage.removeItem('user');
-  localStorage.removeItem('currentUser');
-  localStorage.removeItem('hongtai_user');
-  localStorage.removeItem('hongtai_current_user');
-  localStorage.removeItem('session_token');
-  sessionStorage.removeItem('user');
+  await clearLocalUserCachesOnLogout();
 
   const userDropdownToggle = document.querySelector('.user-dropdown');
   if (userDropdownToggle) {
@@ -4697,12 +4785,14 @@ export async function handleLogout(e) {
   renderUserProfile();
   showToast('Đã đăng xuất thành công.');
 
-  // Reset guest stats in-memory
+  // Reset in-memory state cleanly for guest mode
   guestStudyTime = 0;
   guestStreak = 0;
   guestLastActive = '';
+  customLists = ['Mặc định'];
+  activeCustomList = 'Mặc định';
 
-  // Re-fetch vocabulary to load guest state
+  // Re-fetch vocabulary to load clean guest state
   try {
     await fetchVocabulary();
   } catch (ve) { }
@@ -7017,9 +7107,14 @@ function submitExam(isAuto = false) {
     percentage: percentage,
     timeSpent: timeSpentStr,
     status: status,
-    date: new Date().toISOString()
+    date: new Date().toISOString(),
+    updatedAt: Date.now()
   };
   localStorage.setItem(progressKey, JSON.stringify(examProgress));
+  if (currentUser && currentUser.email) {
+    const verKey = activeHskVersion === '2.0' ? 'v2' : 'v3';
+    queueCloudAppStateSave('examProgress', { [verKey]: examProgress }, { immediate: true });
+  }
 
   renderExamResults(correctCount, totalCount, percentage, timeSpentStr, status);
 
@@ -7362,6 +7457,9 @@ function deleteCustomList(name) {
     customLists = customLists.filter(l => l !== name);
     const userKey = currentUser ? currentUser.email : 'guest';
     localStorage.setItem(`custom_lists_${userKey}`, JSON.stringify(customLists));
+    if (currentUser && currentUser.email) {
+      queueCloudAppStateSave('customLists', customLists, { exact: true, immediate: true });
+    }
 
     vocabList = vocabList.filter(w => !(w.isCustom && w.category === name));
 
@@ -14037,6 +14135,9 @@ window.submitCreateCustomNotebook = async function () {
   customLists.push(name);
   const userKey = currentUser ? currentUser.email : 'guest';
   localStorage.setItem(`custom_lists_${userKey}`, JSON.stringify(customLists));
+  if (currentUser && currentUser.email) {
+    queueCloudAppStateSave('customLists', customLists, { exact: true, immediate: true });
+  }
 
   // 2. Clone selected words with isCustom: true and category: name
   const createdWords = [];
@@ -14064,10 +14165,12 @@ window.submitCreateCustomNotebook = async function () {
     vocabList.push(clone);
   });
 
-  // Save custom words to localStorage
-  const guestCustom = JSON.parse(localStorage.getItem('guest_custom_words') || '[]');
-  guestCustom.push(...createdWords);
-  localStorage.setItem('guest_custom_words', JSON.stringify(guestCustom));
+  // Save custom words to localStorage only for guest (logged-in accounts persist directly to MongoDB)
+  if (!currentUser) {
+    const guestCustom = JSON.parse(localStorage.getItem('guest_custom_words') || '[]');
+    guestCustom.push(...createdWords);
+    localStorage.setItem('guest_custom_words', JSON.stringify(guestCustom));
+  }
 
   // Sync to database if user is logged in
   if (currentUser) {
@@ -14113,15 +14216,29 @@ window.deleteCustomNotebook = function (name) {
   if (name === 'Mặc định') return;
   if (!confirm(`Bạn có chắc chắn muốn xóa sổ tay "${name}"? Các từ vựng trong sổ tay này sẽ bị xóa khỏi danh sách cá nhân.`)) return;
 
+  const wordsToDelete = vocabList.filter(w => w.isCustom && w.category === name);
+  if (currentUser && currentUser.email && wordsToDelete.length > 0) {
+    Promise.all(wordsToDelete.map(w =>
+      fetch(API_BASE_URL + '/api/vocabulary/' + encodeURIComponent(w.id), {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      }).catch(() => {})
+    ));
+  }
+
   vocabList = vocabList.filter(w => !(w.isCustom && w.category === name));
   customLists = customLists.filter(l => l !== name);
 
   const userKey = currentUser ? currentUser.email : 'guest';
   localStorage.setItem(`custom_lists_${userKey}`, JSON.stringify(customLists));
-
-  const guestCustom = JSON.parse(localStorage.getItem('guest_custom_words') || '[]');
-  const filteredGuest = guestCustom.filter(w => w.category !== name);
-  localStorage.setItem('guest_custom_words', JSON.stringify(filteredGuest));
+  if (currentUser && currentUser.email) {
+    queueCloudAppStateSave('customLists', customLists, { exact: true, immediate: true });
+  } else {
+    const guestCustom = JSON.parse(localStorage.getItem('guest_custom_words') || '[]');
+    const filteredGuest = guestCustom.filter(w => w.category !== name);
+    localStorage.setItem('guest_custom_words', JSON.stringify(filteredGuest));
+  }
 
   renderHubCustomNotebooks();
   showTopicsView();

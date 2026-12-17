@@ -333,7 +333,9 @@ if (window.pdfjsLib) {
   async function loadBooksCatalog() {
     try {
       const res = await fetch(`${API_BASE}/api/books`, {
-        headers: getAuthHeaders()
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        cache: 'no-store'
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.books)) {
@@ -1253,6 +1255,7 @@ if (window.pdfjsLib) {
           'Content-Type': 'application/json',
           ...getAuthHeaders()
         },
+        credentials: 'include',
         body: JSON.stringify({ page, totalPages: total })
       });
     } catch (e) {
@@ -1260,9 +1263,19 @@ if (window.pdfjsLib) {
     }
   }
 
+  function getLocalProgressKey(bookId) {
+    try {
+      const u = JSON.parse(localStorage.getItem('user') || localStorage.getItem('currentUser') || sessionStorage.getItem('user') || 'null');
+      const owner = u && u.email ? String(u.email).toLowerCase().trim() : 'guest';
+      return `hongtai_book_progress_${owner}_${bookId}`;
+    } catch {
+      return `hongtai_book_progress_guest_${bookId}`;
+    }
+  }
+
   function getLocalProgress(bookId) {
     try {
-      const data = localStorage.getItem(`hongtai_book_progress_${bookId}`);
+      const data = localStorage.getItem(getLocalProgressKey(bookId));
       return data ? JSON.parse(data) : null;
     } catch (e) {
       return null;
@@ -1271,7 +1284,7 @@ if (window.pdfjsLib) {
 
   function saveLocalProgress(bookId, data) {
     try {
-      localStorage.setItem(`hongtai_book_progress_${bookId}`, JSON.stringify(data));
+      localStorage.setItem(getLocalProgressKey(bookId), JSON.stringify(data));
     } catch (e) { }
   }
 
@@ -1279,7 +1292,8 @@ if (window.pdfjsLib) {
   async function fetchBookComments(bookId) {
     try {
       const res = await fetch(`${API_BASE}/api/books/${bookId}/comments`, {
-        headers: getAuthHeaders()
+        headers: getAuthHeaders(),
+        credentials: 'include'
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.comments)) {
@@ -1371,6 +1385,7 @@ if (window.pdfjsLib) {
           'Content-Type': 'application/json',
           ...getAuthHeaders()
         },
+        credentials: 'include',
         body: JSON.stringify({
           page: currentPageNum,
           content
@@ -1397,7 +1412,8 @@ if (window.pdfjsLib) {
   async function fetchBookNotes(bookId) {
     try {
       const res = await fetch(`${API_BASE}/api/books/${bookId}/notes`, {
-        headers: getAuthHeaders()
+        headers: getAuthHeaders(),
+        credentials: 'include'
       });
       const data = await res.json();
       if (data.success && Array.isArray(data.notes)) {
@@ -1472,6 +1488,7 @@ if (window.pdfjsLib) {
           'Content-Type': 'application/json',
           ...getAuthHeaders()
         },
+        credentials: 'include',
         body: JSON.stringify({
           page: currentPageNum,
           content,
@@ -1500,7 +1517,8 @@ if (window.pdfjsLib) {
     try {
       const res = await fetch(`${API_BASE}/api/books/${currentBook.id}/notes/${noteId}`, {
         method: 'DELETE',
-        headers: getAuthHeaders()
+        headers: getAuthHeaders(),
+        credentials: 'include'
       });
       const data = await res.json();
       if (data.success) {
@@ -1552,9 +1570,16 @@ if (window.pdfjsLib) {
   function getAuthHeaders() {
     const headers = {};
     try {
-      const user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
-      if (user && user.token) {
-        headers['Authorization'] = `Bearer ${user.token}`;
+      const token = localStorage.getItem('session_token');
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+        headers['x-session-token'] = token;
+      } else {
+        const user = JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
+        if (user && user.token) {
+          headers['Authorization'] = `Bearer ${user.token}`;
+          headers['x-session-token'] = user.token;
+        }
       }
     } catch (e) { }
 

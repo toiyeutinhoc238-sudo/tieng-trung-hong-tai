@@ -933,7 +933,7 @@
   </style>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-MBqKVXfT.js"></script>
+  <script type="module" crossorigin src="/assets/global_sidebar-BVN2NJ9Z.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/global_sidebar-BBAW7wqm.css">
 </head>
 
@@ -1253,13 +1253,15 @@
         } catch (e) {}
       });
 
-      try {
-        const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
-        if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
-        if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
-        if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
-        localStorage.setItem('guest_progress', JSON.stringify(guestData));
-      } catch (e) {}
+      if (!userKeys || userKeys.length === 0) {
+        try {
+          const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
+          if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
+          if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
+          if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
+          localStorage.setItem('guest_progress', JSON.stringify(guestData));
+        } catch (e) {}
+      }
 
       // Notify parent/opener
       const payload = {

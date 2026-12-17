@@ -40,7 +40,7 @@ import * as XLSX from 'xlsx';
 import { processYouTubeVideo } from './services/youtube_transcriber.js';
 import { registerArenaRoutes } from './services/arena.js';
 import { createMongoGuard } from './services/mongo_guard.js';
-import { mergeSnapshot, mergeStats, buildUserUpdate } from './services/user_store.js';
+import { mergeSnapshot, mergeStats, mergeAppState, buildUserUpdate } from './services/user_store.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Resend } from 'resend';
 
@@ -207,6 +207,8 @@ const userSchema = new mongoose.Schema({
   restaurantGame: { type: Object, default: null },
   // Game thi đấu: arena[game][level] = { best, runs } (xem services/arena.js)
   arena: { type: Object, default: null },
+  // Trạng thái học tập đồng bộ đa thiết bị (đọc bài, sắp xếp câu, chép chính tả, sổ tay tự tạo, điểm thi thử, sao quiz, sách PDF)
+  appState: { type: Object, default: {} },
   // VIP Membership Fields
   isVip: { type: Boolean, default: false },
   vipStatus: { type: String, default: 'normal' }, // 'normal', 'vip', 'expired'
@@ -219,7 +221,7 @@ const User = mongoose.model('User', userSchema);
 const sessionSchema = new mongoose.Schema({
   _id: String, // sessionToken
   email: String,
-  createdAt: { type: Date, default: Date.now, expires: '7d' }
+  createdAt: { type: Date, default: Date.now, expires: '180d' }
 });
 const Session = mongoose.model('Session', sessionSchema);
 
@@ -263,6 +265,19 @@ const dictationLessonSchema = new mongoose.Schema({
   completedUsers: { type: [String], default: [] }
 }, { timestamps: true });
 const DictationLesson = mongoose.model('DictationLesson', dictationLessonSchema);
+
+const bookCommentSchema = new mongoose.Schema({
+  _id: String,
+  bookId: { type: String, index: true },
+  page: { type: Number, default: 1 },
+  content: String,
+  authorEmail: String,
+  authorName: String,
+  authorPicture: String,
+  authorRole: { type: String, default: 'user' },
+  createdAt: { type: Date, default: Date.now }
+});
+const BookComment = mongoose.model('BookComment', bookCommentSchema);
 
 // In-memory Cache for User Data, Sessions, and Stats
 let cachedUserData = null;
@@ -520,6 +535,7 @@ async function readUserData(forceRefresh = false) {
             stationeryGame: u.stationeryGame || null,
             restaurantGame: u.restaurantGame || null,
             arena: u.arena || null,
+            appState: (u.appState && typeof u.appState === 'object') ? u.appState : {},
             isVip: !!u.isVip,
             vipStatus: u.vipStatus || (u.isVip ? 'vip' : 'normal'),
             vipActivatedAt: u.vipActivatedAt || null,
@@ -690,6 +706,10 @@ async function processMongoPersistenceQueue() {
             if (updateDoc.stats) {
               updateDoc.stats = mergeStats(saved.stats, updateDoc.stats);
               data.users[email].stats = updateDoc.stats;
+            }
+            if (updateDoc.appState) {
+              updateDoc.appState = mergeAppState(saved.appState, updateDoc.appState);
+              data.users[email].appState = updateDoc.appState;
             }
           }
           await User.updateOne({ _id: email }, { $set: updateDoc }, { upsert: true });
@@ -1067,6 +1087,9 @@ app.post('/api/auth/google', async (req, res) => {
       }
     };
     userData.sessions[sessionToken] = email;
+    if (mongoose.connection.readyState === 1) {
+      await Session.updateOne({ _id: sessionToken }, { $set: { email, createdAt: new Date() } }, { upsert: true }).catch(() => {});
+    }
     await writeUserData(userData, email, sessionToken);
 
     // Set persistent session cookie (10 years)
@@ -1148,6 +1171,9 @@ app.post('/api/auth/logout', async (req, res) => {
     getSessionCookie(req);
   if (token) {
     activeSessions.delete(token);
+    if (mongoose.connection.readyState === 1) {
+      await Session.deleteOne({ _id: token }).catch(() => {});
+    }
     try {
       const userData = await readUserData();
       if (userData.sessions && userData.sessions[token]) {
@@ -2346,6 +2372,119 @@ app.post('/api/user/stats/sync', async (req, res) => {
   } catch (err) {
     console.error("POST /api/user/stats/sync error:", err);
     return res.status(500).json({ error: "Failed to sync stats", detail: err.message });
+  }
+});
+
+// =========================================================================
+// UNIFIED USER APP-STATE CLOUD SYNC (Cross-Device & Logout/Login Safe)
+// =========================================================================
+async function loadUserAppState(email) {
+  let mongoState = null;
+  if (mongoose.connection.readyState === 1) {
+    try {
+      const doc = await User.findById(email, { appState: 1 }).lean();
+      if (doc && doc.appState && typeof doc.appState === 'object') {
+        mongoState = doc.appState;
+      }
+    } catch (e) {
+      console.warn('[appState] Mongo read fallback:', e.message);
+    }
+  }
+  const userData = (await readUserData()) || {};
+  const cacheState = (userData.users && userData.users[email] && userData.users[email].appState) || {};
+  const merged = mongoState ? mergeAppState(mongoState, cacheState) : cacheState;
+  if (userData.users && userData.users[email]) {
+    userData.users[email].appState = merged;
+  }
+  return merged;
+}
+
+async function saveUserAppState(email, patch, options = {}) {
+  const userData = (await readUserData()) || {};
+  if (!userData.users) userData.users = {};
+  if (!userData.users[email]) {
+    userData.users[email] = {
+      name: email.split('@')[0],
+      picture: '',
+      role: isSuperAdmin(email) ? 'super_admin' : (email.includes('hongtai') ? 'admin' : 'user'),
+      lastSeenTime: new Date(),
+      stats: { streak: 0, studyTime: 0, lastActiveDate: '', dailyHistory: {} },
+      appState: {}
+    };
+  }
+
+  let baseState = userData.users[email].appState || {};
+  if (mongoose.connection.readyState === 1) {
+    try {
+      const doc = await User.findById(email, { appState: 1 }).lean();
+      if (doc && doc.appState && typeof doc.appState === 'object') {
+        baseState = mergeAppState(doc.appState, baseState);
+      }
+    } catch (e) { }
+  }
+
+  const nextState = mergeAppState(baseState, patch, options);
+  userData.users[email].appState = nextState;
+  markUserTouched(email);
+
+  let wroteMongo = false;
+  if (mongoose.connection.readyState === 1) {
+    try {
+      const r = await User.updateOne({ _id: email }, { $set: { appState: nextState, lastSeenTime: new Date() } }, { upsert: true });
+      wroteMongo = r.acknowledged;
+    } catch (e) {
+      console.warn('[appState] Direct Mongo write warn:', e.message);
+    }
+  }
+  if (wroteMongo) {
+    scheduleDiskWrite();
+  } else {
+    await writeUserData(userData, email);
+  }
+  return nextState;
+}
+
+// GET /api/user/app-state - Tải toàn bộ trạng thái học tập của tài khoản từ MongoDB
+app.get('/api/user/app-state', async (req, res) => {
+  try {
+    const email = getLoggedInUserEmail(req);
+    if (!email) return res.status(401).json({ success: false, error: 'Unauthorized' });
+    const appState = await loadUserAppState(email);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ success: true, email, appState });
+  } catch (err) {
+    console.error('GET /api/user/app-state error:', err);
+    return res.status(500).json({ success: false, error: 'Không tải được dữ liệu đồng bộ.' });
+  }
+});
+
+// POST /api/user/app-state - Lưu & gộp từng phần trạng thái học tập lên MongoDB ngay lập tức
+app.post('/api/user/app-state', async (req, res) => {
+  try {
+    const email = getLoggedInUserEmail(req);
+    if (!email) return res.status(401).json({ success: false, error: 'Unauthorized' });
+    const body = req.body || {};
+    let patch = {};
+    const options = {};
+    if (body.section && typeof body.section === 'string') {
+      patch[body.section] = body.data;
+      if (body.exact === true) {
+        options.exactSections = [body.section];
+        if (body.section === 'customLists') options.exactCustomLists = true;
+      }
+    } else if (body.patch && typeof body.patch === 'object') {
+      patch = body.patch;
+      if (Array.isArray(body.exactSections)) options.exactSections = body.exactSections;
+      if (body.exactCustomLists) options.exactCustomLists = true;
+    } else {
+      return res.status(400).json({ success: false, error: 'Thiếu dữ liệu đồng bộ.' });
+    }
+
+    const appState = await saveUserAppState(email, patch, options);
+    return res.json({ success: true, appState });
+  } catch (err) {
+    console.error('POST /api/user/app-state error:', err);
+    return res.status(500).json({ success: false, error: 'Không lưu được dữ liệu đồng bộ.' });
   }
 });
 
@@ -5974,24 +6113,75 @@ function resolveBookPdfPath(book) {
   return candidatePaths.find(p => p && existsSync(p)) || null;
 }
 
+async function getUserBookCloudData(req) {
+  const email = getLoggedInUserEmail(req);
+  if (!email) return { email: null, bookProgress: {}, bookNotes: {} };
+  const appState = await loadUserAppState(email);
+  return {
+    email,
+    bookProgress: (appState && appState.bookProgress && typeof appState.bookProgress === 'object') ? appState.bookProgress : {},
+    bookNotes: (appState && appState.bookNotes && typeof appState.bookNotes === 'object') ? appState.bookNotes : {}
+  };
+}
+
+async function getBookCommentsList(bookId = null) {
+  const interactions = await readBookInteractions();
+  let diskList = interactions.comments || [];
+  if (bookId) diskList = diskList.filter(c => c.bookId === bookId);
+
+  if (mongoose.connection.readyState === 1) {
+    try {
+      const query = bookId ? { bookId } : {};
+      const mongoDocs = await BookComment.find(query).lean();
+      const map = new Map();
+      diskList.forEach(c => { if (c && c.id) map.set(c.id, c); });
+      mongoDocs.forEach(d => {
+        map.set(d._id, {
+          id: d._id,
+          bookId: d.bookId,
+          page: d.page,
+          content: d.content,
+          authorEmail: d.authorEmail,
+          authorName: d.authorName,
+          authorPicture: d.authorPicture,
+          authorRole: d.authorRole,
+          createdAt: d.createdAt
+        });
+      });
+      return Array.from(map.values());
+    } catch (e) {
+      console.warn('[BookComment] Mongo read fallback:', e.message);
+    }
+  }
+  return diskList;
+}
+
 // GET /api/books - Danh sách toàn bộ sách kèm thống kê tương tác & tiến độ đọc
 app.get('/api/books', async (req, res) => {
   try {
     const catalog = await readBooksCatalog();
     const interactions = await readBookInteractions();
     const userKey = resolveUserIdentifier(req);
-    const userProgressMap = interactions.reading_progress[userKey] || {};
+    const { email, bookProgress: cloudProg, bookNotes: cloudNotes } = await getUserBookCloudData(req);
+    const diskProg = interactions.reading_progress[userKey] || {};
+    const userProgressMap = email ? { ...diskProg, ...cloudProg } : diskProg;
 
     // Group comments count by bookId
+    const allComments = await getBookCommentsList(null);
     const commentsCountByBook = {};
-    (interactions.comments || []).forEach(c => {
+    allComments.forEach(c => {
       commentsCountByBook[c.bookId] = (commentsCountByBook[c.bookId] || 0) + 1;
     });
 
     // Group notes count by bookId for this user
     const notesCountByBook = {};
+    if (email) {
+      for (const [bid, arr] of Object.entries(cloudNotes)) {
+        if (Array.isArray(arr)) notesCountByBook[bid] = arr.length;
+      }
+    }
     (interactions.notes || []).forEach(n => {
-      if (n.userKey === userKey) {
+      if (n.userKey === userKey && !(email && Array.isArray(cloudNotes[n.bookId]))) {
         notesCountByBook[n.bookId] = (notesCountByBook[n.bookId] || 0) + 1;
       }
     });
@@ -6027,9 +6217,12 @@ app.get('/api/books/:id', async (req, res) => {
 
     const interactions = await readBookInteractions();
     const userKey = resolveUserIdentifier(req);
-    const userProgress = (interactions.reading_progress[userKey] && interactions.reading_progress[userKey][id]) || null;
-    const bookComments = (interactions.comments || []).filter(c => c.bookId === id);
-    const userNotes = (interactions.notes || []).filter(n => n.bookId === id && n.userKey === userKey);
+    const { email, bookProgress: cloudProg, bookNotes: cloudNotes } = await getUserBookCloudData(req);
+    const userProgress = (email && cloudProg[id]) || (interactions.reading_progress[userKey] && interactions.reading_progress[userKey][id]) || null;
+    const bookComments = await getBookCommentsList(id);
+    const userNotes = (email && Array.isArray(cloudNotes[id]))
+      ? cloudNotes[id]
+      : (interactions.notes || []).filter(n => n.bookId === id && n.userKey === userKey);
 
     res.json({
       success: true,
@@ -6159,15 +6352,16 @@ app.get('/api/books/:id/progress', async (req, res) => {
   try {
     const { id } = req.params;
     const userKey = resolveUserIdentifier(req);
+    const { email, bookProgress: cloudProg } = await getUserBookCloudData(req);
     const interactions = await readBookInteractions();
-    const progress = (interactions.reading_progress[userKey] && interactions.reading_progress[userKey][id]) || null;
+    const progress = (email && cloudProg[id]) || (interactions.reading_progress[userKey] && interactions.reading_progress[userKey][id]) || null;
     res.json({ success: true, progress });
   } catch (err) {
     res.status(500).json({ error: 'Lỗi lấy tiến độ đọc sách.' });
   }
 });
 
-// POST /api/books/:id/progress - Lưu trang đang đọc
+// POST /api/books/:id/progress - Lưu trang đang đọc (MongoDB cho tài khoản đã đăng nhập)
 app.post('/api/books/:id/progress', async (req, res) => {
   try {
     const { id } = req.params;
@@ -6176,6 +6370,7 @@ app.post('/api/books/:id/progress', async (req, res) => {
       return res.status(400).json({ error: 'Số trang không hợp lệ.' });
     }
 
+    const email = getLoggedInUserEmail(req);
     const userKey = resolveUserIdentifier(req);
     const interactions = await readBookInteractions();
     if (!interactions.reading_progress[userKey]) {
@@ -6187,9 +6382,12 @@ app.post('/api/books/:id/progress', async (req, res) => {
       lastPage: Number(page),
       totalPages: Number(totalPages) || interactions.reading_progress[userKey][id]?.totalPages || 1,
       percentage: totalPages ? Math.min(100, Math.round((Number(page) / Number(totalPages)) * 100)) : 0,
-      updatedAt: new Date()
+      updatedAt: new Date().toISOString()
     };
 
+    if (email) {
+      await saveUserAppState(email, { bookProgress: { [id]: progressRecord } });
+    }
     interactions.reading_progress[userKey][id] = progressRecord;
     await writeBookInteractions(interactions);
 
@@ -6205,8 +6403,7 @@ app.get('/api/books/:id/comments', async (req, res) => {
   try {
     const { id } = req.params;
     const { page } = req.query;
-    const interactions = await readBookInteractions();
-    let comments = (interactions.comments || []).filter(c => c.bookId === id);
+    let comments = await getBookCommentsList(id);
 
     if (page) {
       comments = comments.filter(c => Number(c.page) === Number(page));
@@ -6256,6 +6453,14 @@ app.post('/api/books/:id/comments', async (req, res) => {
       createdAt: new Date()
     };
 
+    if (mongoose.connection.readyState === 1) {
+      await BookComment.updateOne(
+        { _id: newComment.id },
+        { $set: { ...newComment, _id: newComment.id } },
+        { upsert: true }
+      ).catch(() => {});
+    }
+
     const interactions = await readBookInteractions();
     interactions.comments.push(newComment);
     await writeBookInteractions(interactions);
@@ -6275,8 +6480,8 @@ app.delete('/api/books/:id/comments/:commentId', async (req, res) => {
     const userData = await readUserData();
     const isAdmin = isUserAdmin(currentEmail, userData);
 
-    const interactions = await readBookInteractions();
-    const comment = interactions.comments.find(c => c.id === commentId && c.bookId === id);
+    const allComments = await getBookCommentsList(id);
+    const comment = allComments.find(c => c.id === commentId && c.bookId === id);
     if (!comment) {
       return res.status(404).json({ error: 'Không tìm thấy bình luận.' });
     }
@@ -6285,6 +6490,10 @@ app.delete('/api/books/:id/comments/:commentId', async (req, res) => {
       return res.status(403).json({ error: 'Bạn không có quyền xóa bình luận này.' });
     }
 
+    if (mongoose.connection.readyState === 1) {
+      await BookComment.deleteOne({ _id: commentId }).catch(() => {});
+    }
+    const interactions = await readBookInteractions();
     interactions.comments = interactions.comments.filter(c => c.id !== commentId);
     await writeBookInteractions(interactions);
 
@@ -6300,10 +6509,13 @@ app.get('/api/books/:id/notes', async (req, res) => {
   try {
     const { id } = req.params;
     const userKey = resolveUserIdentifier(req);
+    const { email, bookNotes: cloudNotes } = await getUserBookCloudData(req);
     const interactions = await readBookInteractions();
-    const notes = (interactions.notes || [])
-      .filter(n => n.bookId === id && n.userKey === userKey)
-      .sort((a, b) => Number(a.page) - Number(b.page) || new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+    const diskNotes = (interactions.notes || []).filter(n => n.bookId === id && n.userKey === userKey);
+    const notes = (email && Array.isArray(cloudNotes[id]))
+      ? [...cloudNotes[id]]
+      : diskNotes;
+    notes.sort((a, b) => Number(a.page) - Number(b.page) || new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
 
     res.json({ success: true, notes, total: notes.length });
   } catch (err) {
@@ -6321,38 +6533,62 @@ app.post('/api/books/:id/notes', async (req, res) => {
       return res.status(400).json({ error: 'Nội dung ghi chú không được để trống.' });
     }
 
+    const email = getLoggedInUserEmail(req);
     const userKey = resolveUserIdentifier(req);
     const interactions = await readBookInteractions();
 
     let noteRecord;
-    if (noteId) {
-      // Update existing note
-      const idx = interactions.notes.findIndex(n => n.id === noteId && n.userKey === userKey && n.bookId === id);
-      if (idx !== -1) {
-        interactions.notes[idx].page = Number(page) || interactions.notes[idx].page;
-        interactions.notes[idx].content = content.trim();
-        interactions.notes[idx].color = color;
-        interactions.notes[idx].updatedAt = new Date();
-        noteRecord = interactions.notes[idx];
+    if (email) {
+      const { bookNotes: cloudNotes } = await getUserBookCloudData(req);
+      const list = Array.isArray(cloudNotes[id]) ? [...cloudNotes[id]] : [];
+      if (noteId) {
+        const idx = list.findIndex(n => n.id === noteId);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], page: Number(page) || list[idx].page, content: content.trim(), color, updatedAt: new Date().toISOString() };
+          noteRecord = list[idx];
+        }
       }
+      if (!noteRecord) {
+        noteRecord = {
+          id: 'note_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+          bookId: id,
+          userKey,
+          page: Number(page) || 1,
+          content: content.trim(),
+          color: color || '#fef08a',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        list.push(noteRecord);
+      }
+      await saveUserAppState(email, { bookNotes: { [id]: list } });
+    } else {
+      if (noteId) {
+        const idx = interactions.notes.findIndex(n => n.id === noteId && n.userKey === userKey && n.bookId === id);
+        if (idx !== -1) {
+          interactions.notes[idx].page = Number(page) || interactions.notes[idx].page;
+          interactions.notes[idx].content = content.trim();
+          interactions.notes[idx].color = color;
+          interactions.notes[idx].updatedAt = new Date();
+          noteRecord = interactions.notes[idx];
+        }
+      }
+      if (!noteRecord) {
+        noteRecord = {
+          id: 'note_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+          bookId: id,
+          userKey,
+          page: Number(page) || 1,
+          content: content.trim(),
+          color: color || '#fef08a',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+        interactions.notes.push(noteRecord);
+      }
+      await writeBookInteractions(interactions);
     }
 
-    if (!noteRecord) {
-      // Create new note
-      noteRecord = {
-        id: 'note_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-        bookId: id,
-        userKey,
-        page: Number(page) || 1,
-        content: content.trim(),
-        color: color || '#fef08a',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-      interactions.notes.push(noteRecord);
-    }
-
-    await writeBookInteractions(interactions);
     res.json({ success: true, note: noteRecord });
   } catch (err) {
     console.error('Error saving book note:', err);
@@ -6364,15 +6600,18 @@ app.post('/api/books/:id/notes', async (req, res) => {
 app.delete('/api/books/:id/notes/:noteId', async (req, res) => {
   try {
     const { id, noteId } = req.params;
+    const email = getLoggedInUserEmail(req);
     const userKey = resolveUserIdentifier(req);
-    const interactions = await readBookInteractions();
 
-    const note = interactions.notes.find(n => n.id === noteId && n.bookId === id && n.userKey === userKey);
-    if (!note) {
-      return res.status(404).json({ error: 'Không tìm thấy ghi chú cá nhân.' });
+    if (email) {
+      const { bookNotes: cloudNotes } = await getUserBookCloudData(req);
+      const list = Array.isArray(cloudNotes[id]) ? cloudNotes[id] : [];
+      const nextList = list.filter(n => n.id !== noteId);
+      await saveUserAppState(email, { bookNotes: { [id]: nextList } });
     }
 
-    interactions.notes = interactions.notes.filter(n => n.id !== noteId);
+    const interactions = await readBookInteractions();
+    interactions.notes = interactions.notes.filter(n => !(n.id === noteId && n.bookId === id && n.userKey === userKey));
     await writeBookInteractions(interactions);
 
     res.json({ success: true, message: 'Đã xóa ghi chú thành công.' });

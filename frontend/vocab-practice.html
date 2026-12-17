@@ -1250,13 +1250,15 @@
         } catch (e) {}
       });
 
-      try {
-        const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
-        if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
-        if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
-        if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
-        localStorage.setItem('guest_progress', JSON.stringify(guestData));
-      } catch (e) {}
+      if (!userKeys || userKeys.length === 0) {
+        try {
+          const guestData = JSON.parse(localStorage.getItem('guest_progress') || '{}');
+          if (id) guestData[id] = { ...(guestData[id] || {}), ...progState };
+          if (id) guestData[String(id)] = { ...(guestData[String(id)] || {}), ...progState };
+          if (word) guestData[word] = { ...(guestData[word] || {}), ...progState };
+          localStorage.setItem('guest_progress', JSON.stringify(guestData));
+        } catch (e) {}
+      }
 
       // Notify parent/opener
       const payload = {

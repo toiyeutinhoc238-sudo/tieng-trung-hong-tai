@@ -7,6 +7,7 @@ import './shop_engine.css';
 import './restaurant_game.css';
 import { restaurantUI } from './restaurant_ui.js';
 import { restaurantMap } from './restaurant_map.js';
+import { makeCloud } from './shop_engine.js';
 
 const SAVE_PREFIX = 'restaurant_save_';
 const DATA_BASE = '/data/restaurant/';
@@ -87,6 +88,9 @@ class RestaurantGame {
 
     // Persisted state
     this.state = this.defaultState();
+    const { cloud } = makeCloud('restaurant');
+    this.cloudApi = cloud;
+    this.cloud = { checked: false, loggedIn: false, offline: false, name: '', picture: '', best: null, history: [] };
   }
 
   defaultState() {
@@ -131,6 +135,7 @@ class RestaurantGame {
     this.initTableRuntime();
     this.mountUI();
     this.renderAll();
+    this.initCloud().catch(() => {});
 
     const loop = (now) => {
       const dt = Math.min(0.25, (now - this.lastTick) / 1000);
@@ -160,8 +165,80 @@ class RestaurantGame {
     });
   }
 
-  // ---------- SAVE / LOAD ----------
+  // ---------- SAVE / LOAD & CLOUD SYNC ----------
   saveKey() { return SAVE_PREFIX + getOwnerKey(); }
+  cloudSave(s) {
+    return {
+      v: 1,
+      updatedAt: s.updatedAt || Date.now(),
+      day: s.day,
+      money: s.money,
+      level: s.level,
+      exp: s.exp,
+      hotPoints: s.hotPoints,
+      ratingSum: s.ratingSum,
+      ratingCount: s.ratingCount,
+      activeDishes: s.activeDishes,
+      inventory: s.inventory,
+      unlockedTables: s.unlockedTables,
+      upgrades: s.upgrades,
+      staff: s.staff,
+      reviews: Array.isArray(s.reviews) ? s.reviews.slice(0, 60) : [],
+      tasksDone: s.tasksDone || {}
+    };
+  }
+  applyLoadedState(raw) {
+    if (!raw || typeof raw !== 'object') return false;
+    this.state = {
+      ...this.defaultState(),
+      ...raw,
+      upgrades: { ...this.defaultState().upgrades, ...(raw.upgrades || {}) },
+      staff: { ...this.defaultState().staff, ...(raw.staff || {}) },
+      inventory: { ...(raw.inventory || this.defaultState().inventory) },
+      dayStats: { revenue: 0, served: 0, hotGain: 0, incidentsFixed: 0, dishesWashed: 0, newReviews: [] },
+      isOpen: false,
+      minutes: 9 * 60
+    };
+    if (!Array.isArray(this.state.unlockedTables) || !this.state.unlockedTables.length) {
+      this.state.unlockedTables = ['TBL_01', 'TBL_02', 'TBL_03', 'TBL_04'];
+    }
+    if (!Array.isArray(this.state.activeDishes) || !this.state.activeDishes.length) {
+      this.state.activeDishes = ['DISH_01', 'DISH_02'];
+    }
+    return true;
+  }
+  async initCloud() {
+    let data;
+    try {
+      data = await this.cloudApi.getProgress();
+    } catch {
+      this.cloud.checked = true;
+      this.cloud.offline = true;
+      return;
+    }
+    this.cloud.checked = true;
+    if (!data || !data.loggedIn) return;
+    this.cloud.loggedIn = true;
+    this.cloud.best = data.best || null;
+    this.cloud.history = Array.isArray(data.history) ? data.history : [];
+
+    const server = data.save && data.save.v === 1 ? data.save : null;
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(this.saveKey()) || 'null'); } catch {}
+    const sTime = server ? Number(server.updatedAt) || 0 : -1;
+    const lTime = local ? Number(local.updatedAt) || 0 : -1;
+
+    if (!this.state.isOpen) {
+      if (server && sTime >= lTime) {
+        this.applyLoadedState(server);
+        try { localStorage.setItem(this.saveKey(), JSON.stringify(this.state)); } catch {}
+        this.initTableRuntime();
+        this.renderAll();
+      } else if (local && lTime > sTime) {
+        this.cloudApi.post({ save: this.cloudSave(local) }).catch(() => {});
+      }
+    }
+  }
   save() {
     if (this.state.isOpen) return null;
     this.state.v = 1;
@@ -175,23 +252,7 @@ class RestaurantGame {
   loadSave() {
     try {
       const raw = JSON.parse(localStorage.getItem(this.saveKey()) || 'null');
-      if (!raw || typeof raw !== 'object') return;
-      this.state = {
-        ...this.defaultState(),
-        ...raw,
-        upgrades: { ...this.defaultState().upgrades, ...(raw.upgrades || {}) },
-        staff: { ...this.defaultState().staff, ...(raw.staff || {}) },
-        inventory: { ...(raw.inventory || this.defaultState().inventory) },
-        dayStats: { revenue: 0, served: 0, hotGain: 0, incidentsFixed: 0, dishesWashed: 0, newReviews: [] },
-        isOpen: false,
-        minutes: 9 * 60
-      };
-      if (!Array.isArray(this.state.unlockedTables) || !this.state.unlockedTables.length) {
-        this.state.unlockedTables = ['TBL_01', 'TBL_02', 'TBL_03', 'TBL_04'];
-      }
-      if (!Array.isArray(this.state.activeDishes) || !this.state.activeDishes.length) {
-        this.state.activeDishes = ['DISH_01', 'DISH_02'];
-      }
+      this.applyLoadedState(raw);
     } catch {}
   }
 

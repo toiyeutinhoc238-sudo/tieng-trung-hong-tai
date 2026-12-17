@@ -1,3 +1,4 @@
+import './cloud_state.js';
 import './particles.js';
 import './screen_drawing.js';
 import './chatbot_widget.js';
@@ -613,6 +614,13 @@ import './quick_dict_widget.js';
       localStorage.setItem('currentUser', JSON.stringify(userObj));
       localStorage.setItem('hongtai_user', JSON.stringify(userObj));
       localStorage.setItem('hongtai_current_user', JSON.stringify(userObj));
+
+      if (window.HongTaiCloudState) {
+        window.HongTaiCloudState.invalidateCloudAppStateCache();
+      }
+      if ('caches' in window) {
+        try { await caches.delete('tiengtrung_vocab_cache_v2'); } catch {}
+      }
 
       updateSidebarUserProfile();
       window.dispatchEvent(new CustomEvent('user-auth-changed', { detail: userObj }));
@@ -1576,18 +1584,30 @@ import './quick_dict_widget.js';
       if (typeof e.preventDefault === 'function') e.preventDefault();
     }
     try {
+      if (window.HongTaiCloudState && typeof window.HongTaiCloudState.flushCloudAppState === 'function') {
+        await window.HongTaiCloudState.flushCloudAppState({ keepalive: true });
+      }
+    } catch {}
+    try {
+      const token = localStorage.getItem('session_token');
+      const headers = token ? { 'Authorization': `Bearer ${token}`, 'x-session-token': token } : {};
       await fetch('/api/auth/logout', {
         method: 'POST',
+        headers,
         credentials: 'include'
       });
     } catch (err) {}
 
-    localStorage.removeItem('user');
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('hongtai_user');
-    localStorage.removeItem('hongtai_current_user');
-    localStorage.removeItem('session_token');
-    sessionStorage.removeItem('user');
+    if (window.HongTaiCloudState && typeof window.HongTaiCloudState.clearLocalUserCachesOnLogout === 'function') {
+      await window.HongTaiCloudState.clearLocalUserCachesOnLogout();
+    } else {
+      localStorage.removeItem('user');
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('hongtai_user');
+      localStorage.removeItem('hongtai_current_user');
+      localStorage.removeItem('session_token');
+      sessionStorage.removeItem('user');
+    }
 
     if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
       try { google.accounts.id.disableAutoSelect(); } catch (e) {}
