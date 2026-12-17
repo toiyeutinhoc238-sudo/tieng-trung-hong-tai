@@ -702,11 +702,6 @@ html:not(.dark) #cannon-combo-val {
     if(hintEl){
       if(this.wrongStreak > 0){
         hintEl.innerHTML=`<span style="color:#ef4444;font-weight:800;font-size:0.8rem;background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.5);border-radius:12px;padding:2px 10px;display:inline-block;animation:bufShake .2s ease;">⚠️ Bấm sai: ${this.wrongStreak}/5</span>`;
-      } else if(this.lockedTarget && !this.lockedTarget.isDestroyed){
-        const zh = this.lockedTarget.wordObj.word || '';
-        const py = this.lockedTarget.wordObj.pinyin || '';
-        const vn = this.lockedTarget.wordObj.meaning || '';
-        hintEl.innerHTML=`<span style="color:#fde047;font-weight:800;font-size:0.85rem;background:rgba(15,23,42,0.9);border:1px solid rgba(251,191,36,0.5);border-radius:12px;padding:3px 14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,0.4);">🎯 Mục tiêu: <strong style="font-size:1.05rem;color:#ffffff;">${zh}</strong> <span style="color:#38bdf8;font-weight:700;">[${py}]</span> ${vn ? `<span style="color:#34d399;font-weight:700;">• ${vn}</span>` : ''}</span>`;
       } else {
         hintEl.textContent='';
       }
