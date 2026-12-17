@@ -865,12 +865,12 @@ export class SnakeGameEngine {
       if (zhEl) zhEl.textContent = this.cleanFormat(q.meaning);
       if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-apple-whole" style="color: #fde047;"></i> Lái rắn ăn quả có <strong>CHỮ HÁN ĐÚNG</strong>!`;
     } else if (mode === 'pinyin-zh') {
-      if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-bullseye"></i> ĐỀ BÀI:`;
-      if (zhEl) zhEl.textContent = this.cleanFormat(q.meaning);
+      if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-bullseye"></i> ĐỀ BÀI (PINYIN):`;
+      if (zhEl) zhEl.textContent = q.pinyin || q.word;
       if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-apple-whole" style="color: #fde047;"></i> Lái rắn ăn quả có <strong>CHỮ HÁN ĐÚNG</strong>!`;
     } else if (mode === 'pinyin-vi') {
-      if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-bullseye"></i> ĐỀ BÀI:`;
-      if (zhEl) zhEl.textContent = q.word;
+      if (labelEl) labelEl.innerHTML = `<i class="fa-solid fa-bullseye"></i> ĐỀ BÀI (PINYIN):`;
+      if (zhEl) zhEl.textContent = q.pinyin || q.word;
       if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-apple-whole" style="color: #fde047;"></i> Lái rắn ăn quả có <strong>NGHĨA VIỆT ĐÚNG</strong>!`;
     }
 

@@ -552,8 +552,8 @@ export class AlchemistGameEngine {
     const retryBtn = this.container.querySelector('#alchemist-retry-btn');
     const backHubBtn = this.container.querySelector('#alchemist-back-hub-btn');
     const finishBtn = this.container.querySelector('#alchemist-finish-btn');
-    const clearBtn = this.container.querySelector('#btn-clear-cauldron');
-    const fuseBtn = this.container.querySelector('#btn-fuse-cauldron');
+    const clearBtn = this.container.querySelector('#alchemist-clear-btn') || this.container.querySelector('#btn-clear-cauldron');
+    const fuseBtn = this.container.querySelector('#alchemist-fuse-btn') || this.container.querySelector('#btn-fuse-cauldron');
     const audioBtn = this.container.querySelector('#alchemist-audio-hint-btn');
 
     const modeToggleBtn = this.container.querySelector('#alchemist-playmode-toggle-btn');

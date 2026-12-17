@@ -442,6 +442,11 @@ html:not(.dark) #cannon-combo-val {
         const mode = btn.getAttribute('data-mode') || 'both';
         this.displayMode = mode;
         this.container.querySelectorAll('.phidao-mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+        this.activeWords.forEach(w => {
+          if (w.el && !w.isDestroyed) {
+            w.el.innerHTML = this.renderCardInnerHTML(w.wordObj, w.type === 'star');
+          }
+        });
         this.highlightTargets();
         this.focusInput();
         this.showToast(`Chế độ: ${btn.textContent.trim()}`);
@@ -898,51 +903,57 @@ html:not(.dark) #cannon-combo-val {
     const speed = 11 + Math.min(4, Math.floor(this.wordsDestroyedCount / 10));
     const el=document.createElement('div');el.className=`phidao-word-card type-${isStar?'star':'normal'}`;
     const zh = wordObj.word || wordObj.char || wordObj.hanzi || '';
+
+    el.innerHTML = this.renderCardInnerHTML(wordObj, isStar);
+    if (this.displayMode === 'listen' && this.autoSpeech && zh) {
+      this.speakWordInstant(zh);
+    }
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (this.displayMode === 'listen' && zh) {
+        this.speakWordInstant(zh);
+      }
+      this.focusInput();
+    });
+    const item={id:`${Date.now()}_${Math.random()}`,wordObj,type:isStar?'star':'normal',x:spawnX,y:spawnY,speed,el,isDestroyed:false,isTargeted:false};
+    const wordsLayer=this.container.querySelector('#cannon-words-layer');
+    if(wordsLayer){wordsLayer.appendChild(el);this.activeWords.push(item);el.style.transform=`translate3d(${spawnX}px,${spawnY}px,0)`;}
+  }
+
+  renderCardInnerHTML(wordObj, isStar = false) {
+    const zh = wordObj.word || wordObj.char || wordObj.hanzi || '';
     const py = wordObj.pinyin || '';
-    const norm = normalizePinyin(py);
     const meaning = wordObj.meaning || wordObj.vn || wordObj.trans || '';
 
-    let cardContent = '';
-    if(this.displayMode === 'meaning'){
-      cardContent = `
-        <div class="word-meaning-main">${isStar?'✨ ':''}${meaning || zh}</div>
+    if (this.displayMode === 'meaning') {
+      return `
+        <div class="word-meaning-main">${isStar ? '✨ ' : ''}${meaning || zh}</div>
         <div class="word-sub-hint" style="font-size:0.75rem; color:#64748b; font-weight:700; margin-top:2px;">(Gõ Hán hoặc Pinyin)</div>
         <div class="pinyin-prog" style="display:none;"></div>
       `;
-    }else if(this.displayMode === 'hanzi'){
-      cardContent = `
-        <div class="word-zh">${isStar?'✨ ':''}${zh}</div>
-        ${meaning ? `<div class="word-meaning-sub" title="${meaning}">${meaning}</div>` : ''}
+    } else if (this.displayMode === 'hanzi') {
+      return `
+        <div class="word-zh">${isStar ? '✨ ' : ''}${zh}</div>
         <div class="pinyin-prog" style="display:none;"></div>
       `;
-    }else if(this.displayMode === 'pinyin'){
-      cardContent = `
-        <div class="word-zh" style="font-size:1.5rem;color:#0284c7 !important;">${isStar?'✨ ':''}${py}</div>
-        ${meaning ? `<div class="word-meaning-sub" title="${meaning}">${meaning}</div>` : ''}
+    } else if (this.displayMode === 'pinyin') {
+      return `
+        <div class="word-zh" style="font-size:1.5rem;color:#0284c7 !important;">${isStar ? '✨ ' : ''}${py}</div>
         <div class="pinyin-prog" style="display:none;"></div>
       `;
-    }else if(this.displayMode === 'listen'){
-      cardContent = `
+    } else if (this.displayMode === 'listen') {
+      return `
         <div class="word-zh" style="font-size:1.8rem;color:#0284c7 !important;">🎧 ❓</div>
-        ${meaning ? `<div class="word-meaning-sub" title="${meaning}">${meaning}</div>` : ''}
+        <div class="word-sub-hint" style="font-size:0.72rem; color:#64748b; font-weight:700; margin-top:2px;">(Chạm để nghe lại)</div>
         <div class="pinyin-prog" style="display:none;"></div>
       `;
-      if(this.autoSpeech && zh){
-        this.speakWordInstant(zh);
-      }
-    }else{
-      // 'both': Cả Chữ Hán, Pinyin màu xanh có dấu VÀ Nghĩa Tiếng Việt
-      cardContent = `
-        <div class="word-zh">${isStar?'✨ ':''}${zh}</div>
+    } else {
+      return `
+        <div class="word-zh">${isStar ? '✨ ' : ''}${zh}</div>
         <div class="pinyin-prog"><span class="word-py-tone-tag" style="color:#0284c7;font-weight:800;font-size:0.95rem;">${py}</span></div>
         ${meaning ? `<div class="word-meaning-sub" title="${meaning}">${meaning}</div>` : ''}
       `;
     }
-
-    el.innerHTML = cardContent;
-    const item={id:`${Date.now()}_${Math.random()}`,wordObj,type:isStar?'star':'normal',x:spawnX,y:spawnY,speed,el,isDestroyed:false,isTargeted:false};
-    const wordsLayer=this.container.querySelector('#cannon-words-layer');
-    if(wordsLayer){wordsLayer.appendChild(el);this.activeWords.push(item);el.style.transform=`translate3d(${spawnX}px,${spawnY}px,0)`;}
   }
 
   loop(currentTime){
