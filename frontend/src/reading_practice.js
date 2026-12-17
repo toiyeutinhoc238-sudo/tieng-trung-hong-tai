@@ -1385,9 +1385,14 @@ class ReadingPracticeApp {
         <p style="font-size:0.92rem;color:var(--rd-text-main);margin-bottom:14px;">
           ${correctCount === questions.length ? 'Xuất sắc! Bạn đã hiểu toàn bộ nội dung bài đọc.' : 'Rất tốt! Bạn có thể xem lại các phần giải thích ở trên.'}
         </p>
-        <button type="button" class="rd-continue-btn" id="rd-reset-quiz-btn" style="margin: 0 auto;">
-          <i class="fa-solid fa-rotate-right"></i> Làm lại bài trắc nghiệm
-        </button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+          <button type="button" class="rd-continue-btn" id="rd-reset-quiz-btn">
+            <i class="fa-solid fa-rotate-right"></i> Làm lại bài trắc nghiệm
+          </button>
+          <button type="button" class="rd-next-random-bottom-btn" id="rd-quiz-next-random-btn">
+            <i class="fa-solid fa-shuffle"></i> Bài ngẫu nhiên tiếp theo
+          </button>
+        </div>
       `;
 
       wrap.appendChild(scoreBanner);
@@ -1400,12 +1405,22 @@ class ReadingPracticeApp {
         };
       }
 
+      const nextRandomQuizBtn = scoreBanner.querySelector('#rd-quiz-next-random-btn');
+      if (nextRandomQuizBtn) {
+        nextRandomQuizBtn.onclick = () => {
+          if (this.currentArticle && !this.readArticles.has(this.currentArticle.id)) {
+            this.readArticles.add(this.currentArticle.id);
+            this.persistReadArticles();
+          }
+          this.switchTab('read');
+          this.openRandomArticle();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      }
+
       if (correctCount >= Math.ceil(questions.length * 0.6)) {
         this.readArticles.add(this.currentArticle.id);
-        localStorage.setItem('reading_completed_articles', JSON.stringify([...this.readArticles]));
-        this.updateHeaderStats();
-        this.updateMarkDoneButton();
-        this.renderCatalogGrid();
+        this.persistReadArticles();
       }
     }
   }
@@ -1577,7 +1592,13 @@ class ReadingPracticeApp {
 
     this.speechUtterance.onend = () => {
       this.stopAudio();
-      this.showToast('Đã đọc xong bài');
+      if (this.currentArticle && !this.readArticles.has(this.currentArticle.id)) {
+        this.readArticles.add(this.currentArticle.id);
+        this.persistReadArticles();
+        this.showToast('🎉 Đã nghe xong & tự động đánh dấu đã đọc bài này!');
+      } else {
+        this.showToast('Đã đọc xong bài');
+      }
     };
 
     this.speechUtterance.onerror = () => {
