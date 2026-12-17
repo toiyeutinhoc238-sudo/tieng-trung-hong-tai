@@ -135,7 +135,6 @@ class RestaurantGame {
     this.initTableRuntime();
     this.mountUI();
     this.renderAll();
-    this.initCloud().catch(() => {});
 
     const loop = (now) => {
       const dt = Math.min(0.25, (now - this.lastTick) / 1000);

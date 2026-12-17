@@ -9,7 +9,7 @@ guide.splice(5, 0, { icon: '📠', title: 'Quét mã & đóng gói · 扫码与�
 mountShop({
   key: 'stationery', title: 'Cửa Hàng Văn Phòng Phẩm Của Tôi', chn: '我的文具店', pin: 'Wǒ de wénjù diàn', emoji: '✏️',
   prepIcon: '🛒', prepZh: '选商品', prepVi: 'Chọn hàng', startMoney: 150, dayMs: 300000, tip: 3, starBonus: 20, starter: 6, maxStock: 20, costRate: 0.55, pace: 1, upgradeScale: 1, restockGoal: 10,
-  goal: (day) => 110 + 25 * (day - 1),
+  goal: (day) => Math.min(200, 70 + 15 * (day - 1)),
   chat: [
     { zh: '你好，欢迎光临！', pin: 'Nǐ hǎo, huānyíng guānglín!', vi: 'Xin chào, hoan nghênh quý khách!' },
     { zh: '请问需要什么？', pin: 'Qǐngwèn xūyào shénme?', vi: 'Xin hỏi bạn cần gì?' },

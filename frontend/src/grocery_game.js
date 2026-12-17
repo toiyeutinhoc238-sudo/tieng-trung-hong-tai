@@ -1,3 +1,4 @@
+import { titleButtons, NEW_GAME_CONFIRM } from './title_buttons.js';
 import { createPayment, payAct, renderPayChat, renderPayActions, methodLabel, bindPayClicks } from './shop_payment.js';
 /**
  * Tiệm Tạp Hóa Của Tôi (我的小卖部)
@@ -396,7 +397,7 @@ const CHECKOUT_PHRASES = [
   { role: 'Khách', roleZh: '顾客', chn: '老板，一共多少钱？', pin: 'Lǎobǎn, yīgòng duōshao qián?', vi: 'Ông chủ, tổng cộng bao nhiêu tiền?' },
   { role: 'Khách', roleZh: '顾客', chn: '请问这个怎么卖？', pin: 'Qǐngwèn zhège zěnme mài?', vi: 'Xin hỏi món này bán thế nào?' },
   { role: 'Khách', roleZh: '顾客', chn: '总共多少钱？', pin: 'Zǒnggòng duōshao qián?', vi: 'Tất cả hết bao nhiêu tiền?' },
-  { role: 'Chủ tiệm', roleZh: '店家', chn: '一共是二十块钱。', pin: 'Yīgòng shì èrshí kuài qián.', vi: 'Tổng cộng là hai mươi đồng ạ.' },
+  { role: 'Chủ tiệm', roleZh: '店家', chn: '一共是二十块钱。', pin: 'Yīgòng shì èrshí kuài qián.', vi: 'Tổng cộng là hai mươi tệ ạ.' },
   { role: 'Khách', roleZh: '顾客', chn: '微信还是现金支付？', pin: 'Wēixìn háishì xiànjīn zhīfù?', vi: 'Quét WeChat hay trả tiền mặt vậy?' },
   { role: 'Chủ tiệm', roleZh: '店家', chn: '都可以，扫这里就行。', pin: 'Dōu kěyǐ, sǎo zhèlǐ jiù xíng.', vi: 'Đều được ạ, quét ở đây là được.' },
   { role: 'Chủ tiệm', roleZh: '店家', chn: '您的账单一共三十五块，您想转账还是付现金？', pin: 'Nín de zhàngdān yígòng sānshíwǔ kuài, nín xiǎng zhuǎnzhàng háishi fù xiànjīn?', vi: 'Hóa đơn của bạn tổng cộng 35 tệ, bạn muốn chuyển khoản hay trả tiền mặt?' },
@@ -582,6 +583,8 @@ class GroceryGame {
       this.cloud.checked = true;
       this.renderAccountChip();
       if (this.isTitleVisible()) this.showTitleScreen();
+      // vừa bấm "Chơi mới" → trang đã tải lại, vào game luôn
+      try { const k = `${GameCloud.key}_newgame`; if (sessionStorage.getItem(k)) { sessionStorage.removeItem(k); this.onTitlePlay(); } } catch (e) {}
     });
   }
 
@@ -903,12 +906,25 @@ class GroceryGame {
   }
 
   async resetGame() {
-    if (!confirm('Chơi lại từ đầu? Tiến trình (ngày, tiền, kệ hàng) sẽ bị xóa. Kỷ lục trên bảng xếp hạng vẫn được giữ.')) return;
-    LocalSave.clear(this.owner);
+    if (!confirm(NEW_GAME_CONFIRM)) return;
+    await this.wipeAndReload();
+  }
+
+  // Chơi mới / chơi lại: xóa bản lưu (tài khoản trước, rồi tới máy) và tải lại trang
+  async wipeAndReload(autoStart = false) {
     if (this.cloud.loggedIn) {
-      try { await GameCloud.post({ resetSave: true }); } catch (e) {}
+      try { await GameCloud.post({ resetSave: true }); } catch (e) { alert('Chưa xóa được bản lưu trên tài khoản (mất kết nối). Thử lại sau nhé!'); return; }
     }
+    LocalSave.clear(this.owner);
+    if (autoStart) { try { sessionStorage.setItem(`${GameCloud.key}_newgame`, '1'); } catch (e) {} }
     location.reload();
+  }
+
+  hasSave() { return this.savedAt > 0 || this.day > 1 || this.dayStarted; }
+
+  newGame() {
+    if (!this.hasSave()) { this.onTitlePlay(); return; }
+    if (confirm(NEW_GAME_CONFIRM)) this.wipeAndReload(true);
   }
 
   // --------------------------------------------------------------------------
@@ -922,12 +938,8 @@ class GroceryGame {
     const el = this.$('title-screen');
     if (el) el.classList.remove('hidden');
     document.body.classList.add('on-title');
-    const busy = this.isDayInProgress();
     const loading = !this.cloud.checked && GameCloud.signedIn();
-    this.setText('title-play-chn', busy ? '继续营业' : '开门营业');
-    this.setText('title-play-vi', loading ? 'Đang tải…' : busy ? `Tiếp tục ngày ${this.day}` : (this.day > 1 ? `Vào ngày ${this.day}` : 'Bắt đầu'));
-    const play = this.$('btn-title-play');
-    if (play) play.disabled = !!loading;
+    titleButtons(this.$('btn-title-play'), { hasSave: this.hasSave(), day: this.day, loading, onNew: () => this.newGame() });
     const prog = this.$('title-progress');
     if (prog) {
       const zones = GROCERY_ZONES.filter(z => this.zones[z.id]).length;

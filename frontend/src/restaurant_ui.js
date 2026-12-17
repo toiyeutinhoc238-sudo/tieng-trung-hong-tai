@@ -3,10 +3,13 @@
  * Người chơi bấm vào bàn / cửa / bếp, nhân vật đi tới rồi mới làm việc (như game Nông Trại).
  * Luật chơi (bàn, bếp, nhân viên, đánh giá…) nằm ở restaurant_game.js; các hàm ở đây được gắn vào class đó.
  */
+import { titleButtons, NEW_GAME_CONFIRM } from './title_buttons.js';
 import { ShopGame, makeCloud, CUSTOMERS, esc, fmt, pickOne } from './shop_engine.js';
 import { createPayment, payAct, renderPayChat, renderPayActions, bindPayClicks } from './shop_payment.js';
 
 const SAVE_VERSION = 1;
+// số khách nói bằng chữ: 一位, 两位 (không đọc "1位", "二位")
+const PEOPLE = ['', ['一', 'yí'], ['两', 'liǎng'], ['三', 'sān'], ['四', 'sì'], ['五', 'wǔ'], ['六', 'liù'], ['七', 'qī'], ['八', 'bā'], ['九', 'jiǔ'], ['十', 'shí']];
 const OPEN_MIN = 9 * 60;
 const CLOSE_MIN = 22 * 60;
 const STAR_BONUS = 60;
@@ -127,7 +130,7 @@ export const restaurantUI = {
     this.bindEvents();
     this.initMap();
     this.showTitle();
-    this.initCloud().catch(() => {}).finally(() => { this.cloud.checked = true; this.renderAccount(); });
+    this.initCloud().catch(() => {}).finally(() => { this.cloud.checked = true; this.renderAccount(); if (this.titleVisible()) this.showTitle(); });
   },
 
   bindEvents() {
@@ -184,10 +187,11 @@ export const restaurantUI = {
     if (!g) return;
     this.curGroupId = gid;
     const table = this.findAvailableTable(g.size);
-    const zh = `你好，我们一共${g.size}位。`;
+    const [sizeZh, sizePin] = PEOPLE[g.size] || [String(g.size), String(g.size)];
+    const zh = `你好，我们一共${sizeZh}位。`;
     this.$('greet-body').innerHTML = `<h3>🛎️ <span class="zh">接待</span> · Đón khách</h3>
       <div class="rs-greet-who"><img src="${g.profile.img}" alt=""><div><b class="zh">${esc(g.profile.zh)}</b><small>${esc(g.profile.vi)} · ${g.size} người</small></div></div>
-      <div class="sh-bubble"><div class="sh-bubble-head"><span>🗣️ Khách nói</span><button type="button" class="sh-say-btn" data-say="${zh}"><i class="fa-solid fa-volume-high"></i></button></div>${this.sayBlock(zh, `Nǐ hǎo, wǒmen yīgòng ${g.size} wèi.`, `Chào bạn, chúng tôi đi tất cả ${g.size} người.`, 'big')}</div>
+      <div class="sh-bubble"><div class="sh-bubble-head"><span>🗣️ Khách nói</span><button type="button" class="sh-say-btn" data-say="${zh}"><i class="fa-solid fa-volume-high"></i></button></div>${this.sayBlock(zh, `Nǐ hǎo, wǒmen yígòng ${sizePin} wèi.`, `Chào bạn, chúng tôi đi tất cả ${g.size} người.`, 'big')}</div>
       ${table ? `<button type="button" class="sh-btn" data-act="seat" data-id="${g.id}" data-tid="${table.id}"><span class="zh">这边请</span> Dẫn vào ${esc(table.label.split(' (')[0])} · ${esc(table.zoneLabel.split(' (')[0])}</button>` : `<div class="sh-taken warn">Chưa có bàn trống đủ ${g.size} chỗ. Dọn bàn hoặc mở thêm bàn trong Nâng cấp nhé.</div>`}
       ${g.waiting ? '<div class="sh-taken">⏳ Khách đang đợi ở cửa.</div>' : `<button type="button" class="sh-btn ghost" data-act="wait" data-id="${g.id}"><span class="zh">请稍等</span> Mời khách đợi</button>`}
       <button type="button" class="sh-btn ghost" data-close="m-greet">Đóng</button>`;
@@ -251,15 +255,17 @@ export const restaurantUI = {
     this.$('sh-title').classList.remove('hidden');
     document.body.classList.add('on-title');
     const s = this.state;
-    this.setText('sh-play-zh', s.isOpen ? '继续营业' : '开门营业');
-    this.setText('sh-play-vi', s.isOpen ? `Tiếp tục · Ngày ${s.day}` : s.day > 1 ? `Chơi tiếp · Ngày ${s.day}` : 'Bắt đầu');
+    titleButtons(this.$('sh-title').querySelector('[data-act="play"]'), {
+      hasSave: this.hasSave(), day: s.day, onNew: () => this.newGame(),
+      loading: !this.cloud.checked && !!(this.cloudApi.token() || this.cloudApi.localUser())
+    });
     this.$('sh-title-progress').innerHTML = s.day > 1 || s.isOpen
       ? `<span>📅 <span class="zh">第${s.day}天</span></span><span>🪙 ${fmt(s.money)} ¥</span><span>⭐ Lv.${s.level}</span>` : '';
   },
   hideTitle() { this.$('sh-title').classList.add('hidden'); document.body.classList.remove('on-title'); },
 
   // --------------------------------------------------------------------------- ngày bán
-  goal() { return 250 + 80 * (this.state.day - 1); },
+  goal() { return Math.min(1000, 250 + 80 * (this.state.day - 1)); },
   freshStats() { return { revenue: 0, served: 0, spawned: 0, hotGain: 0, incidentsFixed: 0, dishesWashed: 0, dlgFirst: 0, dlgTotal: 0, starSum: 0, newReviews: [] }; },
 
   showMission() {
@@ -354,16 +360,31 @@ export const restaurantUI = {
     this.renderAll();
   },
 
+  hasSave() { return this.state.updatedAt > 0 || this.state.day > 1 || this.state.isOpen; },
+  newGame() {
+    if (this.hasSave()) {
+      if (!window.confirm(NEW_GAME_CONFIRM)) return;
+      this.wipe();
+      this.save();
+    }
+    this.hideTitle();
+    this.showMission();
+  },
+
   resetAll() {
-    if (!window.confirm('Xóa toàn bộ tiến trình của game này và chơi lại từ đầu?')) return;
+    if (!window.confirm(NEW_GAME_CONFIRM)) return;
+    this.wipe();
+    this.showTitle();
+  },
+
+  wipe() {
     try { localStorage.removeItem(this.saveKey()); } catch (e) { /* bỏ qua */ }
     if (this.cloud.loggedIn) this.cloudApi.post({ resetSave: true }).catch(() => {});
     this.state = this.defaultState();
     this.groups = []; this.orders = []; this.incidents = []; this.dirtyStack = 0; this.pendingDelivery = null; this.closed = false;
     this.initTableRuntime();
-    this.hideModal('m-pause');
+    ['m-pause', 'm-mission', 'm-summary', 'rs-modal'].forEach((id) => this.hideModal(id));
     this.renderAll();
-    this.showTitle();
   },
 
   // --------------------------------------------------------------------------- tài khoản

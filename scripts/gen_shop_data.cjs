@@ -17,8 +17,17 @@ const grid = (wb, name) => X.utils.sheet_to_json(wb.Sheets[name], { header: 1, d
 const s = (v) => String(v == null ? '' : v).trim();
 // nghĩa tiếng Việt đôi khi lẫn chữ Hán trong file ("thật不错 / rất tốt") → bỏ phần chữ Hán thừa
 const cleanVi = (v) => s(v).replace(/\s*\S*[一-鿿]\S*\s*\/\s*/g, ' ').replace(/[一-鿿]+/g, '').replace(/\s{2,}/g, ' ').trim();
+// Lỗi còn nằm trong file Excel gốc (sửa Excel xong thì xóa dòng tương ứng)
+const FIXES = [
+  ['bǎzhě qún', 'bǎizhě qún'],
+  ['里面的产品都沾出来了', '里面的产品都流出来了'],
+  ['lǐmiàn de chǎnpǐn dōu zhān chūlái le', 'lǐmiàn de chǎnpǐn dōu liú chūlái le'],
+  ['Shāngpǐn méiyǒu biāoqiān shuōmíng', 'Shāngpǐn méiyǒu Zhōngwén huò wàiwén biāoqiān shuōmíng']
+];
+const applyFixes = (text) => FIXES.reduce((t, [a, b]) => t.split(a).join(b), text);
+
 const write = (name, data) => {
-  const body = `// SINH TỰ ĐỘNG bởi scripts/gen_shop_data.cjs từ file Excel — đừng sửa tay.\nexport default ${JSON.stringify(data, null, 1)};\n`;
+  const body = `// SINH TỰ ĐỘNG bởi scripts/gen_shop_data.cjs từ file Excel — đừng sửa tay.\nexport default ${applyFixes(JSON.stringify(data, null, 1))};\n`;
   fs.writeFileSync(path.join(OUT, name + '.js'), body);
   console.log('wrote', name, Math.round(body.length / 1024) + 'KB');
 };

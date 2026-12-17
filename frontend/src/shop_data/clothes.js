@@ -449,7 +449,7 @@ export default {
    "id": "VY03",
    "group": "vay",
    "chn": "百褶裙",
-   "pin": "bǎzhě qún",
+   "pin": "bǎizhě qún",
    "vi": "Chân váy xếp ly",
    "price": 54,
    "sizes": [

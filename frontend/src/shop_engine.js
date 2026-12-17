@@ -8,9 +8,12 @@
  *   - Tiến trình lưu theo tài khoản (server + bản sao trên máy); kết quả mỗi ngày → bảng xếp hạng (giữ thành tích cao nhất).
  * Phần riêng của từng tiệm nằm ở shop_modes.js (sinh đơn, giao diện chuẩn bị, chấm đúng/sai, hóa đơn).
  */
-import { pinyin } from 'pinyin-pro';
+import { titleButtons, NEW_GAME_CONFIRM } from './title_buttons.js';
+import { pinyin, customPinyin } from 'pinyin-pro';
 import { sceneHtml } from './shop_scene.js';
 import { createPayment, payAct, renderPayChat, renderPayActions, bindPayClicks } from './shop_payment.js';
+
+customPinyin({ '炸': 'zhá' });   // trong game chỉ dùng nghĩa "chiên"; mặc định thư viện đọc zhà (nổ)
 
 const SAVE_VERSION = 1;
 const MAX_LINE = 2;   // khách xếp hàng tối đa (thư thả, vì mỗi đơn có cả hội thoại thanh toán)
@@ -456,9 +459,10 @@ export class ShopGame {
   showTitle() {
     const t = this.$('sh-title'); if (t) t.classList.remove('hidden');
     document.body.classList.add('on-title');
-    const next = this.dayInProgress();
-    this.setText('sh-play-zh', next ? '继续营业' : '开门营业');
-    this.setText('sh-play-vi', next ? `Tiếp tục · Ngày ${this.day}` : this.day > 1 ? `Chơi tiếp · Ngày ${this.day}` : 'Bắt đầu');
+    titleButtons(this.$('sh-btn-play'), {
+      hasSave: this.hasSave(), day: this.day, onNew: () => this.newGame(),
+      loading: !this.cloud.checked && !!(this.cloudApi.token() || this.cloudApi.localUser())   // chờ tải tiến trình tài khoản
+    });
     const p = this.$('sh-title-progress');
     if (p) {
       const known = this.vocabList.filter((w) => this.vocab.has(w.zh)).length;
@@ -467,6 +471,14 @@ export class ShopGame {
     }
   }
   hideTitle() { const t = this.$('sh-title'); if (t) t.classList.add('hidden'); document.body.classList.remove('on-title'); }
+  hasSave() { return this.savedAt > 0 || this.day > 1 || this.dayInProgress(); }
+  newGame() {
+    if (this.hasSave()) {
+      if (!window.confirm(NEW_GAME_CONFIRM)) return;
+      this.wipe();
+    }
+    this.onPlay();
+  }
   onPlay() {
     this.audio.init();
     this.hideTitle();
@@ -831,15 +843,19 @@ export class ShopGame {
     this.showMission();
   }
   resetAll() {
-    if (!window.confirm('Xóa toàn bộ tiến trình của game này và chơi lại từ đầu?')) return;
+    if (!window.confirm(NEW_GAME_CONFIRM)) return;
+    this.wipe();
+    this.showTitle();
+  }
+  wipe() {
     this.localSave.clear(this.owner);
     if (this.cloud.loggedIn) this.cloudApi.post({ resetSave: true }).catch(() => {});
     this.resetProgress();
     this.dayStarted = false; this.dayEnded = false; this.closed = false; this.line = []; this.current = null; this.sel = null;
     this.stats = this.freshStats();
-    this.closeModal('m-pause');
+    this.station = 'greet'; this.gameTime = 0; this.marketBack = null;
+    document.querySelectorAll('.sh-modal').forEach((m) => { m.style.display = 'none'; });
     this.renderAll();
-    this.showTitle();
   }
 
   // --------------------------------------------------------------------------- chợ nhập hàng (nhập hàng · mở rộng · nâng cấp)
@@ -1221,7 +1237,7 @@ export class ShopGame {
   renderMyRank() {
     const list = this.$('rank-list'); const sum = this.$('rank-sum'); if (!list) return;
     const fmtDate = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('vi-VN'); };
-    const src = this.cloud.loggedIn ? this.cloud.history.map((h) => ({ ...h, date: fmtDate(h.playedAt) })) : this.records;
+    const src = this.cloud.loggedIn ? this.cloud.history.map((h) => ({ ...h, date: fmtDate(h.playedAt) })) : (this.records || (this.state && this.state.records) || []);
     this.setText('rank-note', this.cloud.loggedIn ? '☁️ Các ngày bán đã lưu trong tài khoản · Xếp theo doanh thu trong ngày' : 'Đang lưu trên máy này · Đăng nhập để lưu vào tài khoản và lên bảng xếp hạng');
     const recs = [...src].filter((r) => r && Number.isFinite(Number(r.earnings))).sort((a, b) => b.earnings - a.earnings);
     sum.innerHTML = this.rankTile('📅', recs.length, 'Ngày đã bán') + this.rankTile('🧺', recs.reduce((s, r) => s + (r.served || 0), 0), 'Khách đã phục vụ') + this.rankTile('🪙', fmt(recs.reduce((s, r) => s + Number(r.earnings), 0)) + ' ¥', 'Tổng doanh thu') + this.rankTile('⭐', recs.reduce((s, r) => s + (r.stars || 0), 0), 'Tổng sao');

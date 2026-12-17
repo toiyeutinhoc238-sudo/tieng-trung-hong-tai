@@ -4,6 +4,7 @@
  *   giữa: các khay nguyên liệu (chạm để bỏ vào chảo) · chảo chiên + thang "油炸程度" · hũ nước chấm + cách dùng
  *   dưới: thanh nút gỗ — 图鉴 · 采购 · 开始油炸 / 停止 · 出餐 · 升级
  */
+import { intToZh } from './shop_dialogue.js';
 import { gaugePanelHtml, bindFryer } from './shop_fry.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,7 +75,7 @@ export function renderStall(el, game, X) {
     el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { sel.tab = b.dataset.tab; draw(); }));
     el.querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.inc; const cap = game.stock[id] || 0;
-      if ((sel.qty[id] || 0) < Math.min(9, cap)) { sel.qty[id] = (sel.qty[id] || 0) + 1; game.audio.pick(); game.learn(byId[id].chn); game.audio.speak(String(sel.qty[id])); }
+      if ((sel.qty[id] || 0) < Math.min(9, cap)) { sel.qty[id] = (sel.qty[id] || 0) + 1; game.audio.pick(); game.learn(byId[id].chn); game.audio.speak(sel.qty[id] === 2 ? '两' : intToZh(sel.qty[id])); }
       draw(); game.selChanged();
     }));
     el.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.dec; if ((sel.qty[id] || 0) > 0) { sel.qty[id] -= 1; game.audio.pop(); } draw(); game.selChanged(); }));

@@ -1,3 +1,4 @@
+import { titleButtons, NEW_GAME_CONFIRM } from './title_buttons.js';
 import { createPayment, payAct, renderPayChat, renderPayActions, methodLabel, bindPayClicks } from './shop_payment.js';
 /**
  * Tiệm Trà Sữa Của Tôi (我的奶茶店) — chia 3 giai đoạn như Tiệm Tạp Hóa:
@@ -446,7 +447,7 @@ const CHECKOUT_PHRASES = [
   { role: 'Khách', roleZh: '顾客', chn: '老板，一共多少钱？', pin: 'Lǎobǎn, yīgòng duōshao qián?', vi: 'Ông chủ, tổng cộng bao nhiêu tiền?' },
   { role: 'Khách', roleZh: '顾客', chn: '请问一杯多少钱？', pin: 'Qǐngwèn yì bēi duōshao qián?', vi: 'Xin hỏi một ly bao nhiêu tiền?' },
   { role: 'Khách', roleZh: '顾客', chn: '大杯和中杯差多少钱？', pin: 'Dà bēi hé zhōng bēi chà duōshao qián?', vi: 'Ly lớn và ly vừa chênh bao nhiêu tiền?' },
-  { role: 'Chủ quán', roleZh: '店家', chn: '一共是十五块钱。', pin: 'Yīgòng shì shíwǔ kuài qián.', vi: 'Tổng cộng là mười lăm đồng ạ.' },
+  { role: 'Chủ quán', roleZh: '店家', chn: '一共是十五块钱。', pin: 'Yīgòng shì shíwǔ kuài qián.', vi: 'Tổng cộng là mười lăm tệ ạ.' },
   { role: 'Khách', roleZh: '顾客', chn: '微信还是现金支付？', pin: 'Wēixìn háishì xiànjīn zhīfù?', vi: 'Quét WeChat hay trả tiền mặt vậy?' },
   { role: 'Chủ quán', roleZh: '店家', chn: '都可以，扫这里就行。', pin: 'Dōu kěyǐ, sǎo zhèlǐ jiù xíng.', vi: 'Đều được ạ, quét ở đây là được.' },
   { role: 'Chủ quán', roleZh: '店家', chn: '您的账单一共十八块，您想转账还是付现金？', pin: 'Nín de zhàngdān yígòng shíbā kuài, nín xiǎng zhuǎnzhàng háishi fù xiànjīn?', vi: 'Hóa đơn của bạn tổng cộng 18 tệ, bạn muốn chuyển khoản hay trả tiền mặt?' },
@@ -601,6 +602,8 @@ class BobaShop {
       this.cloud.checked = true;
       this.renderAccountChip();
       if (this.isTitleVisible()) this.showTitleScreen();
+      // vừa bấm "Chơi mới" → trang đã tải lại, vào game luôn
+      try { const k = `${GameCloud.key}_newgame`; if (sessionStorage.getItem(k)) { sessionStorage.removeItem(k); this.onTitlePlay(); } } catch (e) {}
     });
   }
 
@@ -941,10 +944,25 @@ class BobaShop {
   }
 
   async resetGame() {
-    if (!confirm('Chơi lại từ đầu? Tiến trình (ngày, tiền, món đã mở) sẽ bị xóa. Kỷ lục trên bảng xếp hạng vẫn được giữ.')) return;
+    if (!confirm(NEW_GAME_CONFIRM)) return;
+    await this.wipeAndReload();
+  }
+
+  // Chơi mới / chơi lại: xóa bản lưu (tài khoản trước, rồi tới máy) và tải lại trang
+  async wipeAndReload(autoStart = false) {
+    if (this.cloud.loggedIn) {
+      try { await GameCloud.post({ resetSave: true }); } catch (e) { alert('Chưa xóa được bản lưu trên tài khoản (mất kết nối). Thử lại sau nhé!'); return; }
+    }
     LocalSave.clear(this.owner);
-    if (this.cloud.loggedIn) { try { await GameCloud.post({ resetSave: true }); } catch (e) {} }
+    if (autoStart) { try { sessionStorage.setItem(`${GameCloud.key}_newgame`, '1'); } catch (e) {} }
     location.reload();
+  }
+
+  hasSave() { return this.savedAt > 0 || this.day > 1 || this.dayStarted; }
+
+  newGame() {
+    if (!this.hasSave()) { this.onTitlePlay(); return; }
+    if (confirm(NEW_GAME_CONFIRM)) this.wipeAndReload(true);
   }
 
   // --------------------------------------------------------------------------
@@ -957,12 +975,8 @@ class BobaShop {
     const el = this.$('title-screen');
     if (el) el.classList.remove('hidden');
     document.body.classList.add('on-title');
-    const busy = this.isDayInProgress();
     const loading = !this.cloud.checked && GameCloud.signedIn();
-    this.setText('title-play-chn', busy ? '继续营业' : '开门营业');
-    this.setText('title-play-vi', loading ? 'Đang tải…' : busy ? `Tiếp tục ngày ${this.day}` : (this.day > 1 ? `Vào ngày ${this.day}` : 'Bắt đầu'));
-    const play = this.$('btn-title-play');
-    if (play) play.disabled = !!loading;
+    titleButtons(this.$('btn-title-play'), { hasSave: this.hasSave(), day: this.day, loading, onNew: () => this.newGame() });
     const prog = this.$('title-progress');
     if (prog) {
       prog.innerHTML = (this.day > 1 || this.dayStarted)

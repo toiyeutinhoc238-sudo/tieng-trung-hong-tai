@@ -1480,8 +1480,8 @@ export default {
   },
   {
    "stars": 1,
-   "zh": "瓶子漏了，里面的产品都沾出来了。",
-   "pin": "Píngzi lòu le, lǐmiàn de chǎnpǐn dōu zhān chūlái le.",
+   "zh": "瓶子漏了，里面的产品都流出来了。",
+   "pin": "Píngzi lòu le, lǐmiàn de chǎnpǐn dōu liú chūlái le.",
    "vi": "Chai bị rò, sản phẩm bên trong chảy ra ngoài.",
    "topic": "Đóng gói",
    "tone": "Tiêu cực"
@@ -1857,7 +1857,7 @@ export default {
   {
    "stars": 1,
    "zh": "商品没有中文或外文标签说明，信息不清楚。",
-   "pin": "Shāngpǐn méiyǒu biāoqiān shuōmíng, xìnxī bù qīngchu.",
+   "pin": "Shāngpǐn méiyǒu Zhōngwén huò wàiwén biāoqiān shuōmíng, xìnxī bù qīngchu.",
    "vi": "Sản phẩm không có nhãn hướng dẫn rõ ràng, thông tin không rõ.",
    "topic": "Thông tin sản phẩm",
    "tone": "Tiêu cực"

@@ -32,13 +32,22 @@ export function intToZh(n) {
   return String(n);
 }
 
-// 35.5 → 三十五块五 · 12 → 十二块 · 0.5 → 五毛
+// 35.5 → 三十五块五 · 2 → 两块 · 0.2 → 两毛 · 24.75 → 二十四块七毛五分
+const unit = (n) => (n === 2 ? '两' : intToZh(n));   // trước lượng từ tiền tệ: 两块, không nói 二块
+function yuanToZh(n) {
+  if (n < 1000) return unit(n);
+  const r = n % 1000;
+  return `${unit(Math.floor(n / 1000))}千${r ? (r < 100 ? '零' : '') + (r >= 10 && r < 20 ? '一' : '') + intToZh(r) : ''}`;
+}
 export function amountToZh(v) {
   const c = Math.round(v * 100);
   const yuan = Math.floor(c / 100);
-  const jiao = Math.round((c % 100) / 10);
-  if (yuan === 0) return `${D[jiao]}毛`;
-  return `${intToZh(yuan)}块${jiao ? D[jiao] : ''}`;
+  const jiao = Math.floor((c % 100) / 10);
+  const fen = c % 10;
+  const tail = fen ? `${D[fen]}分` : '';
+  if (yuan === 0) return jiao ? `${unit(jiao)}毛${tail}` : tail || '零块';
+  if (fen) return `${yuanToZh(yuan)}块${jiao ? `${unit(jiao)}毛` : '零'}${tail}`;
+  return `${yuanToZh(yuan)}块${jiao ? D[jiao] : ''}`;
 }
 
 const viNum = (v) => String(Math.round(v * 100) / 100).replace('.', ',');

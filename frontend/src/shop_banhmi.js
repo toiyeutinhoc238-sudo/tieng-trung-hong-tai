@@ -8,7 +8,7 @@ const R = (stars, zh, vi) => ({ stars, ...say(zh, vi) });
 mountShop({
   key: 'banhmi', title: 'Tiệm Bánh Mì Của Tôi', chn: '我的面包店', pin: 'Wǒ de miànbāo diàn', emoji: '🥖',
   prepIcon: '🥪', prepZh: '做面包', prepVi: 'Làm bánh', startMoney: 100, dayMs: 300000, tip: 2, starBonus: 15, starter: 6, maxStock: 14, costRate: 0.5, pace: 1, upgradeScale: 0.7, restockGoal: 9,
-  goal: (day) => 70 + 15 * (day - 1),
+  goal: (day) => Math.min(200, 70 + 15 * (day - 1)),
   chat: [
     say('欢迎光临！想吃点什么？', 'Chào mừng quý khách! Bạn muốn ăn gì?'),
     say('刚烤好的面包，又脆又香！', 'Bánh mì vừa nướng xong, giòn và thơm lắm!'),
