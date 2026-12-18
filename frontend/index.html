@@ -222,9 +222,30 @@
       }
     };
   </script>
+<script>
+  // Vào thẳng tab (vd. ?tab=flashcards): ẩn trang chủ, hiện vòng tải thay vì chớp trang chủ
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search), h = location.hash.replace('#', '');
+      var t = q.get('tab') || h;
+      if (['flashcards', 'exams', 'dictionary', 'roadmap', 'lessons'].indexOf(t) > -1 || q.get('level') || q.get('openVocab') || q.get('openGrammar')) {
+        document.documentElement.classList.add('boot-tab');
+        setTimeout(function () { document.documentElement.classList.remove('boot-tab'); }, 8000);
+      }
+    } catch (e) {}
+  })();
+</script>
+<style>
+  html.boot-tab #home-view-section { display: none !important; }
+  .boot-loader { display: none; }
+  html.boot-tab .boot-loader { display: flex; position: fixed; inset: 0; z-index: 5; align-items: center; justify-content: center; pointer-events: none; }
+  .boot-loader i { width: 46px; height: 46px; border: 5px solid rgba(148,163,184,.35); border-top-color: #38bdf8; border-radius: 50%; animation: bootspin .8s linear infinite; }
+  @keyframes bootspin { to { transform: rotate(360deg); } }
+</style>
 </head>
 
 <body>
+<div class="boot-loader"><i></i></div>
 
   <!-- Navigation Bar -->
   <nav class="navbar">

@@ -490,6 +490,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       showHomeView();
     }
+    document.documentElement.classList.remove('boot-tab');
   } else {
     try {
       await fetchVocabulary();

@@ -3,7 +3,7 @@
 //   best : kỷ lục toàn thời gian
 //   runs : chỉ giữ các lượt còn có thể là kỷ lục của một tuần/tháng nào đó
 
-export const ARENA_GAMES = ['quiz', 'mahjong', 'snake', 'cannon'];
+export const ARENA_GAMES = ['quiz', 'mahjong', 'snake', 'cannon', 'racing'];
 export const ARENA_LEVELS = ['1', '2', '3', '4', '5', '6', '7-9'];
 export const ARENA_PERIODS = ['week', 'month', 'all'];
 

@@ -38,7 +38,7 @@ function template() {
   <section class="sh-title" id="sh-title">
     <div class="sh-title-sun" aria-hidden="true"></div>
     <div class="sh-title-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <a href="/shop-games.html" class="sh-title-home"><i class="fa-solid fa-arrow-left"></i> Kệ game</a>
+    <a href="/games.html" class="sh-title-home"><i class="fa-solid fa-arrow-left"></i> Menu game</a>
     <a href="/index.html" class="sh-account guest" id="sh-account" title="Đăng nhập để lưu thành tích">
       <span class="sh-account-av" id="sh-account-av"><i class="fa-solid fa-user"></i></span>
       <span class="sh-account-tx"><strong id="sh-account-name">Khách</strong><small id="sh-account-status">Đăng nhập để lưu thành tích</small></span>

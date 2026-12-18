@@ -5,6 +5,7 @@
 
 import { CannonGameEngine } from './notebook_cannon_game.js';
 import { SnakeGameEngine } from './notebook_snake_game.js';
+import { RacingGameEngine } from './notebook_racing_game.js';
 import { MahjongGameEngine } from './notebook_mahjong_game.js';
 
 function isSuperAdminUser(user) {
@@ -90,7 +91,7 @@ export class NotebookGamesHub {
         <div class="games-selector-grid-6">
           <!-- CARD GAME 0: QUIZ GAME -->
           <div class="game-choice-card card-quiz-highlight" id="btn-choose-quiz" style="cursor: pointer;">
-            <div class="card-icon-hero">🎮 ⚡</div>
+            <img class="game-cover" src="/assets/cover_quizzy.jpg" alt="Quizzy" loading="lazy">
             <h3 class="card-title">Quizzy</h3>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: #ffffff;">
               Chơi <i class="fa-solid fa-play"></i>
@@ -99,7 +100,7 @@ export class NotebookGamesHub {
 
           <!-- CARD GAME 1: MAHJONG -->
           <div class="game-choice-card card-mahjong" id="btn-choose-mahjong" style="cursor: pointer;">
-            <div class="card-icon-hero">🀄 🔍</div>
+            <img class="game-cover" src="/assets/cover_mahjong.jpg" alt="Mạt Chược" loading="lazy">
             <h3 class="card-title">Mạt Chược Nối Từ</h3>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #d97706, #b45309); color: #ffffff;">
               Chơi <i class="fa-solid fa-play"></i>
@@ -108,7 +109,7 @@ export class NotebookGamesHub {
 
           <!-- CARD GAME 2: SNAKE -->
           <div class="game-choice-card card-snake" id="btn-choose-snake" style="cursor: pointer;">
-            <div class="card-icon-hero">🐍 🍏</div>
+            <img class="game-cover" src="/assets/cover_snake.jpg" alt="Nuôi Rắn" loading="lazy">
             <h3 class="card-title">Nuôi Rắn Từ Vựng</h3>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #059669, #047857); color: #ffffff;">
               Chơi <i class="fa-solid fa-play"></i>
@@ -117,9 +118,17 @@ export class NotebookGamesHub {
 
           <!-- CARD GAME 3: PHI DAO (CANNON) -->
           <div class="game-choice-card card-cannon" id="btn-choose-cannon" style="cursor: pointer;">
-            <div class="card-icon-hero">🗡️ 🥷</div>
+            <img class="game-cover" src="/assets/cover_cannon.jpg" alt="Bắn Từ Vựng" loading="lazy">
             <h3 class="card-title">Bắn Từ Vựng</h3>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #dc2626, #b91c1c); color: #ffffff;">
+              Chơi <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+          <!-- CARD GAME 4: RACING -->
+          <div class="game-choice-card card-quiz-highlight" id="btn-choose-racing" style="cursor: pointer;">
+            <div class="card-icon-hero">🏎️ 🏁</div>
+            <h3 class="card-title">Đua Xe Từ Vựng</h3>
+            <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff;">
               Chơi <i class="fa-solid fa-play"></i>
             </button>
           </div>
@@ -150,7 +159,8 @@ export class NotebookGamesHub {
     const nativeGames = [
       { id: '#btn-choose-cannon', type: 'cannon' },
       { id: '#btn-choose-snake', type: 'snake' },
-      { id: '#btn-choose-mahjong', type: 'mahjong' }
+      { id: '#btn-choose-mahjong', type: 'mahjong' },
+      { id: '#btn-choose-racing', type: 'racing' }
     ];
 
     nativeGames.forEach(g => {
@@ -263,6 +273,8 @@ export class NotebookGamesHub {
       this.currentGameEngine = new CannonGameEngine(viewport, this.words, onExit);
     } else if (gameType === 'snake') {
       this.currentGameEngine = new SnakeGameEngine(viewport, this.words, onExit);
+    } else if (gameType === 'racing') {
+      this.currentGameEngine = new RacingGameEngine(viewport, this.words, onExit);
     } else if (gameType === 'mahjong') {
       this.currentGameEngine = new MahjongGameEngine(viewport, this.words, onExit);
     }

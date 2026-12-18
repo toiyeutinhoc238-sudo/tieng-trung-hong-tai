@@ -538,6 +538,10 @@ html:not(.dark) #cannon-combo-val {
   processInputBuffer(rawVal){
     if(!this.isRunning || this.isPaused) return;
     const val = (rawVal || '').trim();
+    // Chỉ tính lỗi khi người chơi GÕ THÊM ký tự; xoá bớt ký tự không bị tính sai
+    const prevLen = this._prevInputLen || 0;
+    const grew = val.length > prevLen;
+    this._prevInputLen = val.length;
     this.typedBuffer = val;
 
     if(!val){
@@ -571,6 +575,7 @@ html:not(.dark) #cannon-combo-val {
     if(exactTarget){
       const target = exactTarget;
       this.typedBuffer = '';
+      this._prevInputLen = 0;
       const inp = this.container.querySelector('#phidao-real-input');
       if(inp) inp.value = '';
       this.lockedTarget = null;
@@ -604,9 +609,8 @@ html:not(.dark) #cannon-combo-val {
       this.wrongStreak = 0;
     } else {
       this.lockedTarget = null;
-      this.wrongStreak++;
-      this.music.playMiss();
-      this.shakeTypedBuf();
+      if(grew) this.wrongStreak++;
+      if(grew){ this.music.playMiss(); this.shakeTypedBuf(); }
 
       if(this.wrongStreak >= 5){
         const inp = this.container.querySelector('#phidao-real-input');
@@ -630,6 +634,7 @@ html:not(.dark) #cannon-combo-val {
 
   handleFiveMissPenalty(){
     this.wrongStreak = 0;
+    this._prevInputLen = 0;
     this.typedBuffer = '';
     const inp = this.container.querySelector('#phidao-real-input');
     if(inp) inp.value = '';

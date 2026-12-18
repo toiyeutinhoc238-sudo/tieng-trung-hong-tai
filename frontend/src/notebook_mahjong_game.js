@@ -120,6 +120,9 @@ export class MahjongGameEngine {
 
     // Play & Speech Modes
     this.playMode = options.competitive ? 'challenge' : localStorage.getItem('mahjong_play_mode') || 'practice';// 'practice' (infinite time) or 'challenge' (countdown timer)
+    // Kiểu nối: 'hanzi-meaning' | 'hanzi-pinyin' | 'pinyin-meaning'
+    const savedPair = localStorage.getItem('mahjong_pair_mode');
+    this.pairMode = ['hanzi-meaning', 'hanzi-pinyin', 'pinyin-meaning'].includes(savedPair) ? savedPair : 'hanzi-meaning';
     this.autoSpeech = localStorage.getItem('mahjong_auto_speech') !== 'false'; // default true
 
     // Selection
@@ -164,6 +167,11 @@ export class MahjongGameEngine {
             <strong style="color: #10b981;">MẠT CHƯỢC</strong>
           </div>
 
+          <select id="mahjong-pair-mode" title="Chọn kiểu nối" style="font-weight: 800; border-radius: 50px; padding: 5px 10px; cursor: pointer; background: rgba(15,23,42,0.6); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.5);">
+            <option value="hanzi-meaning"${this.pairMode === 'hanzi-meaning' ? ' selected' : ''}>Hán ↔ Nghĩa</option>
+            <option value="hanzi-pinyin"${this.pairMode === 'hanzi-pinyin' ? ' selected' : ''}>Hán ↔ Pinyin</option>
+            <option value="pinyin-meaning"${this.pairMode === 'pinyin-meaning' ? ' selected' : ''}>Pinyin ↔ Nghĩa</option>
+          </select>
           <!-- Play Mode Toggle Button -->
           <button type="button" id="mahjong-mode-toggle-btn" class="btn btn-outline btn-sm" title="Chuyển chế độ Kiểm tra (Không giới hạn giờ) / Thi đấu (Đếm ngược)" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; border-radius: 50px; cursor: pointer; padding: 5px 12px;">
             <span id="mahjong-mode-icon-text">${this.playMode === 'practice' ? '<i class="fa-solid fa-infinity" style="color: #10b981;"></i> <span style="color:#10b981;">Kiểm tra</span>' : '<i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <span style="color:#fbbf24;">Thi đấu</span>'}</span>
@@ -322,6 +330,15 @@ export class MahjongGameEngine {
     const shuffleBtn = this.container.querySelector('#tool-shuffle');
     const bombBtn = this.container.querySelector('#tool-bomb');
 
+    const pairSel = this.container.querySelector('#mahjong-pair-mode');
+    if (pairSel) {
+      pairSel.addEventListener('change', () => {
+        this.pairMode = pairSel.value;
+        localStorage.setItem('mahjong_pair_mode', this.pairMode);
+        this.showToast('🔄 Đổi kiểu nối — ván mới bắt đầu!');
+        this.start();
+      });
+    }
     const modeToggleBtn = this.container.querySelector('#mahjong-mode-toggle-btn');
     if (modeToggleBtn) {
       modeToggleBtn.addEventListener('click', (e) => {
@@ -526,36 +543,16 @@ export class MahjongGameEngine {
       const cleanPinyin = wordObj.pinyin || 'hànzì';
       const cleanMeaning = wordObj.meaning || wordObj.vietnamese || wordObj.vi || 'từ vựng';
 
-      // Tile 1: Always Chinese Hanzi
-      tilesList.push({
+      const parts = { hanzi: cleanWord, pinyin: cleanPinyin, meaning: cleanMeaning };
+      const [t1, t2] = this.pairMode.split('-').map(t => t === 'hanzi' ? 'hanzi' : t);
+      [t1, t2].forEach(t => tilesList.push({
         pairId: pairId,
         word: cleanWord,
-        text: cleanWord,
-        type: 'hanzi',
+        text: parts[t],
+        type: t,
         pinyin: cleanPinyin,
         meaning: cleanMeaning
-      });
-
-      // Tile 2: Alternate between Meaning (70%) and Pinyin (30%) for great educational balance
-      if (i % 3 === 0) {
-        tilesList.push({
-          pairId: pairId,
-          word: cleanWord,
-          text: cleanPinyin,
-          type: 'pinyin',
-          pinyin: cleanPinyin,
-          meaning: cleanMeaning
-        });
-      } else {
-        tilesList.push({
-          pairId: pairId,
-          word: cleanWord,
-          text: cleanMeaning,
-          type: 'meaning',
-          pinyin: cleanPinyin,
-          meaning: cleanMeaning
-        });
-      }
+      }));
     }
 
     // Shuffle tiles
@@ -838,12 +835,8 @@ export class MahjongGameEngine {
           this.sfx.playPowerup();
           this.timeLeft = Math.min(150, this.timeLeft + 50); // Thêm 50s thưởng
           
-          // HỒI PHỤC ĐẦY ĐỦ VẬT PHẨM TRỢ GIÚP CHO MỖI VÁN / MÀN MỚI
-          this.hintCount = 3;
-          this.shuffleCount = 3;
-          this.bombCount = 2;
-
-          this.showToast(`🎉 XUẤT SẮC QUA MÀN ${this.currentLevel - 1}! Sang Màn ${this.currentLevel}/${this.totalLevels} (${this.unplayedWordsPool.length} từ tiếp theo)... Đã hồi đầy đủ Trợ giúp!`);
+          // Trợ giúp KHÔNG hồi lại: cả ván chỉ có số lượt cố định
+          this.showToast(`🎉 XUẤT SẮC QUA MÀN ${this.currentLevel - 1}! Sang Màn ${this.currentLevel}/${this.totalLevels} (${this.unplayedWordsPool.length} từ tiếp theo)...`);
           this.initBoard();
           this.updateHUD();
         } else {

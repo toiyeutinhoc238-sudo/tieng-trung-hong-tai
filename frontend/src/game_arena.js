@@ -1,22 +1,29 @@
 /**
- * Trang Game (games.html): Game ôn tập · Game thi đấu · Game nhập vai
+ * Trang Game (games.html): Game ôn tập · Game xếp hạng (1 người) · Game đối kháng (2 người) · Game nhập vai
  *   #            → 3 mục
- *   #thi-dau     → danh sách game thi đấu
+ *   #thi-dau     → danh sách game xếp hạng (1 người)
+ *   #doi-khang   → game đối kháng 2 người (sắp ra mắt)
  *   #thi-dau/<k> → chọn cấp độ + bảng xếp hạng + Bắt đầu
  */
 import { CannonGameEngine } from './notebook_cannon_game.js';
 import { SnakeGameEngine } from './notebook_snake_game.js';
 import { MahjongGameEngine } from './notebook_mahjong_game.js';
+import { RacingGameEngine } from './notebook_racing_game.js';
 
 const GAMES = [
-  { key: 'quiz', name: 'Quizzy', desc: 'Trắc nghiệm chọn đáp án', icon: 'fa-gamepad', tone: 'blue' },
-  { key: 'mahjong', name: 'Mạt Chược', desc: 'Nối cặp chữ Hán và nghĩa', icon: 'fa-clone', tone: 'amber', engine: MahjongGameEngine },
-  { key: 'snake', name: 'Nuôi Rắn', desc: 'Điều khiển rắn ăn đáp án đúng', icon: 'fa-worm', tone: 'green', engine: SnakeGameEngine },
-  { key: 'cannon', name: 'Bắn Từ Vựng', desc: 'Gõ pinyin để bắn từ (cần bàn phím)', icon: 'fa-crosshairs', tone: 'rose', engine: CannonGameEngine }
+  { key: 'quiz', name: 'Quizzy', desc: 'Trắc nghiệm chọn đáp án', icon: 'fa-gamepad', tone: 'blue', cover: 'quizzy' },
+  { key: 'mahjong', name: 'Mạt Chược', desc: 'Nối cặp chữ Hán và nghĩa', icon: 'fa-clone', tone: 'amber', cover: 'mahjong', engine: MahjongGameEngine },
+  { key: 'snake', name: 'Nuôi Rắn', desc: 'Điều khiển rắn ăn đáp án đúng', icon: 'fa-worm', tone: 'green', cover: 'snake', engine: SnakeGameEngine },
+  { key: 'cannon', name: 'Bắn Từ Vựng', desc: 'Gõ pinyin để bắn từ (cần bàn phím)', icon: 'fa-crosshairs', tone: 'rose', cover: 'cannon', engine: CannonGameEngine },
+  { key: 'racing', name: 'Đua Xe', desc: 'Lái xe vào cổng có nghĩa đúng', icon: 'fa-car-side', tone: 'blue', engine: RacingGameEngine }
+];
+
+const VERSUS_SOON = [
+  { name: 'Leo Trường Thành', desc: 'Trả lời A/B/C/D, ai leo cao hơn thắng', cover: 'climb' },
+  { name: 'Phá Thành', desc: 'Nhập pinyin để bắn, phá thành đối thủ', cover: 'siege' }
 ];
 
 const COMING_SOON = [
-  { name: 'Đua Xe', icon: 'fa-car-side' },
   { name: 'Bắn Gà', icon: 'fa-jet-fighter-up' },
   { name: 'Lắc đầu chọn đáp án', icon: 'fa-camera' },
   { name: 'Chém hoa quả bằng tay', icon: 'fa-hand-pointer' },
@@ -50,6 +57,7 @@ function toast(message, isError) {
 
 function currentRoute() {
   const [section, key] = location.hash.replace(/^#/, '').split('/');
+  if (section === 'doi-khang') return { name: 'versus' };
   if (section !== 'thi-dau') return { name: 'menu' };
   const game = GAMES.find(g => g.key === key);
   return game ? { name: 'arena', game } : { name: 'list' };
@@ -60,6 +68,7 @@ function render() {
   const route = currentRoute();
   if (route.name === 'menu') renderMenu();
   else if (route.name === 'list') renderList();
+  else if (route.name === 'versus') renderVersus();
   else renderArena(route.game);
   window.scrollTo(0, 0);
 }
@@ -75,18 +84,31 @@ function renderMenu() {
   view.innerHTML = `
     <div class="ga-modes">
       ${card('/index.html?tab=flashcards', 'green', 'fa-book-open', 'Game ôn tập', 'Chọn bài trong Sổ tay rồi chơi, không tính xếp hạng')}
-      ${card('#thi-dau', 'blue', 'fa-trophy', 'Game thi đấu', 'Chọn game, chọn cấp độ HSK và đua bảng xếp hạng')}
+      ${card('#thi-dau', 'blue', 'fa-trophy', 'Game xếp hạng', '1 người chơi: chọn cấp độ HSK và đua bảng xếp hạng')}
+      ${card('#doi-khang', 'amber', 'fa-users', 'Game đối kháng', '2 người chơi đấu trực tiếp: leo Vạn Lý Trường Thành, phá thành')}
       ${card('/shop-games.html', 'rose', 'fa-store', 'Game nhập vai', 'Tình huống thực tế: quán trà sữa, tạp hóa, nông trại…')}
     </div>`;
 }
 
+function renderVersus() {
+  titleEl.textContent = 'Game đối kháng (2 người)';
+  view.innerHTML = `
+    <div class="ga-games">
+      ${VERSUS_SOON.map(g => `
+        <div class="ga-game ga-game-soon ga-game-cover">
+          <img class="ga-cover" src="/assets/cover_${g.cover}.jpg" alt="" loading="lazy">
+          <span><strong>${g.name}</strong><small>${g.desc} · Sắp ra mắt</small></span>
+        </div>`).join('')}
+    </div>`;
+}
+
 function renderList() {
-  titleEl.textContent = 'Game thi đấu';
+  titleEl.textContent = 'Game xếp hạng (1 người)';
   view.innerHTML = `
     <div class="ga-games">
       ${GAMES.map(g => `
         <a class="ga-game ga-tone-${g.tone}" href="#thi-dau/${g.key}">
-          <i class="fa-solid ${g.icon}"></i>
+          ${g.cover ? `<img class="ga-cover" src="/assets/cover_${g.cover}.jpg" alt="" loading="lazy">` : `<i class="fa-solid ${g.icon}"></i>`}
           <span><strong>${g.name}</strong><small>${g.desc}</small></span>
         </a>`).join('')}
     </div>
@@ -101,16 +123,16 @@ function renderList() {
 }
 
 function renderArena(game) {
-  titleEl.textContent = 'Game thi đấu';
+  titleEl.textContent = 'Game xếp hạng (1 người)';
   view.innerHTML = `
     <div class="ga-arena">
       <aside class="ga-side">
         <div class="ga-card ga-pick ga-tone-${game.tone}">
-          <i class="fa-solid ${game.icon}"></i>
+          ${game.cover ? `<img class="ga-cover" src="/assets/cover_${game.cover}.jpg" alt="">` : `<i class="fa-solid ${game.icon}"></i>`}
           <span><strong>${game.name}</strong><small>${game.desc}</small></span>
         </div>
         <div class="ga-card ga-levels">
-          <h2>Chọn cấp độ thi đấu</h2>
+          <h2>Chọn cấp độ xếp hạng</h2>
           <div class="ga-level-list">
             ${LEVELS.map(l => `<button type="button" data-level="${l}" class="${l === level ? 'active' : ''}">HSK ${l}</button>`).join('')}
           </div>
@@ -177,7 +199,7 @@ async function loadBoard(gameKey) {
     if (request !== boardRequest) return;
     const rows = data.top.slice(0, TOP_ROWS);
     if (data.me && data.me.rank > TOP_ROWS) rows.push(data.me);
-    if (!rows.length) note('Chưa có ai thi đấu. Hãy là người đầu tiên!');
+    if (!rows.length) note('Chưa có ai chơi. Hãy là người đầu tiên!');
     else body.innerHTML = rows.map(rowHtml).join('');
   } catch (e) {
     if (request === boardRequest) note('Không tải được bảng xếp hạng.');
@@ -202,12 +224,12 @@ async function submitScore(gameKey, atLevel, score) {
 
 async function startGame(game) {
   if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-    if (typeof window.openLoginPrompt === 'function') window.openLoginPrompt('chơi Game thi đấu', () => startGame(game));
+    if (typeof window.openLoginPrompt === 'function') window.openLoginPrompt('chơi Game xếp hạng', () => startGame(game));
     return;
   }
   // Giữ nguyên quyền như Đấu Trường Quiz trước đây: HSK 1 miễn phí, cấp cao cần VIP
   if (level !== '1' && typeof window.isUserVip === 'function' && !window.isUserVip()) {
-    if (typeof window.requireVip === 'function') window.requireVip(`Game thi đấu HSK ${level}`);
+    if (typeof window.requireVip === 'function') window.requireVip(`Game xếp hạng HSK ${level}`);
     return;
   }
   if (session) return;
@@ -286,6 +308,7 @@ document.getElementById('ga-back').addEventListener('click', () => {
   const route = currentRoute();
   if (session) closePlay();
   else if (route.name === 'arena') location.hash = 'thi-dau';
+  else if (route.name === 'versus') location.hash = '';
   else if (route.name === 'list') location.hash = '';
   else location.href = '/index.html';
 });

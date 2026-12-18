@@ -1414,13 +1414,13 @@
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button type="button" id="btn-pause-resume" class="btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 6px 0 #047857; padding: 12px; font-size: 1rem; font-weight: 800; border-radius: 12px; cursor: pointer;">
-            <i class="fa-solid fa-play"></i> Tiếp Tục Làm Bài
+            <i class="fa-solid fa-play"></i> Chơi Tiếp
           </button>
           <button type="button" id="btn-pause-restart" class="btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 6px 0 #b45309; padding: 10px; font-size: 0.92rem; font-weight: 700; border-radius: 12px; cursor: pointer;">
-            <i class="fa-solid fa-rotate-right"></i> Chơi Lại Vòng Này
+            <i class="fa-solid fa-rotate-right"></i> Chơi Lại
           </button>
           <button type="button" id="btn-pause-quit" class="btn-primary" style="background: #e21b3c; box-shadow: 0 6px 0 #a9122c; padding: 10px; font-size: 0.9rem; font-weight: 700; border-radius: 12px; cursor: pointer;">
-            <i class="fa-solid fa-house"></i> Thoát Trò Chơi
+            <i class="fa-solid fa-flag-checkered"></i> Kết Thúc Trò Chơi
           </button>
         </div>
       </div>
@@ -1801,17 +1801,13 @@
     }
     if (btnPauseQuit) {
       btnPauseQuit.addEventListener('click', () => {
-        if (typeof handleSuddenExit === 'function') handleSuddenExit();
         if (pauseModal) pauseModal.style.display = 'none';
         isPaused = false;
-        saveGameHistory();
-        setTimeout(() => {
-          if (window.self !== window.top) {
-            window.parent.postMessage({ type: 'CLOSE_GAME_IFRAME' }, '*');
-          } else {
-            window.location.href = 'index.html';
-          }
-        }, 150);
+        const done = playedHistory ? playedHistory.length : 0;
+        const ok = done ? playedHistory.filter(x => x.isCorrect).length : 0;
+        endGame("Kết Thúc Trò Chơi", done > 0
+          ? `Tổng kết: <span style="color:#10b981">✔ ${ok} câu đúng</span> · <span style="color:#ef4444">✘ ${done - ok} câu sai</span> (trên ${done} câu đã trả lời)`
+          : "Bạn chưa trả lời câu nào trong ván này.");
       });
     }
 
