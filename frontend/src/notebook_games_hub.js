@@ -126,7 +126,7 @@ export class NotebookGamesHub {
           </div>
           <!-- CARD GAME 4: RACING -->
           <div class="game-choice-card card-quiz-highlight" id="btn-choose-racing" style="cursor: pointer;">
-            <div class="card-icon-hero">🏎️ 🏁</div>
+            <img class="game-cover" src="/assets/cover_racing.jpg" alt="Đua Xe Từ Vựng" loading="lazy">
             <h3 class="card-title">Đua Xe Từ Vựng</h3>
             <button type="button" class="btn btn-primary game-launch-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff;">
               Chơi <i class="fa-solid fa-play"></i>
