@@ -83,7 +83,7 @@ function renderMenu() {
     </a>`;
   view.innerHTML = `
     <div class="ga-modes">
-      ${card('/index.html?tab=flashcards', 'green', 'fa-book-open', 'Game ôn tập', 'Chọn bài trong Sổ tay rồi chơi, không tính xếp hạng')}
+      <!-- Tạm ẩn: Game ôn tập -->
       ${card('#thi-dau', 'blue', 'fa-trophy', 'Game xếp hạng', '1 người chơi: chọn cấp độ HSK và đua bảng xếp hạng')}
       ${card('#doi-khang', 'amber', 'fa-users', 'Game đối kháng', '2 người chơi đấu trực tiếp: leo Vạn Lý Trường Thành, phá thành')}
       ${card('/shop-games.html', 'rose', 'fa-store', 'Game nhập vai', 'Tình huống thực tế: quán trà sữa, tạp hóa, nông trại…')}
