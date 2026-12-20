@@ -99,3 +99,8 @@ html body.ga-body .ga-crown b { color: #14181f !important; }
 .ga-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
 .ga-body a.ga-game:has(.ga-cover), .ga-pick:has(.ga-cover) { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 14px; }
 .ga-body .ga-game-cover { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 10px 14px; }
+
+/* Màn chơi: bỏ khung thẻ trắng, để game phóng to gần hết màn hình */
+.ga-play { padding: 46px 0 0; }
+.ga-play .notebook-games-hub-wrapper { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; backdrop-filter: none; }
+.ga-play .godot-wrap { border-radius: 0; }

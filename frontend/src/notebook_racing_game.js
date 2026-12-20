@@ -29,7 +29,7 @@ export class RacingGameEngine {
 
   render() {
     this.container.innerHTML = `
-      <div class="race-wrap" style="position:relative;width:min(100%, calc((100vh - 100px) * 0.6));min-width:280px;aspect-ratio:480/800;margin:0 auto;background:#0f172a;border-radius:14px;overflow:hidden;">
+      <div class="race-wrap" style="position:relative;width:min(100%, calc((100vh - 46px) * 0.6));min-width:280px;aspect-ratio:480/800;margin:0 auto;background:#0f172a;border-radius:0;overflow:hidden;">
         <div class="race-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-weight:800;font-family:'Be Vietnam Pro',system-ui,sans-serif;">Đang tải game…</div>
       </div>`;
     this.wrap = this.container.querySelector('.race-wrap');
