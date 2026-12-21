@@ -5,6 +5,7 @@ const GAMES := {
 	"snake": preload("res://snake.gd"),
 	"mahjong": preload("res://mahjong.gd"),
 	"cannon": preload("res://cannon.gd"),
+	"quizzy": preload("res://quizzy.gd"),
 }
 
 

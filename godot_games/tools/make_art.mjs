@@ -225,4 +225,62 @@ write('deco_lantern', `
   <path d="M64 112 V124" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>`,
   rg('r', '#fca5a5', '#dc2626'));
 
+
+// ===================== QUIZZY (phong cách anime) =====================
+const AO = '#5b3a4e'; // nét viền anime mảnh, màu nâu tím
+const ast = `stroke="${AO}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+function writeVB(name, body, defs) {
+  fs.writeFileSync(path.join(OUT, name + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="270" height="330" viewBox="-10 0 180 220"><defs>${defs}</defs>${body}</svg>`);
+}
+function girl(name, expr) {
+  const eyes = expr === 'happy'
+    ? `<path d="M42 92 Q52 78 64 92" fill="none" stroke="${AO}" stroke-width="5" stroke-linecap="round"/><path d="M96 92 Q108 78 118 92" fill="none" stroke="${AO}" stroke-width="5" stroke-linecap="round"/>`
+    : `<g>
+        <ellipse cx="53" cy="94" rx="14" ry="19" fill="#fff" ${ast}/>
+        <ellipse cx="107" cy="94" rx="14" ry="19" fill="#fff" ${ast}/>
+        <ellipse cx="53" cy="97" rx="11" ry="15" fill="url(#iris)"/><ellipse cx="107" cy="97" rx="11" ry="15" fill="url(#iris)"/>
+        <ellipse cx="53" cy="99" rx="5.5" ry="8" fill="#2b1a3a"/><ellipse cx="107" cy="99" rx="5.5" ry="8" fill="#2b1a3a"/>
+        <circle cx="48" cy="89" r="4.6" fill="#fff"/><circle cx="102" cy="89" r="4.6" fill="#fff"/>
+        <circle cx="58" cy="105" r="2.2" fill="#fff"/><circle cx="112" cy="105" r="2.2" fill="#fff"/>
+        <path d="M38 80 Q52 70 68 80 M92 80 Q108 70 122 80" fill="none" stroke="${AO}" stroke-width="4.5" stroke-linecap="round"/>
+      </g>`;
+  const brows = expr === 'sad'
+    ? `<path d="M40 66 L64 72 M120 66 L96 72" stroke="${AO}" stroke-width="3.5" stroke-linecap="round"/>`
+    : `<path d="M40 70 Q52 62 66 68 M94 68 Q108 62 120 70" fill="none" stroke="${AO}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const mouth = expr === 'happy'
+    ? `<path d="M66 124 Q80 142 94 124 Z" fill="#e8546e" ${ast} stroke-width="2.4"/><path d="M71 130 Q80 136 89 130" fill="#ff9aa9" stroke="none"/>`
+    : expr === 'sad'
+      ? `<path d="M70 132 Q80 122 90 132" fill="none" stroke="${AO}" stroke-width="3.2" stroke-linecap="round"/>`
+      : `<path d="M72 126 Q80 133 88 126" fill="none" stroke="${AO}" stroke-width="3.2" stroke-linecap="round"/>`;
+  const extra = expr === 'sad' ? `<path d="M128 78 q8 14 0 20 q-8 -6 0 -20z" fill="#9bdcff" ${ast} stroke-width="2"/>` : (expr === 'happy' ? `<g fill="#fde047" ${ast} stroke-width="1.6"><path d="M18 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M142 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>` : '');
+  writeVB(name, `
+  <path d="M30 70 C0 90 -2 160 22 196 C34 170 36 130 40 100Z" fill="url(#hair)" ${ast}/>
+  <path d="M130 70 C160 90 162 160 138 196 C126 170 124 130 120 100Z" fill="url(#hair)" ${ast}/>
+  <path d="M12 168 C16 196 36 206 52 196 C42 186 30 176 22 160Z" fill="url(#hair)" ${ast}/>
+  <path d="M148 168 C144 196 124 206 108 196 C118 186 130 176 138 160Z" fill="url(#hair)" ${ast}/>
+  <path d="M28 70 C28 22 132 22 132 70 L132 118 L28 118Z" fill="url(#hair)" ${ast}/>
+  <path d="M46 150 L34 214 L126 214 L114 150Z" fill="#fff" ${ast}/>
+  <path d="M46 150 L80 176 L114 150 L126 214 L34 214Z" fill="#fff" stroke="none"/>
+  <path d="M34 214 L46 150 L80 178 L72 214Z" fill="#7c8cff" ${ast}/><path d="M126 214 L114 150 L80 178 L88 214Z" fill="#7c8cff" ${ast}/>
+  <path d="M68 162 L80 190 L92 162 L80 154Z" fill="#fb7185" ${ast}/>
+  <rect x="68" y="136" width="24" height="22" rx="8" fill="#ffe6d5" ${ast}/>
+  <path d="M28 70 C26 120 40 146 80 148 C120 146 134 120 132 70 C132 40 28 40 28 70Z" fill="#ffe9db" ${ast}/>
+  <path d="M26 74 C26 28 134 28 134 74 C120 56 106 52 96 40 C90 56 70 62 52 56 C42 62 34 66 26 74Z" fill="url(#hair)" ${ast}/>
+  <path d="M80 30 C74 52 64 62 56 68 M80 30 C86 52 96 62 104 68" fill="none" stroke="#fff" stroke-width="2.4" opacity=".4"/>
+  <path d="M52 24 C40 12 24 18 26 34 C36 30 46 30 52 24Z" fill="#fb7185" ${ast}/><path d="M52 24 C62 12 78 18 72 36 C64 32 56 30 52 24Z" fill="#fb7185" ${ast}/><circle cx="53" cy="28" r="5" fill="#fda4af" ${ast}/>
+  <ellipse cx="38" cy="116" rx="11" ry="6.5" fill="#ff9aa9" opacity=".6"/><ellipse cx="122" cy="116" rx="11" ry="6.5" fill="#ff9aa9" opacity=".6"/>
+  ${brows}${eyes}
+  <path d="M80 108 l-2 6 h5" fill="none" stroke="${AO}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  ${mouth}${extra}`,
+    lg('hair', '#ffb3d9', '#d98ee8', 0, 1) + rg('iris', '#9fe3ff', '#6a7bff', 0.5, 0.2));
+}
+girl('mascot_idle', 'idle');
+girl('mascot_happy', 'happy');
+girl('mascot_sad', 'sad');
+
+write('deco_petal', `<path d="M64 8 C100 20 118 60 96 100 C84 120 70 124 64 118 C58 124 44 120 32 100 C10 60 28 20 64 8Z" fill="url(#p)" stroke="#e879a8" stroke-width="3" stroke-linejoin="round"/><path d="M64 118 V70" stroke="#f9a8d4" stroke-width="3" opacity=".6"/><path d="M64 8 L64 24" stroke="#fff" stroke-width="3" opacity="0"/>`, lg('p', '#ffe4f0', '#fda4c8'));
+write('deco_cloud', `<path d="M20 96 C0 96 0 66 24 64 C26 40 56 34 68 52 C78 36 112 40 112 66 C132 66 134 96 112 96Z" fill="#fff" opacity=".9"/>`);
+write('deco_torii', `<g fill="#e5484d" stroke="#8a2330" stroke-width="3" stroke-linejoin="round"><path d="M4 30 Q64 22 124 30 L120 44 Q64 36 8 44Z"/><rect x="14" y="52" width="100" height="10"/><rect x="26" y="44" width="12" height="80"/><rect x="90" y="44" width="12" height="80"/><rect x="56" y="40" width="16" height="14" fill="#8a2330"/></g>`);
+write('ui_ribbon', `<path d="M4 34 H124 L112 64 L124 94 H4 L16 64Z" fill="url(#r)" stroke="#9d3a60" stroke-width="4" stroke-linejoin="round"/>`, lg('r', '#ff9ec4', '#f0629a'));
+
 console.log('đã ghi', fs.readdirSync(OUT).length, 'sprite vào', OUT);
