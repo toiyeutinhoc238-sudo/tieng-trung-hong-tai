@@ -227,7 +227,7 @@ write('deco_lantern', `
 
 
 // ===================== QUIZZY (phong cách anime) =====================
-const AO = '#5b3a4e'; // nét viền anime mảnh, màu nâu tím
+const AO = '#34486f'; // nét viền anime mảnh, màu nâu tím
 const ast = `stroke="${AO}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 function writeVB(name, body, defs) {
   fs.writeFileSync(path.join(OUT, name + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="270" height="330" viewBox="-10 0 180 220"><defs>${defs}</defs>${body}</svg>`);
@@ -252,7 +252,7 @@ function girl(name, expr) {
     : expr === 'sad'
       ? `<path d="M70 132 Q80 122 90 132" fill="none" stroke="${AO}" stroke-width="3.2" stroke-linecap="round"/>`
       : `<path d="M72 126 Q80 133 88 126" fill="none" stroke="${AO}" stroke-width="3.2" stroke-linecap="round"/>`;
-  const extra = expr === 'sad' ? `<path d="M128 78 q8 14 0 20 q-8 -6 0 -20z" fill="#9bdcff" ${ast} stroke-width="2"/>` : (expr === 'happy' ? `<g fill="#fde047" ${ast} stroke-width="1.6"><path d="M18 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M142 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>` : '');
+  const extra = expr === 'sad' ? `<path d="M128 78 q8 14 0 20 q-8 -6 0 -20z" fill="#9bdcff" ${ast} stroke-width="2"/>` : (expr === 'happy' ? `<g fill="#e6f8ff" ${ast} stroke-width="1.6"><path d="M18 40 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M142 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/></g>` : '');
   writeVB(name, `
   <path d="M30 70 C0 90 -2 160 22 196 C34 170 36 130 40 100Z" fill="url(#hair)" ${ast}/>
   <path d="M130 70 C160 90 162 160 138 196 C126 170 124 130 120 100Z" fill="url(#hair)" ${ast}/>
@@ -261,18 +261,19 @@ function girl(name, expr) {
   <path d="M28 70 C28 22 132 22 132 70 L132 118 L28 118Z" fill="url(#hair)" ${ast}/>
   <path d="M46 150 L34 214 L126 214 L114 150Z" fill="#fff" ${ast}/>
   <path d="M46 150 L80 176 L114 150 L126 214 L34 214Z" fill="#fff" stroke="none"/>
-  <path d="M34 214 L46 150 L80 178 L72 214Z" fill="#7c8cff" ${ast}/><path d="M126 214 L114 150 L80 178 L88 214Z" fill="#7c8cff" ${ast}/>
+  <path d="M34 214 L46 150 L80 178 L72 214Z" fill="#8ec5ff" ${ast}/><path d="M126 214 L114 150 L80 178 L88 214Z" fill="#8ec5ff" ${ast}/>
   <path d="M68 162 L80 190 L92 162 L80 154Z" fill="#fb7185" ${ast}/>
   <rect x="68" y="136" width="24" height="22" rx="8" fill="#ffe6d5" ${ast}/>
   <path d="M28 70 C26 120 40 146 80 148 C120 146 134 120 132 70 C132 40 28 40 28 70Z" fill="#ffe9db" ${ast}/>
   <path d="M26 74 C26 28 134 28 134 74 C120 56 106 52 96 40 C90 56 70 62 52 56 C42 62 34 66 26 74Z" fill="url(#hair)" ${ast}/>
   <path d="M80 30 C74 52 64 62 56 68 M80 30 C86 52 96 62 104 68" fill="none" stroke="#fff" stroke-width="2.4" opacity=".4"/>
-  <path d="M52 24 C40 12 24 18 26 34 C36 30 46 30 52 24Z" fill="#fb7185" ${ast}/><path d="M52 24 C62 12 78 18 72 36 C64 32 56 30 52 24Z" fill="#fb7185" ${ast}/><circle cx="53" cy="28" r="5" fill="#fda4af" ${ast}/>
+  <g transform="translate(112 30) rotate(-12)"><path d="M0 0 C-30 -26 -66 -6 -52 22 C-38 14 -18 12 0 0Z" fill="#4aa8f0" ${ast}/><path d="M-14 -4 C-30 -12 -44 -6 -48 6" fill="none" stroke="#bfe6ff" stroke-width="2"/></g>
+  <g transform="translate(112 28)"><g fill="#f4616f" ${ast}><ellipse cx="0" cy="-15" rx="8" ry="15"/><ellipse cx="14" cy="-5" rx="8" ry="15" transform="rotate(72 14 -5)"/><ellipse cx="9" cy="12" rx="8" ry="15" transform="rotate(144 9 12)"/><ellipse cx="-9" cy="12" rx="8" ry="15" transform="rotate(216 -9 12)"/><ellipse cx="-14" cy="-5" rx="8" ry="15" transform="rotate(288 -14 -5)"/></g><circle r="5" fill="#ffd54a" ${ast} stroke-width="1.8"/></g>
   <ellipse cx="38" cy="116" rx="11" ry="6.5" fill="#ff9aa9" opacity=".6"/><ellipse cx="122" cy="116" rx="11" ry="6.5" fill="#ff9aa9" opacity=".6"/>
   ${brows}${eyes}
   <path d="M80 108 l-2 6 h5" fill="none" stroke="${AO}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
   ${mouth}${extra}`,
-    lg('hair', '#ffb3d9', '#d98ee8', 0, 1) + rg('iris', '#9fe3ff', '#6a7bff', 0.5, 0.2));
+    lg('hair', '#ffffff', '#9ec3ee', 0, 1) + rg('iris', '#d5f3ff', '#2f7de1', 0.5, 0.2));
 }
 girl('mascot_idle', 'idle');
 girl('mascot_happy', 'happy');
@@ -283,4 +284,8 @@ write('deco_cloud', `<path d="M20 96 C0 96 0 66 24 64 C26 40 56 34 68 52 C78 36 
 write('deco_torii', `<g fill="#e5484d" stroke="#8a2330" stroke-width="3" stroke-linejoin="round"><path d="M4 30 Q64 22 124 30 L120 44 Q64 36 8 44Z"/><rect x="14" y="52" width="100" height="10"/><rect x="26" y="44" width="12" height="80"/><rect x="90" y="44" width="12" height="80"/><rect x="56" y="40" width="16" height="14" fill="#8a2330"/></g>`);
 write('ui_ribbon', `<path d="M4 34 H124 L112 64 L124 94 H4 L16 64Z" fill="url(#r)" stroke="#9d3a60" stroke-width="4" stroke-linejoin="round"/>`, lg('r', '#ff9ec4', '#f0629a'));
 
+
+write('deco_bubble', `<circle cx="64" cy="64" r="54" fill="url(#b)" stroke="#e8f8ff" stroke-width="5" opacity=".95"/><ellipse cx="44" cy="40" rx="14" ry="8" fill="#fff" opacity=".9" transform="rotate(-35 44 40)"/><circle cx="88" cy="88" r="6" fill="#fff" opacity=".6"/>`, `<radialGradient id="b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.75" stop-color="#bfe9ff" stop-opacity="0.25"/><stop offset="1" stop-color="#9fdcff" stop-opacity="0.6"/></radialGradient>`);
+write('deco_fish', `<path d="M16 64 C40 28 84 30 106 64 C84 98 40 100 16 64Z" fill="url(#f)" stroke="#2a5aa8" stroke-width="4"/><path d="M104 64 L128 40 L124 64 L128 88Z" fill="#5fb8ff" stroke="#2a5aa8" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="58" r="6" fill="#fff" stroke="#1e3a6e" stroke-width="3"/><circle cx="38" cy="58" r="2.5" fill="#1e3a6e"/><path d="M60 40 Q70 64 60 88" fill="none" stroke="#fff" stroke-width="4" opacity=".5"/>`, lg('f', '#9be4ff', '#3b8de8'));
+write('deco_ray', `<path d="M40 0 H88 L128 128 H0Z" fill="url(#r)"/>`, `<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>`);
 console.log('đã ghi', fs.readdirSync(OUT).length, 'sprite vào', OUT);
