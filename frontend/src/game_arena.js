@@ -213,12 +213,14 @@ async function submitScore(gameKey, atLevel, score) {
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ game: gameKey, level: atLevel, score })
     });
-    if (!res.ok) throw new Error(res.status);
+    if (!res.ok) { const err = new Error('HTTP ' + res.status); err.status = res.status; throw err; }
     const data = await res.json();
     if (data.newBest) toast(`Kỷ lục mới của bạn: ${data.best.toLocaleString('vi-VN')} điểm!`);
     loadBoard(gameKey);
   } catch (e) {
-    toast('Chưa lưu được điểm lên bảng xếp hạng.', true);
+    console.warn('[arena] gửi điểm lỗi:', gameKey, atLevel, score, e);
+    const why = e && e.status === 401 ? ' (phiên đăng nhập hết hạn, hãy đăng nhập lại)' : (e && e.status ? ` (mã lỗi ${e.status})` : ' (lỗi mạng)');
+    toast('Chưa lưu được điểm lên bảng xếp hạng' + why + '.', true);
   }
 }
 
