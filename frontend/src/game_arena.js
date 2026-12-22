@@ -11,6 +11,7 @@ import { QuizzyGameEngine } from './notebook_quizzy_game.js';
 import { MahjongGameEngine } from './notebook_mahjong_game.js';
 import { RacingGameEngine } from './notebook_racing_game.js';
 import { ChickenGameEngine } from './notebook_chicken_game.js';
+import { MazeGameEngine } from './notebook_maze_game.js';
 
 const GAMES = [
   { key: 'quiz', name: 'Quizzy', desc: 'Trắc nghiệm chọn đáp án', icon: 'fa-gamepad', tone: 'blue', cover: 'quizzy', engine: QuizzyGameEngine },
@@ -18,7 +19,8 @@ const GAMES = [
   { key: 'snake', name: 'Nuôi Rắn', desc: 'Điều khiển rắn ăn đáp án đúng', icon: 'fa-worm', tone: 'green', cover: 'snake', engine: SnakeGameEngine },
   { key: 'cannon', name: 'Bắn Từ Vựng', desc: 'Gõ pinyin (có bàn phím ảo) để bắn từ', icon: 'fa-crosshairs', tone: 'rose', cover: 'cannon', engine: CannonGameEngine },
   { key: 'racing', name: 'Đua Xe', desc: 'Lái xe vào làn có đáp án đúng', icon: 'fa-car-side', tone: 'blue', cover: 'racing', engine: RacingGameEngine },
-  { key: 'chicken', name: 'Bắn Gà', desc: 'Kéo ná bắn gà mang đáp án đúng', icon: 'fa-crosshairs', tone: 'amber', cover: 'chicken', engine: ChickenGameEngine }
+  { key: 'chicken', name: 'Bắn Gà', desc: 'Kéo ná bắn gà mang đáp án đúng', icon: 'fa-crosshairs', tone: 'amber', cover: 'chicken', engine: ChickenGameEngine },
+  { key: 'maze', name: 'Mê Cung', desc: 'Tìm cổng có đáp án đúng, né quái vật', icon: 'fa-dungeon', tone: 'green', cover: 'maze', engine: MazeGameEngine }
 ];
 
 const VERSUS_SOON = [
