@@ -77,7 +77,7 @@ const ITEMS := {
 }
 const ITEM_BAG := ["boost", "boost", "boost", "slow", "slow", "coin", "coin", "coin", "shield", "x2", "time", "nitro"]
 const CAR_COUNT := 10
-const CAR_DRAW_W := 60.0
+const CAR_DRAW_W := 52.0
 
 var tex: Dictionary = {}
 var sel_car: int = 0

@@ -131,6 +131,7 @@ func start_game() -> void:
 	run_id += 1
 	score_reported = false
 	level = 0
+	max_hearts = Cfg.DEFAULT_HEARTS # số tim cố định, không cho chọn
 	hearts = max_hearts
 	score = 0
 	solved = 0
@@ -1294,9 +1295,6 @@ func _draw_menu() -> void:
 			_chip("save_toggle", Rect2(lx, 296, 390, 34), "Lưu tiến trình: %s" % ("BẬT" if save_on else "TẮT"), save_on, 15)
 	else:
 		ctxt("Chế độ thi đấu • không lưu tiến trình", lx + 200, 262, 17, Color("fde047"))
-	draw_string(font, Vector2(lx, 358), "Số tim", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("cbd5e1"))
-	for i in 2:
-		_chip("h_%d" % Cfg.MAX_HEARTS_OPTIONS[i], Rect2(lx + 70 + i * 66, 340, 60, 36), str(Cfg.MAX_HEARTS_OPTIONS[i]), max_hearts == int(Cfg.MAX_HEARTS_OPTIONS[i]))
 	draw_string(font, Vector2(lx, 410), "Số màn", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("cbd5e1"))
 	for i in 3:
 		var n: int = [0, 10, 20][i]

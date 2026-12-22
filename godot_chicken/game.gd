@@ -13,10 +13,10 @@ const MODES := {
 	"compete": {"name": "Thi đấu", "desc": "3 tim • chơi đến khi hết tim", "hearts": 3, "questions": 0},
 }
 const QUESTION_TIME := 10.0 # giây mỗi câu
-const TARGET_CHICKENS := 5 # số gà chạy cùng lúc (mục tiêu, không bắt buộc)
-const TARGET_CHICKENS_LATE := 6 # sau LATE_AFTER câu
+const TARGET_CHICKENS := 3 # số gà chạy cùng lúc (mục tiêu, không bắt buộc)
+const TARGET_CHICKENS_LATE := 4 # sau LATE_AFTER câu
 const LATE_AFTER := 6
-const MIN_GAP_SAME_ROW := 310.0 # khoảng cách tối thiểu giữa hai gà cùng hàng (px)
+const MIN_GAP_SAME_ROW := 270.0 # khoảng cách tối thiểu giữa hai gà cùng hàng (px)
 const MIN_GAP_OTHER_ROW := 120.0 # tối thiểu theo chiều ngang giữa hai gà khác hàng khi sinh ra
 const SPEEDS := [66.0, 90.0, 114.0] # chậm / trung bình / hơi nhanh (px/giây)
 const SCARE_SPEED_MUL := 2.4 # gà hoảng sợ chạy nhanh gấp mấy lần
@@ -26,7 +26,8 @@ const MIN_CORRECT_VISIBLE := 2.5 # gà đáp án đúng phải còn trên màn h
 const SCORE_CORRECT := 100
 const SCORE_PER_SEC := 5
 # hàng gà: y = vị trí chân, s = tỉ lệ vẽ
-const ROWS := [{"y": 262.0, "s": 1.05}, {"y": 420.0, "s": 1.2}]
+# một hàng gà duy nhất (gà nhỏ hơn, dễ ngắm hơn); thêm phần tử để có thêm hàng
+const ROWS := [{"y": 372.0, "s": 1.0}]
 const SLING_POS := Vector2(480, 409) # góc trên của sprite ná (căn giữa theo x)
 const POCKET := Vector2(480, 446) # chỗ đặt đá lúc nghỉ
 const STONE_SPEED := 1150.0
@@ -277,16 +278,14 @@ func _make_chicken(row: int, dir: int, x: float, text: String) -> Dictionary:
 
 # gà ban đầu rải sẵn trên sân, đủ khoảng cách; luôn có ít nhất một gà đáp án đúng
 func _populate_start() -> void:
-	var dirs: Array = [1 if randf() < 0.5 else -1, 0]
-	dirs[1] = -dirs[0]
-	var xs: Array = [[250.0, 680.0], [430.0, 860.0]]
-	var correct_slot := randi() % 4
+	var dir := 1 if randf() < 0.5 else -1
+	var xs: Array = [200.0, 500.0, 800.0]
+	var correct_slot := randi() % xs.size()
 	var k := 0
-	for r in 2:
-		for x in xs[r]:
-			var xx: float = x + randf_range(-30.0, 30.0)
-			chickens.append(_make_chicken(r, dirs[r], xx, _pick_text(k == correct_slot)))
-			k += 1
+	for x in xs:
+		var xx: float = x + randf_range(-30.0, 30.0)
+		chickens.append(_make_chicken(0, dir, xx, _pick_text(k == correct_slot)))
+		k += 1
 
 
 func _has_good_correct() -> bool:
@@ -303,7 +302,7 @@ func _has_good_correct() -> bool:
 func _try_spawn(want_correct: bool) -> bool:
 	var options := _spawn_options(MIN_GAP_SAME_ROW)
 	if options.is_empty() and want_correct:
-		options = _spawn_options(MIN_GAP_SAME_ROW * 0.8) # cần gấp đáp án đúng: nới khoảng cách (vẫn không chồng)
+		options = _spawn_options(MIN_GAP_SAME_ROW * 0.72) # cần gấp đáp án đúng: nới khoảng cách (vẫn không chồng)
 	if options.is_empty():
 		return false
 	var o: Array = options[randi() % options.size()]
@@ -314,7 +313,7 @@ func _try_spawn(want_correct: bool) -> bool:
 
 func _spawn_options(min_gap: float) -> Array:
 	var options: Array = []
-	for r in 2:
+	for r in ROWS.size():
 		var rd := _row_dir(r)
 		var dirs: Array = [rd] if rd != 0 else [1, -1]
 		for d in dirs:

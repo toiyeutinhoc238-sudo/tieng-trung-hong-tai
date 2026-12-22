@@ -11,9 +11,9 @@ const PLAYER_RADIUS := 0.3
 const HURT_LOCK := 0.35 # giây khoá xử lý va chạm sau khi bị trừ tim (không phải bất tử)
 const GATE_RADIUS := 0.4
 
-const SPEED := {"fire": 2.0, "water": 1.7, "earth": 1.5, "wind": 1.7, "spider": 1.7, "spider_chase": 2.9}
-const MONSTER_HIT_DIST := 0.58
-const MONSTER_MIN_START_DIST := 6 # số bước tối thiểu từ điểm xuất phát tới nơi quái vật hoạt động
+const SPEED := {"fire": 1.5, "water": 1.3, "earth": 1.2, "wind": 1.3, "spider": 1.4, "spider_chase": 2.3}
+const MONSTER_HIT_DIST := 0.5
+const MONSTER_MIN_START_DIST := 7 # số bước tối thiểu từ điểm xuất phát tới nơi quái vật hoạt động
 const SPIDER_MIN_START_DIST := 9
 const PATROL_HALF_LEN := 3 # độ dài mỗi bên tuyến tuần tra (ô)
 const WANDER_RADIUS := 5 # bán kính hoạt động (số bước) của quái lang thang
@@ -25,7 +25,7 @@ const SPIDER_LOSE := 9 # xa hơn mức này (số bước) thì mất dấu
 const SPIDER_LOSE_TIME := 1.5
 const SPIDER_PATROL_RADIUS := 4
 const WEB_RANGE := 2 # phun tơ tối đa 2 ô theo lưới, phải thẳng hàng và không bị tường chắn
-const WEB_COOLDOWN := 4.0
+const WEB_COOLDOWN := 5.0
 const WEB_SPEED := 6.0
 const WEB_SLOW_MUL := 0.45
 const WEB_SLOW_TIME := 2.2
@@ -50,14 +50,13 @@ const SCORE_PER_LEVEL := 10
 # cw/ch: số ô phòng (mê cung có (2cw+1) x (2ch+1) ô lưới) | braid: tỉ lệ khoét thêm tường tạo nhiều đường đi
 # mult: nhân tốc độ quái vật. Tổng quái vật luôn bị chặn bởi MAX_MONSTERS.
 const LEVELS := [
-	{"from": 1, "cw": 5, "ch": 3, "braid": 0.18, "fire": 1, "water": 0, "earth": 0, "wind": 0, "spider": 0, "mult": 0.85},
-	{"from": 3, "cw": 6, "ch": 4, "braid": 0.18, "fire": 1, "water": 1, "earth": 0, "wind": 0, "spider": 0, "mult": 0.9},
-	{"from": 5, "cw": 6, "ch": 4, "braid": 0.2, "fire": 1, "water": 1, "earth": 1, "wind": 0, "spider": 0, "mult": 0.95},
-	{"from": 7, "cw": 7, "ch": 4, "braid": 0.2, "fire": 1, "water": 1, "earth": 1, "wind": 1, "spider": 0, "mult": 1.0},
-	{"from": 9, "cw": 7, "ch": 5, "braid": 0.22, "fire": 2, "water": 1, "earth": 1, "wind": 1, "spider": 0, "mult": 1.05},
-	{"from": 10, "cw": 8, "ch": 5, "braid": 0.22, "fire": 1, "water": 1, "earth": 1, "wind": 1, "spider": 1, "mult": 1.08},
-	{"from": 13, "cw": 8, "ch": 5, "braid": 0.24, "fire": 1, "water": 2, "earth": 1, "wind": 1, "spider": 1, "mult": 1.12},
-	{"from": 16, "cw": 8, "ch": 5, "braid": 0.25, "fire": 2, "water": 1, "earth": 1, "wind": 1, "spider": 1, "mult": 1.18},
+	{"from": 1, "cw": 4, "ch": 3, "braid": 0.3, "fire": 0, "water": 0, "earth": 0, "wind": 0, "spider": 0, "mult": 0.8},
+	{"from": 2, "cw": 4, "ch": 3, "braid": 0.3, "fire": 1, "water": 0, "earth": 0, "wind": 0, "spider": 0, "mult": 0.8},
+	{"from": 4, "cw": 5, "ch": 3, "braid": 0.3, "fire": 1, "water": 1, "earth": 0, "wind": 0, "spider": 0, "mult": 0.85},
+	{"from": 7, "cw": 5, "ch": 3, "braid": 0.28, "fire": 1, "water": 1, "earth": 1, "wind": 0, "spider": 0, "mult": 0.9},
+	{"from": 10, "cw": 6, "ch": 4, "braid": 0.26, "fire": 1, "water": 1, "earth": 1, "wind": 1, "spider": 0, "mult": 0.95},
+	{"from": 14, "cw": 6, "ch": 4, "braid": 0.25, "fire": 1, "water": 1, "earth": 1, "wind": 1, "spider": 1, "mult": 1.0},
+	{"from": 18, "cw": 7, "ch": 4, "braid": 0.24, "fire": 2, "water": 1, "earth": 1, "wind": 1, "spider": 1, "mult": 1.05},
 ]
 
 
