@@ -11,6 +11,7 @@
  *   trang -> game:  game-init {json: danh sách từ, competitive}
  */
 const BASE_URL = '/godot_games/index.html';
+const DEFAULT_ASPECT = [480, 800]; // rộng, cao của khung game (lớp con có thể đổi bằng static ASPECT)
 
 export class GodotGameEngine {
   constructor(gameKey, containerEl, wordsList, onExitCallback, options = {}) {
@@ -28,8 +29,9 @@ export class GodotGameEngine {
   }
 
   render() {
+    const [aw, ah] = this.constructor.ASPECT || DEFAULT_ASPECT;
     this.container.innerHTML = `
-      <div class="godot-wrap" style="position:relative;width:min(100%, calc((100vh - 46px) * 0.6));min-width:280px;aspect-ratio:480/800;margin:0 auto;background:#0f172a;border-radius:0;overflow:hidden;">
+      <div class="godot-wrap" style="position:relative;width:min(100%, calc((100vh - 46px) * ${aw / ah}));min-width:280px;aspect-ratio:${aw}/${ah};margin:0 auto;background:#0f172a;border-radius:0;overflow:hidden;">
         <div class="godot-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-weight:800;font-family:'Be Vietnam Pro',system-ui,sans-serif;">Đang tải game…</div>
       </div>`;
     this.wrap = this.container.querySelector('.godot-wrap');
@@ -42,7 +44,7 @@ export class GodotGameEngine {
       return;
     }
     this.iframe = document.createElement('iframe');
-    this.iframe.src = `${BASE_URL}?g=${encodeURIComponent(this.gameKey)}`;
+    this.iframe.src = `${this.constructor.BASE_URL || BASE_URL}?g=${encodeURIComponent(this.gameKey)}`;
     this.iframe.title = this.gameKey;
     this.iframe.setAttribute('allow', 'autoplay; fullscreen');
     this.iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0f172a;';
