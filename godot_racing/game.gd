@@ -13,11 +13,11 @@ enum State { MENU, PLAY, PAUSE, RESULT }
 const VOCAB_PATH := "res://data/vocabulary.json"
 const TOTAL_QUESTIONS := 24
 const MAX_HEARTS := 3
-# speed: px/giây của mặt đường | time: giây/câu | obst: mức chướng ngại vật 0..1
+# speed: đơn vị/giây của mặt đường | time: giây giữa hai cổng câu hỏi liên tiếp | obst: mức chướng ngại vật 0..1
 const STAGES := [
-	{"name": "Giai đoạn 1", "speed": 220.0, "time": 10.0, "obst": 0.45},
-	{"name": "Giai đoạn 2", "speed": 280.0, "time": 8.0, "obst": 0.7},
-	{"name": "Giai đoạn 3", "speed": 340.0, "time": 6.0, "obst": 0.95},
+	{"name": "Giai đoạn 1", "speed": 220.0, "time": 7.0, "obst": 0.45},
+	{"name": "Giai đoạn 2", "speed": 280.0, "time": 6.0, "obst": 0.7},
+	{"name": "Giai đoạn 3", "speed": 340.0, "time": 5.0, "obst": 0.95},
 ]
 const STAGE_LEN := 8 # số câu mỗi giai đoạn
 # ------------------------------------------
@@ -32,31 +32,54 @@ const ROAD_BOTTOM := 800.0
 const CAR_Y := 690.0
 const CAR_W := 32.0
 const CAR_H := 54.0
-const BOARD_W := 80.0
-const BOARD_H := 50.0
-const ROW_GAP := 300.0
+const BOARD_W := 80.0 # bề rộng "vùng chấm" của mỗi làn khi xe qua cổng
+const ROW_GAP := 320.0
+# ---- Phối cảnh một điểm tụ (camera sau xe) ----
+const CENTER_X := 240.0
+const HY := 296.0 # đường chân trời
+const FOCAL := 520.0
+const Z_FAR := 3500.0 # xa nhất còn vẽ
+const Z_SPAWN := 3300.0 # cổng và hàng chướng ngại sinh ra ở đây (sát chân trời)
+const Z_NEAR := -190.0
+const HALF_ROAD := 200.0 # nửa bề rộng 4 làn
+const SIDEWALK := 95.0
+const GATE_MIN_GAP := 1200.0 # khoảng cách tối thiểu giữa 2 cổng (đơn vị)
+const BLD_COUNT := 15
+const WALK_SPEED := 60.0 # người đi bộ đi cùng chiều xe, chậm hơn xe
 const LANE_COLORS := [Color("ef4444"), Color("3b82f6"), Color("f59e0b"), Color("10b981")]
 const CJK_FONTS := ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "WenQuanYi Micro Hei", "sans-serif"]
 
 # ---- Đồ hoạ: sprite cắt từ assets/src/sheet.png (xem tools/extract_sprites.gd) ----
 # tên chướng ngại: [sprite, chiều rộng vẽ]
 const OBST := {
-	"truck": ["veh_0", 62.0], "bluecar": ["veh_1", 58.0], "bus": ["veh_2", 63.0], "cargo": ["veh_3", 65.0],
-	"ambulance": ["veh_4", 60.0], "police": ["veh_5", 61.0], "barrier": ["obs_0", 80.0], "cone": ["obs_1", 50.0],
-	"crate": ["obs_2", 58.0], "rock": ["obs_3", 70.0], "bush": ["obs_4", 76.0], "puddle": ["obs_5", 84.0], "log": ["obs_6", 82.0],
+	"truck": ["veh_0", 74.0], "bluecar": ["veh_1", 68.0], "bus": ["veh_2", 76.0], "cargo": ["veh_3", 76.0],
+	"ambulance": ["veh_4", 70.0], "police": ["veh_5", 72.0], "cone": ["obs2_0", 46.0], "barrier": ["obs2_1", 84.0],
+	"puddle": ["obs2_2", 104.0], "tires": ["obs2_3", 72.0], "spikes": ["obs2_4", 84.0], "spikes2": ["obs2_5", 84.0],
+	"nogo": ["obs2_6", 92.0], "fence": ["obs2_7", 92.0], "crates": ["obs2_9", 72.0], "rocks": ["obs2_10", 84.0],
+	"log": ["obs2_11", 92.0], "concrete": ["obs2_12", 88.0], "boxes": ["obs2_13", 72.0], "sign": ["obs2_14", 72.0],
+	"sand": ["obs2_15", 92.0], "pothole": ["obs2_16", 92.0],
 }
+# đồ trang trí ven đường: tên sprite -> chiều cao thế giới (đơn vị; 1 làn rộng 100)
+const PROP_H := {
+	"prop_lamp_classic": 190.0, "prop_lamp_curve": 200.0, "prop_lamp_double": 190.0, "prop_lamp_globe": 180.0, "prop_lamp_lantern": 170.0,
+	"prop_lantern_pole": 200.0, "prop_hanging": 170.0, "prop_traffic": 180.0, "prop_busstop": 170.0, "prop_planter_pink": 56.0,
+	"prop_planter_yellow": 60.0, "prop_planter_stone": 60.0, "prop_pot_flower": 78.0, "prop_urn": 80.0, "prop_hydrant": 56.0,
+	"prop_bins": 64.0, "prop_chalk": 74.0, "prop_stone_lantern": 84.0, "prop_fence_white": 50.0, "prop_bush_flower": 70.0,
+	"prop_rocks_flower": 70.0, "prop_sakura": 230.0, "prop_bamboo": 210.0, "tree_a": 240.0, "tree_b": 250.0,
+}
+const LAMPS := ["prop_lamp_classic", "prop_lamp_curve", "prop_lamp_double", "prop_lamp_globe", "prop_lamp_lantern", "prop_lantern_pole", "prop_hanging"]
+const SIDE_PROPS := ["prop_planter_pink", "prop_planter_yellow", "prop_planter_stone", "prop_pot_flower", "prop_urn", "prop_hydrant", "prop_bins", "prop_chalk", "prop_stone_lantern", "prop_fence_white", "prop_bush_flower"]
+const TREES := ["tree_a", "tree_b", "prop_sakura", "prop_bamboo", "tree_a", "tree_b"]
 # vật phẩm: [sprite, chiều rộng vẽ]
 const ITEMS := {
 	"boost": ["item_1", 58.0], "slow": ["item_2", 48.0], "shield": ["item_3", 46.0], "coin": ["item_4", 46.0],
 	"x2": ["item_5", 56.0], "time": ["item_6", 48.0], "nitro": ["item_7", 48.0],
 }
 const ITEM_BAG := ["boost", "boost", "boost", "slow", "slow", "coin", "coin", "coin", "shield", "x2", "time", "nitro"]
-const CAR_COUNT := 8
-const CAR_DRAW_H := 64.0
-const OBST_SCALE := 0.85
+const CAR_COUNT := 10
+const CAR_DRAW_W := 60.0
 
 var tex: Dictionary = {}
-var road_h: float = 581.0
 var sel_car: int = 0
 var has_shield: bool = false
 var x2_t: float = 0.0
@@ -93,13 +116,19 @@ var bonus_pts: int = 0
 var hearts: int = MAX_HEARTS
 var play_time: float = 0.0
 var distance: float = 0.0
-var stripe: float = 0.0
+var gates: Array = [] # chuỗi cổng câu hỏi đang chạy về phía xe
+var gates_spawned: int = 0
+var next_gap: float = 1600.0
+var fin_wait: float = 0.0
+var scen: Array = [] # cảnh vật ven đường
+var edge: Dictionary = {}
+var bld_bag: Dictionary = {}
 var q_index: int = 0
 var question = null
 var q_resolved: bool = false
 var q_wait: float = 0.0
 var q_time_total: float = 10.0
-var board_dist: float = 0.0
+var board_dist: float = 0.0 # khoảng cách đến cổng gần nhất chưa chấm (cho HUD)
 var chosen_lane: int = -1
 var spawn_acc: float = 0.0
 var safe_lane: int = 1
@@ -133,16 +162,24 @@ func _ready() -> void:
 
 
 func _load_textures() -> void:
-	var names: Array = ["road_tile", "cover"]
+	var names: Array = ["cover", "sky"]
 	for i in CAR_COUNT:
-		names.append("car_%d" % i)
+		names.append("car2_%d" % i)
 	for k in OBST:
 		names.append(OBST[k][0])
 	for k in ITEMS:
 		names.append(ITEMS[k][0])
+	for i in BLD_COUNT:
+		names.append("bld_%d" % i)
+	for k in PROP_H:
+		names.append(k)
+	for g in 16:
+		for f in 4:
+			if ResourceLoader.exists("res://assets/sprites/ped_%d_%d.png" % [g, f]):
+				names.append("ped_%d_%d" % [g, f])
 	for n in names:
-		tex[n] = load("res://assets/sprites/%s.png" % n)
-	road_h = float(tex["road_tile"].get_height())
+		var p := "res://assets/sprites/%s.png" % n
+		tex[n] = load(p) if ResourceLoader.exists(p) else load("res://assets/sprites/%s.svg" % n)
 
 
 # kích thước vẽ của sprite khi cố định chiều rộng
@@ -233,8 +270,116 @@ func _save_best() -> void:
 # ======================================================================
 # Điều khiển / vòng lặp
 # ======================================================================
+# ---- phép chiếu phối cảnh: X = toạ độ ngang (0 = giữa đường), z = khoảng cách phía trước xe ----
+func kk(z: float) -> float:
+	return FOCAL / (FOCAL + z)
+
+
+func sx(X: float, z: float) -> float:
+	return CENTER_X + X * kk(z)
+
+
+func sy(z: float, h: float = 0.0) -> float:
+	var k := kk(z)
+	return HY + (CAR_Y - HY) * k - h * k
+
+
+func lane_wx(i: int) -> float:
+	return (float(i) - 1.5) * LANE_W
+
+
 func lane_x(i: int) -> float:
 	return ROAD_X + LANE_W * i + LANE_W / 2.0
+
+
+# ---------------- Cảnh vật hai bên đường ----------------
+func _next_bld(side: int) -> int:
+	var key := "b%d" % side
+	if not bld_bag.has(key) or bld_bag[key].is_empty():
+		var bag: Array = range(BLD_COUNT)
+		bag.shuffle()
+		bld_bag[key] = bag
+	return int(bld_bag[key].pop_back())
+
+
+func _add_scen(spr: String, X: float, z: float, h: float, extra: Dictionary = {}) -> void:
+	var o := {"spr": spr, "X": X, "z": z, "h": h}
+	o.merge(extra)
+	scen.append(o)
+
+
+func _add_building(X_side: int, z: float, w: float, layer_x: float) -> void:
+	var idx := _next_bld(X_side)
+	var t: Texture2D = tex["bld_%d" % idx]
+	var h := w * float(t.get_height()) / float(t.get_width())
+	_add_scen("bld_%d" % idx, X_side * (layer_x + w * 0.5), z, h)
+
+
+func _reset_scenery() -> void:
+	scen.clear()
+	bld_bag.clear()
+	for side in [-1, 1]:
+		for k in ["b", "o", "l", "p", "w"]:
+			edge["%s%d" % [k, side]] = Z_NEAR - 160.0 - randf() * 80.0
+	_gen_scenery()
+
+
+func _gen_scenery() -> void:
+	for side in [-1, 1]:
+		# lớp 1: dãy nhà/cửa hàng sát vỉa hè, nối liền nhau
+		var kb := "b%d" % side
+		while edge[kb] < Z_FAR:
+			var w := 215.0 + randf() * 30.0
+			edge[kb] += w * 0.6 + randf() * 24.0
+			_add_building(side, edge[kb], w, HALF_ROAD + SIDEWALK + 12.0)
+		# lớp 2: cây lớn, nhà nhỏ, bụi hoa ở phía sau, lấp khoảng trống
+		var ko := "o%d" % side
+		while edge[ko] < Z_FAR:
+			edge[ko] += 110.0 + randf() * 110.0
+			var r := randf()
+			var X: float = side * (560.0 + randf() * 190.0)
+			if r < 0.42:
+				var nm: String = TREES[randi() % TREES.size()]
+				_add_scen(nm, X, edge[ko], PROP_H[nm] * (0.9 + randf() * 0.3))
+			elif r < 0.72:
+				_add_building(side, edge[ko], 170.0 + randf() * 40.0, 520.0 + randf() * 150.0)
+			else:
+				var nm2: String = ["prop_bush_flower", "prop_rocks_flower", "prop_sakura"][randi() % 3]
+				_add_scen(nm2, X, edge[ko], PROP_H[nm2])
+		# cột đèn dọc mép vỉa hè
+		var kl := "l%d" % side
+		while edge[kl] < Z_FAR:
+			edge[kl] += 400.0 + randf() * 70.0
+			var lamp: String = LAMPS[randi() % LAMPS.size()]
+			_add_scen(lamp, side * (HALF_ROAD + 18.0), edge[kl], PROP_H[lamp], {"flip": lamp == "prop_lamp_curve" and side > 0})
+		# tiểu cảnh trên vỉa hè: bồn hoa, hàng rào, vòi nước...
+		var kp := "p%d" % side
+		while edge[kp] < Z_FAR:
+			edge[kp] += 150.0 + randf() * 140.0
+			var pn: String = SIDE_PROPS[randi() % SIDE_PROPS.size()]
+			if randf() < 0.05:
+				pn = "prop_busstop"
+			_add_scen(pn, side * (HALF_ROAD + SIDEWALK - 24.0 + randf() * 12.0), edge[kp], PROP_H[pn])
+		# người đi bộ trên vỉa hè
+		var kw := "w%d" % side
+		while edge[kw] < Z_FAR:
+			edge[kw] += 700.0 + randf() * 800.0
+			var g := randi() % 16
+			var nf := 0
+			for f in 4:
+				if tex.has("ped_%d_%d" % [g, f]):
+					nf = f + 1
+			if nf > 0:
+				_add_scen("ped_%d_0" % g, side * (HALF_ROAD + 38.0 + randf() * 34.0), edge[kw], 58.0, {"ped": g, "nf": nf, "ph": randf() * 4.0, "vs": WALK_SPEED})
+
+
+func _update_scenery(delta: float, v: float) -> void:
+	for sc in scen:
+		sc["z"] = float(sc["z"]) - (v - float(sc.get("vs", 0.0))) * delta
+	scen = scen.filter(func(sc): return float(sc["z"]) > Z_NEAR - 140.0)
+	for k in edge.keys():
+		edge[k] = float(edge[k]) - v * delta
+	_gen_scenery()
 
 
 func stage_idx() -> int:
@@ -283,18 +428,23 @@ func start_game() -> void:
 	hearts = MAX_HEARTS
 	play_time = 0.0
 	distance = 0.0
-	stripe = 0.0
 	q_index = 0
 	question = null
 	q_resolved = false
 	q_wait = 1.2
 	board_dist = 0.0
+	gates.clear()
+	gates_spawned = 0
+	fin_wait = 0.0
 	spawn_acc = 0.0
 	safe_lane = 1
 	has_shield = false
 	x2_t = 0.0
 	obstacles.clear()
 	items.clear()
+	_reset_scenery()
+	next_gap = _gap_for(0)
+	_make_gate(Z_SPAWN - next_gap - 80.0)
 	popups.clear()
 	shake = 0.0
 	invuln = 0.0
@@ -406,7 +556,6 @@ func _update(delta: float) -> void:
 	var v: float = float(stage()["speed"]) * m
 	play_time += delta
 	distance += v * delta
-	stripe = fmod(stripe + v * delta, road_h)
 	x2_t = maxf(0.0, x2_t - delta)
 	car_x = move_toward(car_x, lane_x(lane), 1200.0 * delta)
 	shake = maxf(0.0, shake - delta * 4.0)
@@ -416,40 +565,22 @@ func _update(delta: float) -> void:
 		e[1] = float(e[1]) - delta
 	effects = effects.filter(func(e): return float(e[1]) > 0.0)
 
-	# câu hỏi
-	if question == null:
-		q_wait -= delta
-		if q_wait <= 0.0:
-			if q_index >= TOTAL_QUESTIONS:
-				_finish("Hoàn thành %d câu!" % TOTAL_QUESTIONS)
-				return
-			_new_question()
-	else:
-		board_dist -= v * delta
-		if not q_resolved and board_dist <= 0.0:
-			_resolve()
-		if q_resolved:
-			q_wait -= delta
-			if q_wait <= 0.0:
-				question = null
-				q_wait = 0.25
-				if hearts <= 0:
-					return
+	_update_gates(delta, v)
 
-	# sinh hàng chướng ngại vật / vật phẩm
+	# sinh hàng chướng ngại vật / vật phẩm ở chân trời
 	spawn_acc += v * delta
 	if spawn_acc >= ROW_GAP:
 		spawn_acc = 0.0
-		if _can_spawn():
+		if not _gate_near(Z_SPAWN + 60.0, 380.0):
 			_spawn_row()
 
-	# cuộn đối tượng
 	for o in obstacles:
-		o["y"] = float(o["y"]) + v * delta
+		o["z"] = float(o["z"]) - v * delta
 	for it in items:
-		it["y"] = float(it["y"]) + v * delta
-	obstacles = obstacles.filter(func(o): return float(o["y"]) < ROAD_BOTTOM + 140.0)
-	items = items.filter(func(it): return float(it["y"]) < ROAD_BOTTOM + 60.0)
+		it["z"] = float(it["z"]) - v * delta
+	obstacles = obstacles.filter(func(o): return float(o["z"]) > Z_NEAR - 40.0)
+	items = items.filter(func(it): return float(it["z"]) > Z_NEAR - 40.0)
+	_update_scenery(delta, v)
 
 	_check_collisions()
 
@@ -459,14 +590,11 @@ func _update(delta: float) -> void:
 
 	if hearts <= 0:
 		_finish("Hết lượt chịu đựng!")
-
-
-func _can_spawn() -> bool:
-	if question == null:
-		return true
-	if q_resolved:
-		return true
-	return board_dist > 900.0
+		return
+	if gates_spawned >= TOTAL_QUESTIONS and question == null and gates.all(func(g): return g["resolved"]):
+		fin_wait += delta
+		if fin_wait > 1.3:
+			_finish("Hoàn thành %d câu!" % TOTAL_QUESTIONS)
 
 
 func _spawn_row() -> void:
@@ -494,9 +622,7 @@ func _spawn_row() -> void:
 	var kinds: Array = OBST.keys()
 	for l in blocked:
 		var kind: String = kinds[randi() % kinds.size()]
-		var ds := _fit(OBST[kind][0], OBST[kind][1] * OBST_SCALE)
-		var hit := ds * (0.9 if kind == "puddle" else 0.78) # vùng va chạm nhỏ hơn hình vẽ một chút
-		obstacles.append({"lane": l, "y": ROAD_TOP - 90.0, "kind": kind, "w": hit.x, "h": hit.y, "dw": ds.x, "dh": ds.y})
+		obstacles.append({"lane": l, "z": Z_SPAWN + 60.0, "kind": kind, "w": float(OBST[kind][1])})
 	# vật phẩm ở một làn trống (độc lập với câu hỏi)
 	if randf() < 0.35:
 		var free: Array = []
@@ -504,16 +630,19 @@ func _spawn_row() -> void:
 			if not blocked.has(l):
 				free.append(l)
 		var l2: int = free[randi() % free.size()]
-		items.append({"lane": l2, "y": ROAD_TOP - 40.0, "kind": ITEM_BAG[randi() % ITEM_BAG.size()]})
+		items.append({"lane": l2, "z": Z_SPAWN + 60.0 + ROW_GAP * 0.5, "kind": ITEM_BAG[randi() % ITEM_BAG.size()]})
 
 
 func _check_collisions() -> void:
-	var car := Rect2(car_x - (CAR_W - 8.0) / 2.0, CAR_Y - (CAR_H - 8.0) / 2.0, CAR_W - 8.0, CAR_H - 8.0)
+	var cl := car_x - CENTER_X # toạ độ ngang của xe trên mặt đường
+	var car_hw := 22.0
 	for o in obstacles.duplicate():
-		var ow: float = float(o["w"])
-		var oh: float = float(o["h"])
-		var rect := Rect2(lane_x(int(o["lane"])) - ow / 2.0, float(o["y"]) - oh / 2.0, ow, oh)
-		if rect.intersects(car):
+		var oz: float = float(o["z"])
+		if oz > 42.0 or oz < -42.0:
+			continue
+		var ox := lane_wx(int(o["lane"]))
+		var hw := float(o["w"]) * (0.42 if o["kind"] != "puddle" else 0.46)
+		if absf(ox - cl) < hw + car_hw:
 			obstacles.erase(o)
 			if o["kind"] == "puddle":
 				_add_effect(0.55, 1.6)
@@ -534,8 +663,10 @@ func _check_collisions() -> void:
 				_add_effect(0.5, 1.6)
 				_popup("Va chạm! -20", Color("fca5a5"))
 	for it in items.duplicate():
-		var c := Vector2(lane_x(int(it["lane"])), float(it["y"]))
-		if car.grow(18.0).has_point(c):
+		var iz: float = float(it["z"])
+		if iz > 46.0 or iz < -46.0:
+			continue
+		if absf(lane_wx(int(it["lane"])) - cl) < 48.0:
 			items.erase(it)
 			match String(it["kind"]):
 				"boost":
@@ -559,8 +690,12 @@ func _check_collisions() -> void:
 					x2_t = 8.0
 					_popup("ĐIỂM x2 (8s)", Color("86efac"))
 				"time":
-					if question != null and not q_resolved:
-						board_dist += float(stage()["speed"]) * 2.5
+					var any := false
+					for g in gates:
+						if not g["resolved"]:
+							g["z"] = float(g["z"]) + float(stage()["speed"]) * 2.5
+							any = true
+					if any:
 						_popup("+2.5 giây", Color("f9a8d4"))
 					else:
 						_bonus(20)
@@ -593,14 +728,69 @@ func _short(m: String) -> String:
 	return s
 
 
-func _new_question() -> void:
+func _gap_for(idx: int) -> float:
+	var si := clampi(idx / STAGE_LEN, 0, STAGES.size() - 1)
+	var t: float = time_override if time_override > 0.0 else float(STAGES[si]["time"])
+	return clampf(float(STAGES[si]["speed"]) * t, GATE_MIN_GAP, 3100.0)
+
+
+func _gate_near(z: float, d: float) -> bool:
+	for g in gates:
+		if absf(float(g["z"]) - z) < d:
+			return true
+	return false
+
+
+func _row_near(z: float, d: float) -> bool:
+	for o in obstacles:
+		if absf(float(o["z"]) - z) < d:
+			return true
+	for it in items:
+		if absf(float(it["z"]) - z) < d:
+			return true
+	return false
+
+
+func _update_gates(delta: float, v: float) -> void:
+	for g in gates:
+		g["z"] = float(g["z"]) - v * delta
+		if not g["resolved"] and float(g["z"]) <= 0.0:
+			_resolve_gate(g)
+	gates = gates.filter(func(g): return float(g["z"]) > Z_NEAR - 80.0)
+	# luôn có cổng kế tiếp ở chân trời: cổng mới sinh khi cổng trước cách đủ một "khoảng cách cổng"
+	if gates_spawned < TOTAL_QUESTIONS:
+		var last_z := -99999.0
+		for g in gates:
+			last_z = maxf(last_z, float(g["z"]))
+		if gates.is_empty() or last_z + next_gap <= Z_SPAWN:
+			if not _row_near(Z_SPAWN, 300.0):
+				var z := Z_SPAWN if gates.is_empty() else maxf(last_z + next_gap, Z_SPAWN - 60.0)
+				_make_gate(z)
+	# cổng chưa chấm gần nhất = câu hỏi hiện tại (HUD)
+	var cur = null
+	for g in gates:
+		if not g["resolved"] and (cur == null or float(g["z"]) < float(cur["z"])):
+			cur = g
+	question = cur
+	if cur != null:
+		board_dist = float(cur["z"])
+		q_resolved = false
+		chosen_lane = -1
+		q_time_total = maxf(1.0, float(cur["gap"]) / float(stage()["speed"]))
+	else:
+		q_resolved = true
+
+
+func _make_gate(z: float) -> void:
 	if deck_i >= deck.size():
 		deck.shuffle()
 		deck_i = 0
 	var w: Dictionary = deck[deck_i]
 	deck_i += 1
-	var qtype := randi() % 2 # 0: Hán -> nghĩa | 1: nghĩa -> Hán
-	var correct_text: String = w["word"] if qtype == 1 else _short(String(w["meaning"]))
+	# 0: Hán -> nghĩa | 1: nghĩa -> Hán | 2: phiên âm -> Hán | 3: phiên âm -> nghĩa
+	var qtype := randi() % 4
+	var want_word := qtype == 1 or qtype == 2
+	var correct_text: String = w["word"] if want_word else _short(String(w["meaning"]))
 	var opts: Array = [{"text": correct_text, "ok": true}]
 	var used: Array = [correct_text]
 	var tries := 0
@@ -609,7 +799,9 @@ func _new_question() -> void:
 		var d: Dictionary = pool[randi() % pool.size()]
 		if d == w:
 			continue
-		var t: String = d["word"] if qtype == 1 else _short(String(d["meaning"]))
+		if (qtype == 2 or qtype == 3) and String(d["pinyin"]) == String(w["pinyin"]):
+			continue # cùng phiên âm thì đáp án sẽ mơ hồ
+		var t: String = d["word"] if want_word else _short(String(d["meaning"]))
 		if used.has(t):
 			continue
 		used.append(t)
@@ -617,24 +809,22 @@ func _new_question() -> void:
 	while opts.size() < 4:
 		opts.append({"text": "—", "ok": false})
 	opts.shuffle()
-	question = {"word": w, "type": qtype, "opts": opts}
-	q_resolved = false
-	chosen_lane = -1
-	q_time_total = q_time()
-	board_dist = maxf(1100.0, float(stage()["speed"]) * q_time_total)
+	var g := {"z": z, "word": w, "type": qtype, "opts": opts, "resolved": false, "chosen": -1, "gap": next_gap}
+	gates.append(g)
+	gates_spawned += 1
+	next_gap = _gap_for(gates_spawned)
 
 
-func _resolve() -> void:
-	q_resolved = true
-	q_wait = 1.5
+func _resolve_gate(g: Dictionary) -> void:
+	g["resolved"] = true
 	q_index += 1
-	var opts: Array = question["opts"]
+	var opts: Array = g["opts"]
 	var hit := -1
 	for i in 4:
 		if absf(car_x - lane_x(i)) <= BOARD_W / 2.0:
 			hit = i
 			break
-	chosen_lane = hit
+	g["chosen"] = hit
 	if hit == -1:
 		n_missed += 1
 		combo = 0
@@ -764,97 +954,214 @@ func _draw_menu() -> void:
 		var lv: int = levels[i]
 		var on := sel_levels.has(lv)
 		_button("lvl%d" % lv, Rect2(x0 + i * (bw + gap), 396, bw, 42), "HSK %d" % lv, Color("2563eb") if on else Color("334155"), 20)
-	_ctxt("Thời gian mỗi câu", W / 2.0, 470, 15, Color("cbd5e1"))
+	_ctxt("Thời gian giữa hai cổng câu hỏi", W / 2.0, 470, 15, Color("cbd5e1"))
 	_button("t_minus", Rect2(100, 480, 50, 42), "−", Color("334155"), 26)
 	_button("t_plus", Rect2(330, 480, 50, 42), "+", Color("334155"), 26)
 	var tl := "Tự động" if time_override <= 0.0 else "%d giây" % int(time_override)
 	_box(Rect2(158, 480, 164, 42), Color("1e293b"), 12)
 	_ctxt(tl, W / 2.0, 509, 20, Color("fde047"))
-	_ctxt("Tự động: 10 → 8 → 6 giây theo giai đoạn", W / 2.0, 543, 12, Color("64748b"))
+	_ctxt("Tự động: 7 → 6 → 5 giây giữa các cổng theo giai đoạn", W / 2.0, 543, 12, Color("64748b"))
 	_ctxt("Chọn xe của bạn", W / 2.0, 572, 15, Color("cbd5e1"))
-	var cw := 54.0
-	var cx0 := W / 2.0 - CAR_COUNT * cw / 2.0
+	var cw := 84.0
+	var cx0 := W / 2.0 - 5.0 * cw / 2.0
 	for i in CAR_COUNT:
-		var cell := Rect2(cx0 + i * cw + 2, 582, cw - 4, 72)
+		var cell := Rect2(cx0 + (i % 5) * cw + 2, 580 + (i / 5) * 46, cw - 4, 42)
 		buttons.append({"id": "car%d" % i, "rect": cell})
 		_box(cell, Color("2563eb") if i == sel_car else Color("1e293b"), 10, Color(1, 1, 1, 0.3) if i == sel_car else Color(0, 0, 0, 0), 2)
-		_blit("car_%d" % i, cell.get_center(), _fit("car_%d" % i, 38.0))
-	_button("start", Rect2(110, 672, 260, 58), "BẮT ĐẦU", Color("16a34a"), 28)
-	_ctxt("Kỷ lục: %d điểm  •  %d từ" % [best_score, words.size()], W / 2.0, 757, 14, Color("fde047"))
+		_blit("car2_%d" % i, cell.get_center(), _fit("car2_%d" % i, 34.0))
+	_button("start", Rect2(110, 682, 260, 54), "BẮT ĐẦU", Color("16a34a"), 28)
+	_ctxt("Kỷ lục: %d điểm  •  %d từ" % [best_score, words.size()], W / 2.0, 762, 14, Color("fde047"))
 	_ctxt("← → hoặc A / D: đổi làn  •  P: tạm dừng  •  Điện thoại: vuốt", W / 2.0, 780, 12, Color("94a3b8"))
+
+
+func _quad(X0: float, X1: float, z0: float, z1: float, col: Color) -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(sx(X0, z0), sy(z0)), Vector2(sx(X1, z0), sy(z0)), Vector2(sx(X1, z1), sy(z1)), Vector2(sx(X0, z1), sy(z1))]), col)
+
+
+func _draw_ground() -> void:
+	# trời + núi (cắt từ ảnh nền đường) và bãi cỏ
+	draw_texture_rect(tex["sky"], Rect2(0, 0, W, HY + 2.0), false)
+	var gc := PackedColorArray([Color("a4e03c"), Color("a4e03c"), Color("7fc728"), Color("7fc728")])
+	draw_polygon(PackedVector2Array([Vector2(0, HY), Vector2(W, HY), Vector2(W, H), Vector2(0, H)]), gc)
+	var zf := 24000.0
+	var zn := Z_NEAR - 40.0
+	for sd in [-1.0, 1.0]:
+		_quad(sd * HALF_ROAD, sd * (HALF_ROAD + SIDEWALK), zn, zf, Color("f0b6c8")) # vỉa hè lát gạch hồng
+		_quad(sd * (HALF_ROAD - 4.0), sd * (HALF_ROAD + 8.0), zn, zf, Color("d9c3e6")) # bó vỉa
+	var ac := PackedColorArray([Color("474c68"), Color("474c68"), Color("5d6385"), Color("5d6385")])
+	draw_polygon(PackedVector2Array([Vector2(sx(-HALF_ROAD, zn), sy(zn)), Vector2(sx(HALF_ROAD, zn), sy(zn)), Vector2(sx(HALF_ROAD, zf), sy(zf)), Vector2(sx(-HALF_ROAD, zf), sy(zf))]), ac)
+	for sd in [-1.0, 1.0]:
+		_quad(sd * (HALF_ROAD - 14.0), sd * (HALF_ROAD - 8.0), zn, zf, Color("f8fafc")) # vạch mép đường
+	# vạch kẻ làn chuyển động theo quãng đường
+	var period := 180.0
+	var off := fmod(distance, period)
+	var z := zn - off
+	while z < Z_FAR:
+		var z0 := maxf(z, zn)
+		var z1 := z + 90.0
+		if z1 > z0:
+			for lx in [-100.0, 0.0, 100.0]:
+				_quad(lx - 3.5, lx + 3.5, z0, z1, Color("f8fafc"))
+		z += period
+	# đường gạch ngang trên vỉa hè (cũng chạy theo xe)
+	var tp := 130.0
+	var toff := fmod(distance, tp)
+	var tz := zn - toff
+	while tz < Z_FAR:
+		if tz > zn:
+			var kt := kk(tz)
+			for sd in [-1.0, 1.0]:
+				draw_line(Vector2(sx(sd * (HALF_ROAD + 8.0), tz), sy(tz)), Vector2(sx(sd * (HALF_ROAD + SIDEWALK), tz), sy(tz)), Color("dd98b1"), maxf(1.0, 2.5 * kt))
+		tz += tp
+	# sương mờ ở chân trời cho cảnh xa hoà vào bầu trời
+	var hz := PackedColorArray([Color(0.85, 0.95, 1.0, 0.0), Color(0.85, 0.95, 1.0, 0.0), Color(0.85, 0.95, 1.0, 0.55), Color(0.85, 0.95, 1.0, 0.55)])
+	draw_polygon(PackedVector2Array([Vector2(0, HY - 26.0), Vector2(W, HY - 26.0), Vector2(W, HY + 2.0), Vector2(0, HY + 2.0)]), hz)
 
 
 func _draw_game() -> void:
 	var sh := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake * 6.0
-	# đường: mảnh đồ hoạ lặp dọc (cuộn theo tốc độ)
-	var ty := ROAD_TOP - road_h + stripe
-	while ty < ROAD_BOTTOM:
-		draw_texture(tex["road_tile"], Vector2(0, ty + sh.y * 0.3))
-		ty += road_h
-	# vật phẩm
-	for it in items:
-		_draw_item(it, sh)
-	# chướng ngại vật
+	draw_set_transform(sh * 0.4, 0.0, Vector2.ONE)
+	_draw_ground()
+	# mọi vật thể xếp theo độ sâu: xa vẽ trước, gần vẽ sau
+	var dr: Array = []
+	for sc in scen:
+		dr.append([float(sc["z"]), 0, sc])
+	for g in gates:
+		dr.append([float(g["z"]), 1, g])
 	for o in obstacles:
-		_draw_obstacle(o, sh)
-	# bảng đáp án
-	if question != null:
-		_draw_boards()
-	# xe
-	_draw_car(sh)
+		dr.append([float(o["z"]), 2, o])
+	for it in items:
+		dr.append([float(it["z"]), 3, it])
+	dr.append([0.0, 4, null])
+	dr.sort_custom(func(a, b): return a[0] > b[0])
+	for d in dr:
+		var z: float = d[0]
+		var a := clampf((Z_FAR + 120.0 - z) / 420.0, 0.0, 1.0)
+		if int(d[1]) >= 1 and int(d[1]) <= 3:
+			a *= clampf((z + 150.0) / 150.0, 0.0, 1.0) # vật đã vượt qua mờ dần, không che xe/nút điều khiển
+		match int(d[1]):
+			0:
+				_draw_scen(d[2], a)
+			1:
+				_draw_gate(d[2], a)
+			2:
+				_draw_obstacle(d[2], a)
+			3:
+				_draw_item(d[2], a)
+			4:
+				_draw_car(Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# popup
 	for p in popups:
-		var a := clampf(float(p["t"]) / 0.5, 0.0, 1.0)
+		var a2 := clampf(float(p["t"]) / 0.5, 0.0, 1.0)
 		var py := float(p["y"]) - (1.2 - float(p["t"])) * 40.0
 		var c: Color = p["col"]
-		c.a = a
+		c.a = a2
 		_ctxt(String(p["text"]), float(p["x"]), py, 22, c)
 	if flash > 0.0:
-		draw_rect(Rect2(0, ROAD_TOP, W, ROAD_BOTTOM - ROAD_TOP), Color(1, 0.1, 0.1, flash * 0.35))
+		draw_rect(Rect2(0, 0, W, H), Color(1, 0.1, 0.1, flash * 0.3))
 
 	_draw_hud()
 	_draw_controls()
 
 
-func _draw_boards() -> void:
-	var by := CAR_Y - board_dist
-	if by < ROAD_TOP - BOARD_H or by > ROAD_BOTTOM + BOARD_H:
+func _draw_scen(sc: Dictionary, a: float) -> void:
+	var z: float = float(sc["z"])
+	var k := kk(z)
+	var nm: String = sc["spr"]
+	if sc.has("ped"):
+		nm = "ped_%d_%d" % [int(sc["ped"]), int(play_time * 7.0 + float(sc["ph"])) % int(sc["nf"])]
+	var t: Texture2D = tex[nm]
+	var hh: float = float(sc["h"]) * k
+	var ww: float = hh * float(t.get_width()) / float(t.get_height())
+	var x: float = sx(float(sc["X"]), z)
+	if x + ww / 2.0 < -4.0 or x - ww / 2.0 > W + 4.0:
 		return
-	var opts: Array = question["opts"]
-	var qtype: int = question["type"]
+	var y: float = sy(z)
+	var rect := Rect2(x - ww / 2.0, y - hh + hh * 0.03, ww, hh)
+	if sc.get("flip", false):
+		rect = Rect2(x + ww / 2.0, rect.position.y, -ww, hh)
+	draw_texture_rect(t, rect, false, Color(1, 1, 1, a))
+
+
+func _gate_text(txt: String, qword: bool, base: Rect2, k: float, col: Color) -> void:
+	# chữ vẽ ở cỡ gốc rồi co theo phối cảnh (không đổi cỡ font mỗi khung hình)
+	var size := 13 if txt.length() <= 18 else 11
+	if qword:
+		var n := txt.length()
+		size = 34 if n <= 2 else (26 if n == 3 else (20 if n == 4 else 14))
+	draw_set_transform(base.position, 0.0, Vector2(k, k))
+	_wrap_center(txt, Rect2(Vector2(5, 3), Vector2(base.size.x - 10, base.size.y - 6)), size, col, 3)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_gate(g: Dictionary, a: float) -> void:
+	var z: float = float(g["z"])
+	var k := kk(z)
+	var yb := sy(z)
+	var opts: Array = g["opts"]
+	var qtype: int = g["type"]
+	var qword := qtype == 1 or qtype == 2
+	var done: bool = g["resolved"]
+	# vạch đích ca-rô trên mặt đường tại vị trí cổng
+	for i in 16:
+		var xa := -HALF_ROAD + 25.0 * i
+		_quad(xa, xa + 25.0, z - 6.0, z + 14.0, Color(1, 1, 1, 0.55 * a) if i % 2 == 0 else Color(0.1, 0.12, 0.2, 0.45 * a))
+	# hai trụ + xà ngang
+	var px0 := sx(-HALF_ROAD - 16.0, z)
+	var px1 := sx(HALF_ROAD + 16.0, z)
+	var pc := Color(0.94, 0.95, 0.98, a)
+	var dark := Color(0.2, 0.25, 0.38, a)
+	for px in [px0, px1]:
+		draw_rect(Rect2(px - 7.0 * k, yb - 205.0 * k, 14.0 * k, 205.0 * k), pc)
+		draw_rect(Rect2(px - 7.0 * k, yb - 205.0 * k, 14.0 * k, 205.0 * k), dark, false, maxf(1.0, 2.0 * k))
+	draw_rect(Rect2(px0 - 8.0 * k, yb - 204.0 * k, px1 - px0 + 16.0 * k, 26.0 * k), Color(0.2, 0.25, 0.38, a))
+	draw_rect(Rect2(px0 - 8.0 * k, yb - 204.0 * k, px1 - px0 + 16.0 * k, 5.0 * k), Color(0.98, 0.8, 0.1, a))
+	# 4 bảng đáp án, mỗi bảng ngay trên làn của nó
 	for i in 4:
-		var rect := Rect2(lane_x(i) - BOARD_W / 2.0, by - BOARD_H / 2.0, BOARD_W, BOARD_H)
+		var cx := sx(lane_wx(i), z)
+		var bw := 90.0 * k
+		var bh := 74.0 * k
+		var rect := Rect2(cx - bw / 2.0, yb - 176.0 * k, bw, bh)
 		var col: Color = LANE_COLORS[i]
 		var border := Color.WHITE
-		if q_resolved:
+		if done:
 			if opts[i]["ok"]:
 				col = Color("16a34a")
 				border = Color("bbf7d0")
-			elif i == chosen_lane:
+			elif i == int(g["chosen"]):
 				col = Color("b91c1c")
 				border = Color("fecaca")
 			else:
 				col = col.darkened(0.55)
-		col.a = 0.9
-		_box(rect, col, 10, border, 2)
-		var txt: String = opts[i]["text"]
-		var size := 13 if txt.length() <= 18 else 11
-		if qtype == 1:
-			var n := txt.length()
-			size = 28 if n <= 2 else (21 if n == 3 else (16 if n == 4 else 12))
-		_wrap_center(txt, rect.grow(-3), size, Color.WHITE, 2)
+		col.a = 0.94 * a
+		border.a = a
+		draw_rect(Rect2(rect.position + Vector2(0, 3.0 * k), rect.size), Color(0, 0, 0, 0.25 * a))
+		draw_rect(rect, col)
+		draw_rect(rect, border, false, maxf(1.0, 3.0 * k))
+		if k > 0.17:
+			_gate_text(String(opts[i]["text"]), qword, rect, k, Color(1, 1, 1, a))
 
 
-func _draw_item(it: Dictionary, sh: Vector2) -> void:
-	var c := Vector2(lane_x(int(it["lane"])), float(it["y"])) + sh
+func _draw_item(it: Dictionary, a: float) -> void:
+	var z: float = float(it["z"])
+	var k := kk(z)
 	var def: Array = ITEMS[String(it["kind"])]
-	var bob := sin(play_time * 5.0 + float(it["lane"])) * 3.0
-	_blit(String(def[0]), c + Vector2(0, bob), _fit(String(def[0]), float(def[1])))
+	var bob := sin(play_time * 5.0 + float(it["lane"])) * 5.0
+	var sz := _fit(String(def[0]), float(def[1]) * 1.1 * k)
+	var c := Vector2(sx(lane_wx(int(it["lane"])), z), sy(z, 34.0 + bob))
+	draw_texture_rect(tex[String(def[0])], Rect2(c - sz / 2.0, sz), false, Color(1, 1, 1, a))
 
 
-func _draw_obstacle(o: Dictionary, sh: Vector2) -> void:
-	var c := Vector2(lane_x(int(o["lane"])), float(o["y"])) + sh
-	_blit(String(OBST[String(o["kind"])][0]), c, Vector2(float(o["dw"]), float(o["dh"])))
+func _draw_obstacle(o: Dictionary, a: float) -> void:
+	var z: float = float(o["z"])
+	var k := kk(z)
+	var def: Array = OBST[String(o["kind"])]
+	var sz := _fit(String(def[0]), float(def[1]) * k)
+	var c := Vector2(sx(lane_wx(int(o["lane"])), z), sy(z))
+	var flat: bool = o["kind"] == "puddle" or o["kind"] == "pothole"
+	var lift := sz.y * (0.5 if not flat else 0.4)
+	draw_texture_rect(tex[String(def[0])], Rect2(c + Vector2(-sz.x / 2.0, -lift - sz.y / 2.0 + sz.y * 0.5 - sz.y * 0.0), sz), false, Color(1, 1, 1, a))
 
 
 func _draw_car(sh: Vector2) -> void:
@@ -863,8 +1170,13 @@ func _draw_car(sh: Vector2) -> void:
 	var c := Vector2(car_x, CAR_Y) + sh
 	if speed_mult() < 0.9 and state == State.PLAY:
 		c.x += sin(play_time * 60.0) * 1.5
-	var sz := _fit("car_%d" % sel_car, CAR_DRAW_H * 0.73)
+	var nm := "car2_%d" % sel_car
+	var sz := _fit(nm, CAR_DRAW_W)
 	var back := sz.y / 2.0 - 6.0
+	# bóng dưới xe
+	draw_set_transform(c + Vector2(0, sz.y / 2.0 - 4.0), 0.0, Vector2(1.0, 0.28))
+	draw_circle(Vector2.ZERO, sz.x * 0.55, Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# vệt lửa khi tăng tốc
 	if speed_mult() > 1.2:
 		var f := PackedVector2Array([c + Vector2(-13, back), c + Vector2(13, back), c + Vector2(0, back + 34 + randf() * 14)])
@@ -876,7 +1188,7 @@ func _draw_car(sh: Vector2) -> void:
 		var pulse := 0.5 + 0.5 * sin(play_time * 6.0)
 		draw_circle(c, 58.0, Color(0.35, 0.65, 1.0, 0.16 + 0.1 * pulse))
 		draw_arc(c, 58.0, 0.0, TAU, 40, Color(0.5, 0.8, 1.0, 0.8), 3.0)
-	_blit("car_%d" % sel_car, c, sz)
+	_blit(nm, c, sz)
 
 
 func _draw_hud() -> void:
@@ -907,16 +1219,23 @@ func _draw_hud() -> void:
 		_ctxt("Chuẩn bị câu tiếp theo…", W / 2.0, 87, 16, Color("94a3b8"))
 		return
 	var w: Dictionary = question["word"]
-	if int(question["type"]) == 0:
-		var hz := String(w["word"])
-		_ctxt(hz, W / 2.0, 86, 30 if hz.length() <= 3 else 22, Color.WHITE)
-		_ctxt(String(w["pinyin"]), W / 2.0, 102, 12, Color("fde047"))
-	else:
-		_ctxt("Chọn chữ Hán đúng cho:", W / 2.0, 65, 11, Color("94a3b8"))
-		_wrap_center(_short(String(w["meaning"])), Rect2(24, 68, W - 48, 34), 20, Color.WHITE)
+	match int(question["type"]):
+		0:
+			var hz := String(w["word"])
+			_ctxt(hz, W / 2.0, 86, 30 if hz.length() <= 3 else 22, Color.WHITE)
+			_ctxt(String(w["pinyin"]), W / 2.0, 102, 12, Color("fde047"))
+		1:
+			_ctxt("Chọn chữ Hán đúng cho:", W / 2.0, 65, 11, Color("94a3b8"))
+			_wrap_center(_short(String(w["meaning"])), Rect2(24, 68, W - 48, 34), 20, Color.WHITE)
+		2:
+			_ctxt("Chọn chữ Hán đúng cho phiên âm:", W / 2.0, 65, 11, Color("94a3b8"))
+			_ctxt(String(w["pinyin"]), W / 2.0, 95, 28, Color("fde047"))
+		_:
+			_ctxt("Chọn nghĩa đúng cho phiên âm:", W / 2.0, 65, 11, Color("94a3b8"))
+			_ctxt(String(w["pinyin"]), W / 2.0, 95, 28, Color("fde047"))
 	# đồng hồ đếm ngược (thời gian còn lại đến khi xe tới bảng đáp án)
 	var v: float = maxf(1.0, float(stage()["speed"]) * speed_mult())
-	var eta: float = maxf(0.0, board_dist / v) if not q_resolved else 0.0
+	var eta: float = maxf(0.0, board_dist / v)
 	var frac := clampf(eta / maxf(0.1, q_time_total), 0.0, 1.0)
 	var bc := Color("22c55e") if frac > 0.5 else (Color("f59e0b") if frac > 0.25 else Color("ef4444"))
 	_box(Rect2(22, 105, W - 44, 4), Color(0, 0, 0, 0.4), 2)
