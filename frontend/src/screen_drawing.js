@@ -121,6 +121,9 @@ class ScreenDrawingTool {
       <span class="bubble-badge" title="Chế độ giảng dạy">✏️</span>
     `;
 
+    // Tạm ẩn nút bút nổi (học sinh hay dùng để vẽ phá). Bỏ dòng dưới để hiện lại; phím D vẫn bật/tắt bút.
+    this.bubble.style.display = 'none';
+
     document.body.appendChild(this.bubble);
   }
 

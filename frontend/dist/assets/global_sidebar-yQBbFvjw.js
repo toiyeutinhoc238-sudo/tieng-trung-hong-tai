@@ -3,7 +3,7 @@ import{h as wt}from"./vendor-BfYXEYrK.js";const Q={},nt=new Set;let X=null,O=nul
         <i class="fa-solid fa-pen-nib bubble-icon"></i>
       </div>
       <span class="bubble-badge" title="Chế độ giảng dạy">✏️</span>
-    `,document.body.appendChild(this.bubble)}createToolbar(){this.toolbar=document.createElement("div"),this.toolbar.id="screen-drawing-toolbar",this.toolbar.className="screen-drawing-toolbar",this.toolbar.style.display="none",this.toolbar.innerHTML=`
+    `,this.bubble.style.display="none",document.body.appendChild(this.bubble)}createToolbar(){this.toolbar=document.createElement("div"),this.toolbar.id="screen-drawing-toolbar",this.toolbar.className="screen-drawing-toolbar",this.toolbar.style.display="none",this.toolbar.innerHTML=`
       <!-- Drag Handle -->
       <div class="dt-drag-handle" title="Kéo để di chuyển thanh công cụ">
         <i class="fa-solid fa-grip-vertical"></i>
