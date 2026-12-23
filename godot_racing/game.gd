@@ -51,9 +51,9 @@ const CJK_FONTS := ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans 
 
 # ---- Đồ hoạ: sprite cắt từ assets/src/sheet.png (xem tools/extract_sprites.gd) ----
 # tên chướng ngại: [sprite, chiều rộng vẽ]
+# (đã bỏ các xe chạy trên đường: xe tải, xe buýt, cảnh sát... vì lẫn góc nhìn trước/sau, nhìn như bùng binh)
 const OBST := {
-	"truck": ["veh_0", 74.0], "bluecar": ["veh_1", 68.0], "bus": ["veh_2", 76.0], "cargo": ["veh_3", 76.0],
-	"ambulance": ["veh_4", 70.0], "police": ["veh_5", 72.0], "cone": ["obs2_0", 46.0], "barrier": ["obs2_1", 84.0],
+	"cone": ["obs2_0", 46.0], "barrier": ["obs2_1", 84.0],
 	"puddle": ["obs2_2", 104.0], "tires": ["obs2_3", 72.0], "spikes": ["obs2_4", 84.0], "spikes2": ["obs2_5", 84.0],
 	"nogo": ["obs2_6", 92.0], "fence": ["obs2_7", 92.0], "crates": ["obs2_9", 72.0], "rocks": ["obs2_10", 84.0],
 	"log": ["obs2_11", 92.0], "concrete": ["obs2_12", 88.0], "boxes": ["obs2_13", 72.0], "sign": ["obs2_14", 72.0],

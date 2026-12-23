@@ -12,7 +12,9 @@ const COLS := 9
 const ROWS := 5
 const HOUSE_X := 150.0
 const SPAWN_X := 1010.0
-const ENG := 100.0
+const ENG := 100.0 # khoảng cách tiếp xúc (u hồn chạm gấu trúc)
+const RANGE := 301.0 # tầm bắn của gấu trúc: ~3,5 ô
+const CONTACT := 85.0
 const PANDA_COST := 50
 const DUMP_COST := 30
 const COIN_VALUE := 50
@@ -550,10 +552,12 @@ func _find_ghost(id: int) -> Dictionary:
 	return {}
 
 
-func _release_ghost(id: int) -> void:
+func _release_ghost(id: int, by_unit: int = -1) -> void:
 	var g := _find_ghost(id)
 	if g.is_empty() or g["state"] == "dying":
 		return
+	if by_unit >= 0 and int(g["ref"]) != by_unit:
+		return # u hồn đang bị đơn vị khác giữ
 	g["state"] = "walk"
 	g["ref"] = -1
 	if g["kind"] == "yellow":
@@ -564,13 +568,23 @@ func _release_ghost(id: int) -> void:
 func _update_panda(u: Dictionary, dt: float) -> void:
 	var st: String = u["state"]
 	if st == "wait":
+		var tg := _find_target(u)
+		if not tg.is_empty():
+			_start_fight(u, tg)
 		return
 	var g := _find_ghost(int(u["ghost"]))
 	var t: float = u["t"]
 	var pcenter := cell_center(int(u["col"]), int(u["row"]))
 	if st == "fight":
 		var phase: String = u["phase"]
-		if bool(u["ok"]):
+		var ok: bool = u["ok"]
+		# u hồn mục tiêu đã biến mất (bị gấu trúc khác hạ...) trước khi gấu trúc này bị loại: quay lại chờ
+		if (not ok and (phase == "shoot" or phase == "doomed")) or (ok and phase == "shoot"):
+			if g.is_empty() or (not ok and (g["state"] == "dying" or g["state"] == "leave")):
+				u["state"] = "wait"
+				u["phase"] = ""
+				return
+		if ok:
 			# bắn 3-4 viên rồi biến mất cùng u hồn
 			if phase == "shoot":
 				if int(u["shot_i"]) < int(u["shots"]) and t >= float(u["next_shot"]):
@@ -588,44 +602,57 @@ func _update_panda(u: Dictionary, dt: float) -> void:
 				if float(u["pt"]) > 0.55:
 					u["state"] = "gone"
 		else:
-			var kind: String = u["gkind"]
-			match kind:
-				"red":
-					# ăn gấu trúc 2 lần
-					if phase == "eat":
-						u["pt"] = float(u["pt"]) + dt
-						if float(u["pt"]) >= 1.3:
-							u["phase"] = "die"
-							u["pt"] = 0.0
-					elif phase == "die":
-						u["pt"] = float(u["pt"]) + dt
-						if float(u["pt"]) > 0.6:
-							u["state"] = "gone"
-							_release_ghost(int(u["ghost"]))
-				"green":
-					if phase == "shoot":
-						if int(u["shot_i"]) < 1 and t >= 0.35:
-							u["shot_i"] = 1
-							bullets.append({"x": pcenter.x + 30.0, "row": int(u["row"]), "dir": 1, "kind": "wrong", "uid": int(u["id"]), "gid": int(u["ghost"]), "t": 0.0})
-					elif phase == "hurt":
-						u["pt"] = float(u["pt"]) + dt
-						if float(u["pt"]) > 0.4:
-							u["phase"] = "die"
-							u["pt"] = 0.0
-					elif phase == "die":
-						u["pt"] = float(u["pt"]) + dt
-						if float(u["pt"]) > 0.7:
-							u["state"] = "gone"
-							_release_ghost(int(u["ghost"]))
-				_:
-					# thường / vàng: gấu trúc bị loại
+			match phase:
+				"shoot":
+					# gấu trúc vẫn bắn thử một lá; lá này không hạ được u hồn
+					if int(u["shot_i"]) < 1 and t >= 0.35:
+						u["shot_i"] = 1
+						bullets.append({"x": pcenter.x + 30.0, "row": int(u["row"]), "dir": 1, "kind": "wrong", "uid": int(u["id"]), "gid": int(u["ghost"]), "t": 0.0})
+				"eat":
+					# u hồn hồng ăn gấu trúc 2 lần
 					u["pt"] = float(u["pt"]) + dt
-					if phase == "hurt" and float(u["pt"]) > 0.5:
+					if float(u["pt"]) >= 1.3:
 						u["phase"] = "die"
 						u["pt"] = 0.0
-					elif phase == "die" and float(u["pt"]) > 0.8:
+				"hurt":
+					u["pt"] = float(u["pt"]) + dt
+					if float(u["pt"]) > 0.45:
+						u["phase"] = "die"
+						u["pt"] = 0.0
+				"die":
+					u["pt"] = float(u["pt"]) + dt
+					if float(u["pt"]) > 0.75:
 						u["state"] = "gone"
-						_release_ghost(int(u["ghost"]))
+						_release_ghost(int(u["ghost"]), int(u["id"]))
+
+
+# u hồn gần nhất cùng hàng đang đi trong tầm bắn (đã hiện trên sân) và chưa bị gấu trúc khác "khoá"
+func _find_target(u: Dictionary) -> Dictionary:
+	var ux: float = cell_center(int(u["col"]), int(u["row"])).x
+	var best: Dictionary = {}
+	var best_d := 99999.0
+	for g in ghosts:
+		if int(g["row"]) != int(u["row"]):
+			continue
+		var st: String = g["state"]
+		if st != "walk" and st != "hold":
+			continue
+		var gx: float = g["x"]
+		var d := gx - ux
+		if d > 24.0 and d <= RANGE and gx <= 955.0 and d < best_d:
+			best = g
+			best_d = d
+	return best
+
+
+# u hồn tới sát gấu trúc đã bị nó "đánh dấu" (trả lời sai): thực hiện kỹ năng loại gấu trúc
+func _doom_contact(g: Dictionary, u: Dictionary) -> void:
+	g["state"] = "fight"
+	g["ref"] = int(u["id"])
+	g["st"] = 0.0
+	u["phase"] = "eat" if String(g["kind"]) == "red" else "hurt"
+	u["pt"] = 0.0
+	u["t"] = 0.0
 
 
 func _start_fight(u: Dictionary, g: Dictionary) -> void:
@@ -634,34 +661,32 @@ func _start_fight(u: Dictionary, g: Dictionary) -> void:
 	u["pt"] = 0.0
 	u["ghost"] = int(g["id"])
 	u["gkind"] = String(g["kind"])
-	g["state"] = "fight"
-	g["ref"] = int(u["id"])
-	g["st"] = 0.0
 	var ok := is_match(int(u["wi"]), int(g["wi"]))
 	u["ok"] = ok
 	u["shot_i"] = 0
 	u["landed"] = 0
+	u["phase"] = "shoot"
 	if ok:
-		u["phase"] = "shoot"
 		u["shots"] = rng.randi_range(3, 4)
 		u["next_shot"] = 0.4
+		# u hồn đứng yên (choáng) trong lúc bị bắn
+		g["state"] = "fight"
+		g["ref"] = int(u["id"])
+		g["st"] = 0.0
 		g["fr"] = 4
 	else:
+		u["shots"] = 1
 		g["wrong"] = int(g["wrong"]) + 1
 		st_wrong += 1
 		if not bool(g["reported"]):
 			g["reported"] = true
 			post({"type": "game-word", "word": String(pool[int(g["wi"])]["word"]), "ok": false})
-		popup("Sai rồi!", cell_center(int(u["col"]), int(u["row"])) + Vector2(0, -44), Color("fca5a5"), 20)
+		if String(g["kind"]) == "green":
+			# u hồn xanh lá đứng lại để phản đạn
+			g["state"] = "fight"
+			g["ref"] = int(u["id"])
+			g["st"] = 0.0
 		beep(180.0, 0.18, "sawtooth", 0.05)
-		match String(g["kind"]):
-			"red":
-				u["phase"] = "eat"
-			"green":
-				u["phase"] = "shoot"
-				u["next_shot"] = 0.35
-			_:
-				u["phase"] = "hurt"
 
 
 func _kill_ghost(g: Dictionary) -> void:
@@ -763,19 +788,27 @@ func _ghost_walk(g: Dictionary, dt: float) -> void:
 			best = u
 			best_x = ux
 	if not best.is_empty():
-		g["x"] = maxf(nx, best_x + 62.0) if best["type"] == "dump" else nx
-		if best["type"] == "panda" and best["state"] == "wait":
-			_start_fight(best, g)
-		elif best["type"] == "dump":
+		var d: float = nx - best_x
+		if best["type"] == "dump":
+			g["x"] = maxf(nx, best_x + 62.0)
 			if float(g["x"]) - best_x <= 70.0:
 				best["contact"] = true
 				g["state"] = "hold"
 				g["ref"] = int(best["id"])
 				g["st"] = 0.0
 				g["x"] = best_x + 66.0
+		elif best["state"] == "wait":
+			# gấu trúc vừa được đặt sát u hồn: đối đầu ngay
+			g["x"] = nx
+			if d <= CONTACT:
+				_start_fight(best, g)
+		elif best["state"] == "fight" and best["phase"] == "doomed" and int(best["ghost"]) == int(g["id"]):
+			g["x"] = nx
+			if d <= CONTACT:
+				_doom_contact(g, best)
 		else:
 			# gấu trúc đang bận với u hồn khác: dừng chờ phía sau
-			if nx - best_x <= 70.0:
+			if d <= 70.0:
 				g["state"] = "hold"
 				g["ref"] = int(best["id"])
 				g["st"] = 0.0
@@ -817,7 +850,7 @@ func _update_bullets(dt: float) -> void:
 					u["pt"] = 0.0
 					beep(260.0, 0.12, "square", 0.05)
 		else:
-			b["x"] = float(b["x"]) + 400.0 * dt
+			b["x"] = float(b["x"]) + 520.0 * dt
 			var g := _find_ghost(int(b["gid"]))
 			if g.is_empty() or g["state"] == "dying":
 				done = true
@@ -828,13 +861,19 @@ func _update_bullets(dt: float) -> void:
 					g["hit"] = 0.14
 					if not u2.is_empty():
 						u2["landed"] = int(u2["landed"]) + 1
-				else:
+				elif String(g["kind"]) == "green":
 					# u hồn xanh lá phản đạn
 					g["fr"] = 5
 					if not u2.is_empty():
 						bullets.append({"x": float(g["x"]) - 30.0, "row": int(g["row"]), "dir": -1, "kind": "reflect", "uid": int(u2["id"]), "gid": int(g["id"]), "t": 0.0})
 						u2["phase"] = "wait_reflect"
 						popup("Phản đạn!", Vector2(float(g["x"]), cell_center(0, int(g["row"])).y - 46.0), Color("86efac"), 18)
+				else:
+					# sai từ: lá tre không hạ được u hồn; gấu trúc chờ u hồn tới và bị loại theo kỹ năng
+					g["hit"] = 0.12
+					if not u2.is_empty():
+						u2["phase"] = "doomed"
+					popup("Sai rồi!", Vector2(float(g["x"]), cell_center(0, int(g["row"])).y - 46.0), Color("fca5a5"), 20)
 		if done:
 			bullets.remove_at(i)
 		i -= 1
@@ -1076,7 +1115,8 @@ func spr(name: String, anchor: Vector2, at: Vector2, scale: float, flip: bool = 
 	var sz := Vector2(t.get_size()) * scale
 	var top := at - anchor * scale
 	if flip:
-		draw_texture_rect(t, Rect2(top.x + sz.x, top.y, -sz.x, sz.y), false, mod)
+		# lật ngang quanh điểm neo (ảnh gốc vẽ u hồn bay sang phải, game cho chạy sang trái)
+		draw_texture_rect(t, Rect2(at.x - sz.x + anchor.x * scale, top.y, -sz.x, sz.y), false, mod)
 	else:
 		draw_texture_rect(t, Rect2(top, sz), false, mod)
 
@@ -1152,6 +1192,10 @@ func _draw_field() -> void:
 		var hc := cell_at(get_local_mouse_position())
 		if hold["type"] != "shovel" and sel_cell.x < 0 and _can_place(hc) and not embedded:
 			_draw_hold_preview(hc, 0.45)
+		if hold["type"] == "panda":
+			var rcell := sel_cell if sel_cell.x >= 0 else hc
+			if _can_place(rcell) and (sel_cell.x >= 0 or not embedded):
+				_draw_range(rcell)
 		if sel_cell.x >= 0:
 			var rc2 := Rect2(X0 + sel_cell.x * CW + 2, Y0 + sel_cell.y * RH + 2, CW - 4, RH - 4)
 			box(rc2, Color(1, 0.95, 0.4, 0.28), 8, Color("fde047"), 3)
@@ -1182,6 +1226,19 @@ func _draw_field() -> void:
 		col.a = 1.0 - k * k
 		var pp: Vector2 = (p["pos"] as Vector2) + Vector2(0, -34.0 * k)
 		outline_txt(String(p["text"]), pp - Vector2(150, 0), int(p["size"]), col, 300.0)
+
+
+# dải tầm bắn của gấu trúc (~3,5 ô về phía bên phải, nơi u hồn đi tới)
+func _draw_range(c: Vector2i) -> void:
+	var cc := cell_center(c.x, c.y)
+	var x2 := minf(cc.x + RANGE, 956.0)
+	var r := Rect2(cc.x, Y0 + c.y * RH + 8, x2 - cc.x, RH - 16)
+	box(r, Color(1, 0.95, 0.5, 0.22), 10, Color(1, 0.95, 0.5, 0.85), 2)
+	var x := cc.x + 40.0
+	while x < x2 - 10.0:
+		var m := Vector2(x, cc.y)
+		draw_colored_polygon(PackedVector2Array([m + Vector2(-5, -8), m + Vector2(6, 0), m + Vector2(-5, 8)]), Color(1, 0.95, 0.5, 0.85))
+		x += 46.0
 
 
 func _draw_hold_preview(c: Vector2i, a: float) -> void:
@@ -1226,9 +1283,9 @@ func _draw_unit(u: Dictionary) -> void:
 				var k3: float = fmod(t, 0.65) / 0.65
 				draw_rect(Rect2(cc.x - 20, cc.y - 40, 40, 5), Color(0, 0, 0, 0.5))
 				draw_rect(Rect2(cc.x - 19, cc.y - 39, 38 * k3, 3), Color("fb7185"))
-			elif kind == "green" and ph == "shoot":
+			elif ph == "shoot":
 				name = _atk_frame(t)
-			elif ph == "wait_reflect":
+			elif ph == "wait_reflect" or ph == "doomed":
 				name = "p_hurt_0"
 			elif ph == "hurt":
 				name = "p_hurt_%d" % (0 if pt < 0.2 else 1)
@@ -1297,9 +1354,7 @@ func _draw_ghost(g: Dictionary) -> void:
 		for i in 3:
 			var ly := at.y - 18.0 + i * 16.0
 			draw_line(Vector2(at.x + 40.0, ly), Vector2(at.x + 90.0 + i * 10.0, ly), Color(1, 0.95, 0.5, 0.7), 3.0)
-	spr("g_%s_%d" % [kind, f], GHOST_ANCHOR, at, GS, false, Color(1, 1, 1, a))
-	if f == 4 and kind == "yellow" and float(g["burst_warn"]) > 0.0:
-		outline_txt("!", Vector2(at.x + 20.0 - 30.0, at.y - 52.0), 26, Color("fde047"), 60.0)
+	spr("g_%s_%d" % [kind, f], GHOST_ANCHOR, at, GS, true, Color(1, 1, 1, a))
 	# chữ trên bảng
 	if f <= 8 or (f == 9):
 		var bx := at.x + (BOARD.position.x - GHOST_ANCHOR.x) * GS
@@ -1343,8 +1398,8 @@ func _draw_hud() -> void:
 	box(Rect2(180, 510, 322 * prog, 18), Color("86efac"), 9)
 	draw_string(font, Vector2(176, 525), "Còn %d u hồn" % left, HORIZONTAL_ALIGNMENT_CENTER, 330.0, 15, Color.WHITE)
 	if hold.is_empty() and stage == 0 and st_killed < 3:
-		box(Rect2(520, 504, 360, 30), Color(0.15, 0.08, 0.02, 0.7), 15)
-		draw_string(font, Vector2(520, 525), "Chọn thẻ đúng nghĩa với bảng u hồn, đặt cùng hàng", HORIZONTAL_ALIGNMENT_CENTER, 360.0, 14, Color("fde68a"))
+		box(Rect2(510, 504, 380, 30), Color(0.15, 0.08, 0.02, 0.7), 15)
+		draw_string(font, Vector2(510, 525), "Chọn thẻ đúng nghĩa, đặt cùng hàng (bắn xa ~3 ô)", HORIZONTAL_ALIGNMENT_CENTER, 380.0, 14, Color("fde68a"))
 	if not hold.is_empty():
 		var msg := "Chạm ô để đặt, chạm lần nữa để xác nhận"
 		if hold["type"] == "shovel":
@@ -1516,7 +1571,7 @@ func _draw_menu() -> void:
 			draw_string(font, Vector2(rl.position.x, rl.position.y + 22), str(lv), HORIZONTAL_ALIGNMENT_CENTER, rl.size.x, 18, Color(0.2, 0.1, 0.02) if on2 else Color.WHITE)
 			x += 46.0
 		y += 52.0
-	fit_text("Mua gấu trúc → đặt cùng hàng với u hồn. Đúng nghĩa: bắn hạ. Sai: mất gấu trúc.", Rect2(pr.position.x + 20, y, pr.size.x - 40, 70), 16, 12, Color(1, 1, 1, 0.8), 3)
+	fit_text("Mua gấu trúc → đặt cùng hàng với u hồn, bắn xa 3–4 ô. Đúng nghĩa: bắn hạ. Sai: mất gấu trúc.", Rect2(pr.position.x + 20, y, pr.size.x - 40, 70), 16, 12, Color(1, 1, 1, 0.8), 3)
 	round_button("sound", Vector2(914, 500), 16.0, "", 14)
 	speaker_icon(Vector2(914, 500), 1.0)
 	if not sound_on:
