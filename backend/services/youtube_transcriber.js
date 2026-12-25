@@ -1081,34 +1081,54 @@ async function callLLMJson(prompt) {
   throw new Error('All LLM endpoints are unavailable for translation.');
 }
 
+// The page splits a long video into parts, so this only bounds the AI quota one video can use
+export const MAX_SENTENCES = 600;
+const CHUNK_SIZE = 40;
+const CHUNK_CONCURRENCY = 3;
+
 /**
- * Enrich raw transcribed sentences with Standard Pinyin and Context-Aware Vietnamese Translation
+ * Enrich raw transcribed sentences with Standard Pinyin and Context-Aware Vietnamese Translation.
+ * Sentences the AI did not translate (including chunks not started before `deadline`) come back
+ * with needsTranslation: true, and the page translates them in further small requests.
  */
-export async function enrichWithPinyinAndContextTranslation(rawItems, videoTitle = '', duration = 60) {
+export async function enrichWithPinyinAndContextTranslation(rawItems, videoTitle = '', duration = 60, deadline = Infinity) {
   if (!rawItems || rawItems.length === 0) {
     return { sentences: [], aiHskLevel: null, aiCategory: null };
   }
 
-  // Cap at 80 sentences for optimal dictation lesson sizing and fast LLM response
-  const maxSentences = 80;
-  const targetItems = rawItems.slice(0, maxSentences);
-  console.log(`[AI Enrichment] Translating and enriching ${targetItems.length} sentences for "${videoTitle}"...`);
-  const chunkSize = 40;
+  const targetItems = rawItems.slice(0, MAX_SENTENCES);
+  console.log(`[AI Enrichment] Translating and enriching ${targetItems.length}/${rawItems.length} sentences for "${videoTitle}"...`);
   let aiHskLevel = null;
   let aiCategory = null;
 
   // Split into chunks
   const chunks = [];
-  for (let i = 0; i < targetItems.length; i += chunkSize) {
+  for (let i = 0; i < targetItems.length; i += CHUNK_SIZE) {
     chunks.push({
       startIdx: i,
-      chunk: targetItems.slice(i, i + chunkSize)
+      chunk: targetItems.slice(i, i + CHUNK_SIZE)
     });
   }
 
-  // Process all chunks in parallel for maximum speed (typically finishes in < 2 seconds total)
-  const processedChunks = await Promise.all(
-    chunks.map(async ({ startIdx, chunk }) => {
+  // Original text with Pinyin only
+  const untranslated = ({ startIdx, chunk }) => chunk.map((orig, cIdx) => {
+    const hanzi = (orig.text || orig.hanzi || '').trim();
+    let py = '';
+    try { py = pinyin(hanzi, { toneType: 'symbol' }); } catch (e) { }
+    return {
+      id: startIdx + cIdx + 1,
+      startTime: orig.startTime,
+      endTime: orig.endTime,
+      duration: orig.duration || parseFloat((orig.endTime - orig.startTime).toFixed(3)),
+      hanzi: hanzi,
+      pinyin: py,
+      meaning: hanzi,
+      keywords: [hanzi.slice(0, Math.min(2, hanzi.length))],
+      needsTranslation: true
+    };
+  });
+
+  const enrichChunk = async ({ startIdx, chunk }) => {
       const chunkInput = chunk.map((s, idx) => ({
         id: s.id || (startIdx + idx + 1),
         startTime: s.startTime,
@@ -1170,6 +1190,7 @@ BẮT BUỘC TRẢ VỀ ĐÚNG JSON THEO ĐỊNH DẠNG:
           const originalText = stripTimestampArtifacts(String(match.original || orig.text || orig.hanzi || '').trim());
           const isTranslated = match.isChinese === false && !!match.hanzi && hanzi !== originalText;
           let vietnamese = stripTimestampArtifacts((match.vietnamese || '').trim());
+          const needsTranslation = !vietnamese;
 
           if (!vietnamese && hanzi) {
             vietnamese = 'Câu luyện tập';
@@ -1203,30 +1224,28 @@ BẮT BUỘC TRẢ VỀ ĐÚNG JSON THEO ĐỊNH DẠNG:
             meaning: vietnamese,
             original: originalText,
             isTranslated,
-            keywords: keywords.length > 0 ? keywords : [cleanHanzi.slice(0, 1) || '你']
+            keywords: keywords.length > 0 ? keywords : [cleanHanzi.slice(0, 1) || '你'],
+            ...(needsTranslation ? { needsTranslation } : {})
           });
         }
         return resultItems;
       } catch (err) {
         console.warn(`[AI Enrichment] Chunk error, applying fallback Pinyin & translation:`, err.message);
-        return chunk.map((orig, cIdx) => {
-          const hanzi = (orig.text || orig.hanzi || '').trim();
-          let py = '';
-          try { py = pinyin(hanzi, { toneType: 'symbol' }); } catch (e) { }
-          return {
-            id: startIdx + cIdx + 1,
-            startTime: orig.startTime,
-            endTime: orig.endTime,
-            duration: orig.duration || parseFloat((orig.endTime - orig.startTime).toFixed(3)),
-            hanzi: hanzi,
-            pinyin: py,
-            meaning: hanzi,
-            keywords: [hanzi.slice(0, Math.min(2, hanzi.length))]
-          };
-        });
+        return untranslated({ startIdx, chunk });
       }
-    })
-  );
+  };
+
+  // A few chunks at a time, so a long video does not run into the AI rate limit all at once
+  const processedChunks = new Array(chunks.length);
+  let nextChunk = 0;
+  const worker = async () => {
+    while (nextChunk < chunks.length) {
+      const i = nextChunk++;
+      const tooLate = i >= CHUNK_CONCURRENCY && Date.now() > deadline;
+      processedChunks[i] = tooLate ? untranslated(chunks[i]) : await enrichChunk(chunks[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CHUNK_CONCURRENCY, chunks.length) }, worker));
 
   const enrichedList = processedChunks.flat();
   // Ensure contiguous IDs
@@ -1464,6 +1483,7 @@ async function processYouTubeVideoUncached(urlOrId) {
   console.log(`\n============================================================`);
   console.log(`[Video Transcriber] Processing YouTube Video: ${youtubeId}`);
   console.log(`============================================================`);
+  const startedAt = Date.now();
 
   // Step 1: Video metadata
   const meta = await fetchVideoMetadata(youtubeId);
@@ -1542,7 +1562,8 @@ async function processYouTubeVideoUncached(urlOrId) {
   }
 
   // Step 5: AI Context Enrichment & Pinyin
-  const { sentences: enrichedSentences, aiHskLevel, aiCategory } = await enrichWithPinyinAndContextTranslation(rawSentences, meta.title, meta.duration);
+  // No new AI chunk after 55s: the proxy in front of the site cuts requests off at about 100s
+  const { sentences: enrichedSentences, aiHskLevel, aiCategory } = await enrichWithPinyinAndContextTranslation(rawSentences, meta.title, meta.duration, startedAt + 55000);
 
   // Auto-detect HSK Level & Category with multi-tier intelligence (Title -> AI -> Lexical HSK Database)
   const classification = classifyHskAndCategory(meta.title, enrichedSentences, aiHskLevel, aiCategory);
@@ -1562,6 +1583,7 @@ async function processYouTubeVideoUncached(urlOrId) {
     description: `Bài luyện nghe chép chính tả & shadowing (${classification.levelText} • ${classification.category}) từ video "${meta.title}".` + (enrichedSentences.filter(x => x.isTranslated).length > enrichedSentences.length / 2 ? ' Video gốc không phải tiếng Trung: phần chữ Hán là bản dịch AI (tham khảo, không phải phụ đề gốc).' : ''),
     tierUsed: transcriptionResult.source,
     sentencesCount: enrichedSentences.length,
+    totalSentences: rawSentences.length,
     sentences: enrichedSentences
   };
 }

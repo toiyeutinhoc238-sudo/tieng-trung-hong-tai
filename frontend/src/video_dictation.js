@@ -1,6 +1,7 @@
 import { DICTATION_LESSONS } from './dictation_data.js';
 import './particles.js';
 import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail as getCloudUserEmail } from './cloud_state.js';
+import { PART_SIZE, isSubtitleFile, parseSubtitleCues, toTranslatableLines, timedLine, decodeSubtitleBytes, splitIntoParts, translateLines } from './dictation_subtitles.js';
 /**
  * Tiếng Trung HongTai - Video Dictation & Shadowing Engine (Luyện Nghe Chép Chính Tả & Shadowing Video)
  * Bản quyền thuộc về Tiếng Trung HongTai
@@ -24,6 +25,20 @@ let currentStreak = 0;
 let isSeekingSentence = false;
 let seekTargetSentenceIdx = -1;
 let seekUnlockTime = 0;
+let partEndPaused = false;   // already stopped at the end of this part
+let subtitlesBusy = false;   // the add-video form is extracting or translating
+
+// A long video is saved as several lessons (part k of partCount), all playing the same video
+function getPartEndTime(lesson) {
+  if (!lesson || !(lesson.part < lesson.partCount)) return null;
+  return lesson.sentences[lesson.sentences.length - 1]?.endTime ?? null;
+}
+
+function findNextPart(lesson) {
+  if (!lesson || !(lesson.part < lesson.partCount)) return null;
+  return allLessons.find(l => l.youtubeId === lesson.youtubeId && l.userEmail === lesson.userEmail &&
+    l.partCount === lesson.partCount && l.part === lesson.part + 1) || null;
+}
 
 export function formatSecondsToDuration(totalSeconds) {
   if (!totalSeconds || isNaN(totalSeconds) || totalSeconds <= 0) return '00:00';
@@ -179,7 +194,8 @@ function showToast(msg, isError = false) {
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'dict-toast';
-    toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; padding: 14px 22px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; z-index: 999999; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; transition: all 0.3s ease;';
+    // pointer-events: the faded-out toast stays in the page and must not swallow clicks
+    toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; max-width: min(460px, calc(100vw - 48px)); padding: 14px 22px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; z-index: 999999; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; transition: all 0.3s ease; pointer-events: none;';
     document.body.appendChild(toast);
   }
   toast.style.background = isError ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)';
@@ -191,7 +207,7 @@ function showToast(msg, isError = false) {
   window._dictToastTimer = setTimeout(() => {
     toast.style.opacity = '0';
     toast.style.transform = 'translateY(10px)';
-  }, 2500);
+  }, Math.max(2500, String(msg).length * 45)); // long messages stay long enough to read
 }
 
 let activeSpeakChineseSessionId = 0;
@@ -472,6 +488,10 @@ function startPlaybackWatcher() {
             lastPausedSentenceIdx = currentSentenceIdx;
             isSentencePlaying = false;
             stopPlaybackWatcher();
+            if (getPartEndTime(currentLesson) !== null && currentSentenceIdx === currentLesson.sentences.length - 1) {
+              partEndPaused = true;
+              handleLessonVideoEnded();
+            }
             return;
           }
         }
@@ -494,8 +514,20 @@ function startPlaybackWatcher() {
           }
         }
 
+        // 6b. Một phần của video dài: đoạn phía sau thuộc phần kế tiếp nên dừng ở cuối phần
+        const partEnd = getPartEndTime(currentLesson);
+        if (partEnd !== null && !partEndPaused && curTime >= partEnd + 0.02 && curTime < partEnd + 1.5) {
+          partEndPaused = true;
+          ytPlayer.pauseVideo();
+          replayOnceMode = false;
+          isSentencePlaying = false;
+          stopPlaybackWatcher();
+          handleLessonVideoEnded();
+          return;
+        }
+
         // 7. Auto record completion when video reaches near the end (>= duration - 0.6s)
-        if (ytPlayer && ytPlayer.getDuration && typeof ytPlayer.getDuration === 'function') {
+        if (partEnd === null && ytPlayer && ytPlayer.getDuration && typeof ytPlayer.getDuration === 'function') {
           const dur = ytPlayer.getDuration();
           if (dur > 0 && curTime >= dur - 0.6) {
             handleLessonVideoEnded();
@@ -538,6 +570,7 @@ function playCurrentSentence() {
   if (ytPlayer && ytPlayer.seekTo) {
     // 1. Reset pause guard để câu nghe lại luôn tự dừng chính xác ở cuối câu
     lastPausedSentenceIdx = -1;
+    partEndPaused = false;
 
     // 2. Kích hoạt cờ khóa tua để tránh xung đột dữ liệu thời gian cũ khi YouTube tua lại
     isSeekingSentence = true;
@@ -990,6 +1023,7 @@ function playFullPassage() {
   if (!currentLesson || !currentLesson.sentences || currentLesson.sentences.length === 0) return;
   const firstSent = currentLesson.sentences[0];
   if (ytPlayer && ytPlayer.seekTo) {
+    partEndPaused = false;
     ytPlayer.seekTo(firstSent.startTime, true);
     ytPlayer.setPlaybackRate(currentSpeed);
     ytPlayer.playVideo();
@@ -2148,6 +2182,19 @@ function showLessonCompletedModal() {
   if (scoreVal) scoreVal.textContent = `${totalScore} Điểm`;
   if (correctCountVal) correctCountVal.textContent = `${correct} / ${total} câu`;
 
+  const desc = document.getElementById('modal-completed-desc');
+  if (desc) {
+    desc.textContent = currentLesson.partCount > 1
+      ? `Bạn đã hoàn thành các câu của Phần ${currentLesson.part}/${currentLesson.partCount}.`
+      : 'Bạn đã hoàn thành xuất sắc toàn bộ các câu trong video này.';
+  }
+  const next = findNextPart(currentLesson);
+  const nextBtn = document.getElementById('modal-next-part-btn');
+  if (nextBtn) {
+    nextBtn.style.display = next ? 'inline-flex' : 'none';
+    if (next) nextBtn.innerHTML = `<i class="fa-solid fa-forward-step"></i> Học Phần ${next.part}/${next.partCount}`;
+  }
+
   if (modal) modal.style.display = 'flex';
   showToast("🎉 Chúc mừng bạn đã hoàn thành xuất sắc bài luyện chép video!");
 }
@@ -2327,6 +2374,11 @@ window.autoGenerateAllWithAI = async function () {
     document.getElementById('custom-video-url')?.focus();
     return;
   }
+  if (subtitlesBusy) {
+    showToast("Đang xử lý phụ đề, bạn chờ một chút nhé!", true);
+    return;
+  }
+  subtitlesBusy = true;
 
   const btn = document.getElementById('btn-auto-generate-all');
   if (btn) {
@@ -2385,27 +2437,32 @@ window.autoGenerateAllWithAI = async function () {
         if (catSelect) catSelect.value = data.category;
       }
 
-      const lines = data.sentences.map(s => {
-        // Work in whole milliseconds so rounding can never print "60.000"
-        const sMs = Math.round(s.startTime * 1000);
-        const eMs = Math.round(s.endTime * 1000);
-        const sMin = Math.floor(sMs / 60000);
-        const sSec = ((sMs % 60000) / 1000).toFixed(3);
-        const eMin = Math.floor(eMs / 60000);
-        const eSec = ((eMs % 60000) / 1000).toFixed(3);
-        const sFormatted = `${String(sMin).padStart(2, '0')}:${String(sSec).padStart(6, '0')}`;
-        const eFormatted = `${String(eMin).padStart(2, '0')}:${String(eSec).padStart(6, '0')}`;
-        const py = s.pinyin ? ` | ${s.pinyin}` : '';
-        const meaning = s.meaning ? ` | ${s.meaning}` : '';
-        return `[${sFormatted} - ${eFormatted}] ${s.hanzi}${py}${meaning}`;
-      });
+      // One sentence is one line, and "|" separates the fields
+      const field = v => String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/\|/g, '/').trim();
+      const lines = data.sentences.map(s => timedLine(s.startTime, s.endTime, s.needsTranslation
+        ? field(s.hanzi)
+        : [s.hanzi, s.pinyin, s.meaning].map(field).filter(Boolean).join(' | ')));
+
+      // Long videos: the server leaves the last sentences to be translated in further small requests
+      const pending = data.sentences.flatMap((s, i) => (s.needsTranslation ? [i] : []));
+      let failedChunks = 0;
+      if (pending.length) {
+        const { lines: done, failed } = await translateLines(pending.map(i => lines[i]), {
+          onProgress: (i, n) => { if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch phần còn lại ${i}/${n}...`; }
+        });
+        done.forEach((line, k) => { lines[pending[k]] = line; });
+        failedChunks = failed;
+      }
 
       const textarea = document.getElementById('custom-video-subtitles');
       if (textarea) textarea.value = lines.join('\n');
 
       const levelLabel = data.levelText || `HSK ${data.level || '2'}`;
       const catLabel = data.category ? ` • ${data.category}` : '';
-      showToast(`🎉 Xuất sắc! AI đã phân loại [${levelLabel}${catLabel}] và trích xuất thành công ${data.sentences.length} câu thoại chuẩn xác!`);
+      let longNote = lines.length > PART_SIZE ? ` Video dài: khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
+      if (data.totalSentences > lines.length) longNote += ` Video quá dài nên chỉ lấy ${lines.length}/${data.totalSentences} câu đầu.`;
+      if (failedChunks) longNote += ' Còn vài câu chưa dịch được, bấm "Dịch Tiếng Trung" để dịch nốt.';
+      showToast(`🎉 Xuất sắc! AI đã phân loại [${levelLabel}${catLabel}] và trích xuất thành công ${lines.length} câu thoại chuẩn xác!${longNote}`);
 
     } else {
       showToast(data.message || 'Không thể tạo tự động bài học. Vui lòng thử lại!', true);
@@ -2416,6 +2473,7 @@ window.autoGenerateAllWithAI = async function () {
     console.error('Auto generate all error:', err);
     showToast('Lỗi kết nối máy chủ AI — Vui lòng kiểm tra lại mạng!', true);
   } finally {
+    subtitlesBusy = false;
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> ✨ AI Tự Động Trích Xuất & Dịch (1-Chạm)';
@@ -2423,24 +2481,34 @@ window.autoGenerateAllWithAI = async function () {
   }
 };
 
-window.handleSubtitleFileUpload = function (event) {
-  const file = event.target?.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    const content = e.target?.result;
-    if (content) {
-      const textarea = document.getElementById('custom-video-subtitles');
-      if (textarea) {
-        textarea.value = content;
-        showToast(`📁 Đã nạp thành công file "${file.name}"! Bấm "Dịch Tiếng Trung" nếu cần dịch sang Chữ Hán.`);
-      }
-    }
-  };
-  reader.onerror = function () {
+window.handleSubtitleFileUpload = async function (event) {
+  const input = event.target;
+  const file = input?.files?.[0];
+  const textarea = document.getElementById('custom-video-subtitles');
+  if (!file || !textarea) return;
+  if (subtitlesBusy) {
+    input.value = '';
+    showToast("Đang xử lý phụ đề, bạn chờ một chút rồi tải file nhé!", true);
+    return;
+  }
+  let content = '';
+  try {
+    content = decodeSubtitleBytes(new Uint8Array(await file.arrayBuffer()));
+  } catch (e) {
     showToast("Không thể đọc file phụ đề!", true);
-  };
-  reader.readAsText(file);
+    return;
+  }
+  input.value = ''; // choosing the same file again must fire "change" again
+  window._lastExtractedVideoDuration = 0; // the file's own times decide the length
+
+  if (!isSubtitleFile(content)) {
+    textarea.value = content;
+    showToast(`📁 Đã nạp thành công file "${file.name}"! Bấm "Dịch Tiếng Trung" nếu cần dịch sang Chữ Hán.`);
+    return;
+  }
+  // .srt / .vtt: keep the timings and translate right away
+  textarea.value = toTranslatableLines(content).join('\n');
+  await window.autoTranslateSubtitles();
 };
 
 window.fetchYouTubeSubtitles = window.autoGenerateAllWithAI;
@@ -2454,36 +2522,45 @@ window.autoTranslateSubtitles = async function () {
     return;
   }
 
+  if (subtitlesBusy) {
+    showToast("Đang xử lý phụ đề, bạn chờ một chút nhé!", true);
+    return;
+  }
+  const original = textarea.value;
+  const source = toTranslatableLines(original);
+  if (!source.length) {
+    showToast("Không tìm thấy câu thoại nào trong phụ đề!", true);
+    return;
+  }
+
+  subtitlesBusy = true;
+  textarea.readOnly = true;
   const btn = document.getElementById('btn-auto-translate-subs');
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch...';
   }
 
-  showToast("🌐 Đang chuyển đổi toàn bộ phụ đề sang Chữ Hán Giản Thể, Pinyin & Tiếng Việt...");
+  showToast(`🌐 Đang dịch ${source.length} câu sang Chữ Hán Giản Thể, Pinyin & Tiếng Việt...`);
 
   try {
-    const res = await fetch('/api/dictation/auto-translate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: textarea.value })
+    const { lines, failed, total } = await translateLines(source, {
+      onProgress: (i, n) => { if (btn && n > 1) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch ${i}/${n}...`; }
     });
+    if (textarea.value !== original) return; // cleared or replaced while translating
 
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success && data.processedText) {
-        textarea.value = data.processedText;
-        showToast("✨ Đã chuyển đổi toàn bộ phụ đề sang Chữ Hán, Pinyin & Tiếng Việt chuẩn xác 100%! 🎉");
-      } else {
-        showToast("Không thể dịch tự động, vui lòng thử lại.", true);
-      }
-    } else {
-      showToast("Lỗi kết nối máy chủ dịch thuật.", true);
+    if (failed === total) {
+      showToast("Lỗi kết nối máy chủ dịch thuật, vui lòng thử lại.", true);
+      return;
     }
-  } catch (err) {
-    console.error("Auto translate error:", err);
-    showToast("Lỗi khi kết nối dịch thuật.", true);
+    textarea.value = lines.join('\n');
+    const longNote = lines.length > PART_SIZE ? ` Khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
+    showToast(failed
+      ? `⚠️ Còn ${failed}/${total} đoạn chưa dịch được, bấm "Dịch Tiếng Trung" lần nữa nhé.`
+      : `✨ Đã dịch xong ${lines.length} câu sang Chữ Hán, Pinyin & Tiếng Việt!${longNote}`, failed > 0);
   } finally {
+    subtitlesBusy = false;
+    textarea.readOnly = false;
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-language"></i> Dịch Tiếng Trung';
@@ -3101,7 +3178,9 @@ async function handleLessonVideoEnded() {
   if (matchInAll) matchInAll.studyCount = currentLesson.studyCount;
 
   // 3. Hiển thị thông báo chúc mừng
-  showToast(`🎉 Tuyệt vời! Bạn đã xem hết clip! Hệ thống đã ghi nhận thêm 1 lượt học.`);
+  showToast(currentLesson.part < currentLesson.partCount
+    ? `🎉 Bạn đã học hết Phần ${currentLesson.part}/${currentLesson.partCount}! Bấm "Phần ${currentLesson.part + 1}" để học tiếp.`
+    : `🎉 Tuyệt vời! Bạn đã xem hết clip! Hệ thống đã ghi nhận thêm 1 lượt học.`);
 
   // 4. Gửi request lên Server ghi nhận
   try {
@@ -3351,6 +3430,14 @@ function openLessonWorkspace(lesson) {
 
   // Reset completion trigger for this video session
   hasRecordedCompletionForCurrentSession = false;
+  partEndPaused = false;
+
+  const nextPartBtn = document.getElementById('workspace-next-part-btn');
+  if (nextPartBtn) {
+    const next = findNextPart(lesson);
+    nextPartBtn.style.display = next ? 'inline-flex' : 'none';
+    if (next) nextPartBtn.innerHTML = `Phần ${next.part}/${next.partCount} <i class="fa-solid fa-forward-step"></i>`;
+  }
 
   // Update Completed Button in Workspace
   updateWorkspaceCompletedButton();
@@ -3397,6 +3484,13 @@ function openLessonWorkspace(lesson) {
   // Scroll to workspace top
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+window.openNextPart = function () {
+  const next = findNextPart(currentLesson);
+  if (!next) return;
+  stopPlaybackWatcher();
+  openLessonWorkspace(next);
+};
 
 function returnToCatalog() {
   document.body.classList.remove('in-workspace');
@@ -3486,31 +3580,22 @@ async function handleSaveCustomVideo(e) {
     showToast("Link YouTube không hợp lệ! Vui lòng kiểm tra lại.", true);
     return;
   }
+  if (subtitlesBusy) {
+    showToast("Đang xử lý phụ đề, chờ xong rồi bấm lưu nhé!", true);
+    return;
+  }
 
   let sentences = [];
   if (rawSubtitles) {
     // 1. Detect SRT / VTT formats
     let parsedUnits = [];
-    if (rawSubtitles.includes('-->')) {
-      const blocks = rawSubtitles.split(/\n\s*\n/);
-      for (const block of blocks) {
-        const bLines = block.split('\n').map(l => l.trim()).filter(Boolean);
-        const arrowLine = bLines.find(l => l.includes('-->'));
-        if (arrowLine) {
-          const [sStr, eStr] = arrowLine.split('-->').map(s => s.trim().split(' ')[0]);
-          const sTime = parseTimeToSeconds(sStr.replace(',', '.'));
-          const eTime = parseTimeToSeconds(eStr.replace(',', '.'));
-          const textLines = bLines.filter(l => l !== arrowLine && !/^\d+$/.test(l) && !l.startsWith('WEBVTT'));
-          const text = textLines.join(' ').trim();
-          if (text && sTime !== null) {
-            parsedUnits.push({ startTime: sTime, endTime: eTime || (sTime + 3), textLine: text });
-          }
-        }
-      }
+    const isCueText = isSubtitleFile(rawSubtitles);
+    if (isCueText) {
+      parsedUnits = parseSubtitleCues(rawSubtitles).map(c => ({ startTime: c.start, endTime: c.end, textLine: c.text }));
     }
 
     // 2. If not SRT, handle YouTube 2-line transcript and normal lines
-    if (parsedUnits.length === 0) {
+    if (!isCueText) {
       const timeOnlyRegex = /^(\d{1,2}:)?\d{1,2}:\d{2}$/;
       const rawLines = rawSubtitles.split('\n').map(l => l.trim()).filter(Boolean);
       const lines = [];
@@ -3637,8 +3722,9 @@ async function handleSaveCustomVideo(e) {
   const calculatedDuration = durationSeconds > 0 ? formatSecondsToDuration(durationSeconds) : '02:00';
 
   const email = getCurrentUserEmail();
-  const newLesson = {
-    id: `dict_custom_${Date.now()}`,
+  const stamp = Date.now();
+  const wholeLesson = {
+    id: `dict_custom_${stamp}`,
     title: titleInput || `Video Luyện Chép (${ytId})`,
     youtubeId: ytId,
     duration: calculatedDuration,
@@ -3653,24 +3739,41 @@ async function handleSaveCustomVideo(e) {
     sentences: sentences
   };
 
+  // A long video is saved as several lessons of at most PART_SIZE sentences
+  const chunks = splitIntoParts(sentences, PART_SIZE);
+  const newLessons = chunks.length === 1 ? [wholeLesson] : chunks.map((chunk, i) => ({
+    ...wholeLesson,
+    id: `dict_custom_${stamp}_p${i + 1}`,
+    title: `${wholeLesson.title} (Phần ${i + 1}/${chunks.length})`,
+    duration: Math.round(chunk[chunk.length - 1].endTime - chunk[0].startTime),
+    part: i + 1,
+    partCount: chunks.length,
+    sentences: chunk.map((s, j) => ({ ...s, id: j + 1 }))
+  }));
+
   // Deduplicate existing entry for this user and youtubeId
   allLessons = allLessons.filter(l => !(l.youtubeId === ytId && l.userEmail === email));
   let localList = getLocalCustomVideos();
   localList = localList.filter(l => !(l.youtubeId === ytId && l.userEmail === email));
 
   // 1. Add to allLessons
-  allLessons.unshift(newLesson);
+  allLessons.unshift(...newLessons);
 
   // 2. Save to local storage
-  localList.unshift(newLesson);
+  localList.unshift(...newLessons);
   saveLocalCustomVideos(localList);
 
-  // 3. Sync to server
-  fetch('/api/dictation/save-lesson', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newLesson)
-  }).catch(err => console.warn("Sync new lesson error:", err));
+  // 3. Sync to server: one at a time (it rewrites one file), last part first so Part 1 ends up on top
+  (async () => {
+    for (const lesson of [...newLessons].reverse()) {
+      await fetch('/api/dictation/save-lesson', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lesson)
+      });
+    }
+  })().catch(err => console.warn("Sync new lesson error:", err));
+  window._lastExtractedVideoDuration = 0;
 
   // 4. Update UI
   updateMyVideosBadge();
@@ -3687,9 +3790,11 @@ async function handleSaveCustomVideo(e) {
   if (myPill) myPill.classList.add('active');
 
   filterLessons('my_videos', 'all');
-  showToast("🎉 Đã thêm video vào danh sách của bạn thành công!");
+  showToast(newLessons.length > 1
+    ? `🎉 Video dài đã được chia thành ${newLessons.length} phần trong "Video Của Tôi"!`
+    : "🎉 Đã thêm video vào danh sách của bạn thành công!");
   setTimeout(() => {
-    openLessonWorkspace(newLesson);
+    openLessonWorkspace(newLessons[0]);
   }, 350);
 }
 
@@ -3723,15 +3828,16 @@ async function initVideoDictationPage() {
   // Merge server lessons with local custom lessons
   const localCustom = getLocalCustomVideos();
   const map = new Map(); // Key: ID
-  const ytEmailMap = new Set(); // Key: youtubeId_userEmail
+  const ytEmailMap = new Set(); // Key: youtubeId_userEmail + part (the parts of a long video share the first two)
+  const videoKey = l => `${l.youtubeId}_${l.userEmail}_${l.part || 1}_${l.partCount || 1}`;
 
   serverLessons.forEach(l => {
     map.set(l.id, l);
-    if (l.youtubeId && l.userEmail) ytEmailMap.add(`${l.youtubeId}_${l.userEmail}`);
+    if (l.youtubeId && l.userEmail) ytEmailMap.add(videoKey(l));
   });
 
   localCustom.forEach(l => {
-    const compositeKey = `${l.youtubeId}_${l.userEmail}`;
+    const compositeKey = videoKey(l);
     if (!map.has(l.id) && !ytEmailMap.has(compositeKey)) {
       map.set(l.id, l);
       if (l.youtubeId && l.userEmail) ytEmailMap.add(compositeKey);

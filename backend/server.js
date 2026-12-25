@@ -38,6 +38,7 @@ import { YoutubeTranscript } from 'youtube-transcript';
 import os from 'os';
 import * as XLSX from 'xlsx';
 import { processYouTubeVideo } from './services/youtube_transcriber.js';
+import { upsertDictationLesson } from './services/dictation_store.js';
 import { registerArenaRoutes } from './services/arena.js';
 import { createMongoGuard } from './services/mongo_guard.js';
 import { mergeSnapshot, mergeStats, mergeAppState, buildUserUpdate } from './services/user_store.js';
@@ -337,6 +338,8 @@ app.use(cors({
   origin: true,
   credentials: true
 }));
+// Saved dictation videos (a long one is several parts) outgrow the 100 kb default
+app.use('/api/user/app-state', express.json({ limit: '4mb' }));
 app.use(express.json());
 
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
@@ -7595,10 +7598,12 @@ BẮT BUỘC TRẢ VỀ ĐÚNG JSON:
 
       const parsed = await callLLMJson(prompt);
       if (Array.isArray(parsed.results) && parsed.results.length > 0) {
+        // One input line must stay one output line, and "|" separates the fields
+        const field = v => String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/\|/g, '/').trim();
         const processed = inputItems.map(item => {
           const r = parsed.results.find(res => res.index === item.index) || {};
-          let hanzi = (r.hanzi || item.rawText || '').trim();
-          let vi = (r.vietnamese || '').trim();
+          let hanzi = field(r.hanzi || String(item.rawText || '').split('|')[0]);
+          let vi = field(r.vietnamese);
 
           let py = '';
           try { py = pinyin(hanzi, { toneType: 'symbol' }); } catch (e) { }
@@ -8313,18 +8318,9 @@ app.post('/api/dictation/save-lesson', async (req, res) => {
       }
     }
 
-    const lessons = await readDictationLessons();
-    const existingIndex = lessons.findIndex(l => l.youtubeId === newLesson.youtubeId && l.userEmail === email);
-    if (existingIndex >= 0) {
-      lessons[existingIndex] = { ...lessons[existingIndex], ...newLesson };
-    } else {
-      if (!newLesson.id) {
-        newLesson.id = 'dict_custom_' + Date.now();
-      }
-      lessons.unshift(newLesson);
-    }
+    const { lessons, lesson } = upsertDictationLesson(await readDictationLessons(), newLesson);
     await fs.writeFile(DICTATION_DB_PATH, JSON.stringify(lessons, null, 2), 'utf-8');
-    res.json({ success: true, lesson: newLesson });
+    res.json({ success: true, lesson });
   } catch (err) {
     console.error("Error saving dictation lesson:", err);
     res.status(500).json({ error: 'Failed to save lesson' });
