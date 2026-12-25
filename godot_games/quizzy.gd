@@ -135,11 +135,11 @@ func _clean(s: String) -> String:
 func _field(w: Dictionary, kind: String) -> String:
 	match kind:
 		"word":
-			var s := _clean(String(w["word"]))
+			var s := _clean(String(w["word"])).get_slice("|", 0).strip_edges() # "后 | 后边" -> "后"
 			var k := s.find("/")
 			return s.substr(0, k) if k > 0 else s
 		"pinyin":
-			var p := _clean(String(w["pinyin"])).replace("[", "").replace("]", "")
+			var p := _clean(String(w["pinyin"])).replace("[", "").replace("]", "").get_slice("|", 0)
 			var k2 := p.find("/")
 			return (p.substr(0, k2) if k2 > 0 else p).strip_edges()
 		_:
