@@ -61,6 +61,13 @@ func game_name() -> String:
 	return "quizzy"
 
 
+# đọc bằng giọng của web (/api/tts) như các trang khác; lỗi thì dùng giọng có sẵn của trình duyệt
+func speak(text: String) -> void:
+	if not embedded:
+		return
+	JavaScriptBridge.eval("(function(t){var done=false;function fb(){if(done)return;done=true;try{var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}try{var a=window.__tts||(window.__tts=new Audio());a.pause();a.onerror=fb;a.src='/api/tts?text='+encodeURIComponent(t)+'&voice=baidu-female&speed=3';var p=a.play();if(p)p.catch(function(e){if(e.name!=='AbortError')fb();});}catch(e){fb();}})(%s)" % JSON.stringify(text))
+
+
 func on_ready_game() -> void:
 	default_pool = words.duplicate()
 	touch = DisplayServer.is_touchscreen_available()

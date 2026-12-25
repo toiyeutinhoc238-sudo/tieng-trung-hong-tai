@@ -70,7 +70,10 @@ export class GodotGameEngine {
         case 'game-ready': {
           const loading = this.wrap.querySelector('.godot-loading');
           if (loading) loading.remove();
-          if (this.constructor.FULLSCREEN) this.iframe.focus(); // để dùng được phím ngay
+          if (this.constructor.FULLSCREEN) { // để dùng được phím ngay: đưa con trỏ bàn phím vào tận khung vẽ
+            this.iframe.focus();
+            this.iframe.contentDocument?.querySelector('canvas')?.focus();
+          }
           this.iframe.contentWindow.postMessage({
             type: 'game-init', json: JSON.stringify(this.words), competitive: !!this.options.competitive
           }, location.origin);
