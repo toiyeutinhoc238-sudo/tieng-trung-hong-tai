@@ -45,4 +45,4 @@ Godot_v4.8 --headless --path godot_racing --export-release "Web"   # ghi vào fr
 npm run build --prefix frontend                                    # chép sang frontend/dist
 ```
 Cần export template Web 4.8 (`web_nothreads_release.zip`) trong `%APPDATA%\Godot\export_templates\4.8.stable\`.
-Font chữ Hán nhúng sẵn: `assets/fonts/NotoSansSC-subset.otf` (Noto Sans SC, giấy phép SIL OFL, đã thu gọn còn ~8100 ký tự).
+Font nhúng sẵn (giấy phép SIL OFL): chữ Hán dùng Khải thể `assets/fonts/HTKai-subset.ttf` (cắt gọn từ LXGW WenKai Lite, đổi tên "HT Kai", xem `HTKai-OFL.txt`); tiếng Việt và pinyin dùng `assets/fonts/NotoSansSC-subset.otf`.

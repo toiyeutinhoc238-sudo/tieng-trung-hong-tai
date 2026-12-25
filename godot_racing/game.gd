@@ -152,7 +152,7 @@ func _ready() -> void:
 	var ff: FontFile = load("res://assets/fonts/NotoSansSC-subset.otf")
 	var sysf := SystemFont.new()
 	sysf.font_names = PackedStringArray(CJK_FONTS)
-	ff.fallbacks = [sysf]
+	ff.fallbacks = [load("res://assets/fonts/HTKai-subset.ttf"), sysf] # chữ Hán dùng Khải thể
 	font = ff
 	_load_textures()
 	_load_vocab()

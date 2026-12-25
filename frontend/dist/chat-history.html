@@ -67,14 +67,14 @@
   
   <style>
     body, button, input, select, textarea, div, span, h1, h2, h3, h4, h5, h6, a, p, li {
-      font-family: 'Be Vietnam Pro', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: HTKai, 'Be Vietnam Pro', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
     /* Explicitly preserve FontAwesome Icon Font Family */
     i, .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, [class*="fa-"] {
-      font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", "FontAwesome" !important;
+      font-family: HTKai, "Font Awesome 6 Free", "Font Awesome 6 Brands", "FontAwesome" !important;
       font-style: normal;
       font-variant: normal;
       text-rendering: auto;
@@ -84,7 +84,7 @@
     body {
       background-color: var(--bg-primary);
       color: var(--text-primary);
-      font-family: 'Be Vietnam Pro', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: HTKai, 'Be Vietnam Pro', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       height: 100vh;
       overflow: hidden;
       display: flex;
@@ -198,7 +198,7 @@
     }
 
     .sidebar-header h3 {
-      font-family: 'Outfit', 'Be Vietnam Pro', sans-serif !important;
+      font-family: HTKai, 'Outfit', 'Be Vietnam Pro', sans-serif !important;
       font-size: 1.1rem;
       font-weight: 800;
       margin: 0;
@@ -301,7 +301,7 @@
     }
 
     .chat-view-title {
-      font-family: var(--font-display);
+      font-family: HTKai, var(--font-display);
       font-size: 1.1rem;
       font-weight: 700;
       margin: 0;
@@ -595,8 +595,9 @@
   </style>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-BEt3msFf.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-BC6yUpop.css">
+  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 <body>
   <!-- Navbar -->
@@ -634,7 +635,7 @@
     <!-- Left Sidebar -->
     <div class="threads-sidebar" id="threads-sidebar">
       <div class="sidebar-header" style="padding: 16px 18px; border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.4);">
-        <h3 style="margin:0; font-family: 'Outfit', 'Be Vietnam Pro', sans-serif; font-size: 1.1rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0;"><i class="fa-solid fa-clock-rotate-left" style="color: #38bdf8;"></i> Hội thoại</h3>
+        <h3 style="margin:0; font-family: HTKai, 'Outfit', 'Be Vietnam Pro', sans-serif; font-size: 1.1rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0;"><i class="fa-solid fa-clock-rotate-left" style="color: #38bdf8;"></i> Hội thoại</h3>
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
           <button id="theme-toggle" class="btn-theme-toggle" onclick="toggleTheme()" title="Chuyển đổi giao diện Sáng / Tối" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; transition: all 0.2s;">
             <i class="fa-solid fa-moon"></i>
@@ -671,7 +672,7 @@
             <button id="mobile-back-to-threads-btn" class="mobile-back-btn" onclick="window.showThreadsListMobile()" title="Quay lại danh sách hội thoại">
               <i class="fa-solid fa-chevron-left"></i> <span>Danh sách</span>
             </button>
-            <h4 class="chat-view-title" id="active-thread-title" style="margin: 0; font-family: 'Outfit', 'Be Vietnam Pro', sans-serif; font-size: 1.05rem; font-weight: 700; color: #ffffff;">Cuộc trò chuyện chi tiết</h4>
+            <h4 class="chat-view-title" id="active-thread-title" style="margin: 0; font-family: HTKai, 'Outfit', 'Be Vietnam Pro', sans-serif; font-size: 1.05rem; font-weight: 700; color: #ffffff;">Cuộc trò chuyện chi tiết</h4>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
             <button class="btn-theme-toggle" onclick="toggleTheme()" title="Chuyển đổi giao diện Sáng / Tối" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; transition: all 0.2s;">

@@ -135,7 +135,6 @@
     .passage-card-hanzi,
     .vocab-item-hanzi,
     .yt-sub-hanzi-word,
-    .dict-card-title,
     .dict-hanzi-text,
     .dict-sentence-item .hanzi,
     .dictation-input,
@@ -147,7 +146,7 @@
     .karaoke-box,
     .hanzi-text,
     .sentence-text-hanzi {
-      font-family: 'LXGW WenKai Lite', 'Kaiti', 'STKaiti', 'Kai', 'Noto Serif SC', var(--font-chinese), serif !important;
+      font-family: HTKai, 'LXGW WenKai Lite', 'Kaiti', 'STKaiti', 'Kai', 'Noto Serif SC', var(--font-chinese), serif !important;
     }
 
     /* Dedicated Styling for Video Dictation Workspace */
@@ -1822,7 +1821,7 @@
       justify-content: center;
       font-size: 1.4rem;
       font-weight: 800;
-      font-family: var(--font-hanzi, "Noto Serif SC", serif);
+      font-family: HTKai, var(--font-hanzi, "Noto Serif SC", serif);
       color: var(--text-primary, #ffffff);
       transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -3327,7 +3326,7 @@
       font-weight: 800;
       color: var(--text-primary);
       line-height: 1.5;
-      font-family: var(--font-hanzi);
+      font-family: HTKai, var(--font-hanzi);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       line-clamp: 2;
@@ -4069,11 +4068,12 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/dictation-DFNWbrsY.js"></script>
+  <script type="module" crossorigin src="/assets/dictation-CT_JTE0i.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-BfYXEYrK.js">
-  <link rel="modulepreload" crossorigin href="/assets/global_sidebar-BEt3msFf.js">
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-BC6yUpop.css">
+  <link rel="modulepreload" crossorigin href="/assets/global_sidebar-_nukvm98.js">
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 
 <body>
@@ -4999,7 +4999,7 @@
               </div>
             </div>
 
-            <textarea id="custom-video-subtitles" class="full-dictation-textarea" style="width: 100% !important; box-sizing: border-box !important; min-height: 150px; max-height: 220px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.84rem; line-height: 1.6; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.65); color: #f8fafc; resize: vertical; display: block;" placeholder="• Cách 1: Bấm nút '✨ AI Tự Động Trích Xuất & Dịch' ở trên để AI tự làm toàn bộ!&#10;• Cách 2: Mở video trên YouTube, bấm '...' -> 'Hiện bản ghi lời' (Show transcript), copy và dán vào đây -> Bấm 'Dịch Tiếng Trung'!&#10;• Cách 3: Dán bất kỳ lời bài hát/thoại thô hoặc bấm 'Tải file (.srt/.vtt)' ở trên."></textarea>
+            <textarea id="custom-video-subtitles" class="full-dictation-textarea" style="width: 100% !important; box-sizing: border-box !important; min-height: 150px; max-height: 220px; font-family: HTKai, 'SF Mono', Consolas, monospace; font-size: 0.84rem; line-height: 1.6; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.65); color: #f8fafc; resize: vertical; display: block;" placeholder="• Cách 1: Bấm nút '✨ AI Tự Động Trích Xuất & Dịch' ở trên để AI tự làm toàn bộ!&#10;• Cách 2: Mở video trên YouTube, bấm '...' -> 'Hiện bản ghi lời' (Show transcript), copy và dán vào đây -> Bấm 'Dịch Tiếng Trung'!&#10;• Cách 3: Dán bất kỳ lời bài hát/thoại thô hoặc bấm 'Tải file (.srt/.vtt)' ở trên."></textarea>
             <small style="color: var(--text-muted); font-size: 0.74rem; display: block; margin-top: 4px; line-height: 1.4;">
               💡 Hỗ trợ mọi định dạng: YouTube Transcript, file SRT/VTT, lời bài hát tự do, hoặc <code>[BắtĐầu - KếtThúc] LờiThoại | Pinyin | Nghĩa</code>
             </small>

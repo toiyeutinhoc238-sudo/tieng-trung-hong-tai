@@ -138,7 +138,7 @@
     }
 
     body {
-      font-family: var(--font-main);
+      font-family: HTKai, var(--font-main);
       background-color: var(--bg-dark);
       background-attachment: fixed;
       color: #f8fafc;
@@ -267,7 +267,7 @@
     }
 
     .vocab-mode-btn {
-      font-family: var(--font-main);
+      font-family: HTKai, var(--font-main);
       background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       color: #cbd5e1;
@@ -322,7 +322,7 @@
     }
 
     .hanzi-text {
-      font-family: var(--font-hanzi) !important;
+      font-family: HTKai, var(--font-hanzi) !important;
     }
 
     /* Visual Vocabulary Card */
@@ -418,7 +418,7 @@
     }
 
     .matching-card .hanzi-text-main {
-      font-family: 'LXGW WenKai Lite', 'Kaiti', 'STKaiti', 'Kai', 'PingFang SC', 'Noto Serif SC', var(--font-chinese), serif;
+      font-family: HTKai, 'LXGW WenKai Lite', 'Kaiti', 'STKaiti', 'Kai', 'PingFang SC', 'Noto Serif SC', var(--font-chinese), serif;
       font-size: 1.75rem;
       font-weight: 800;
       line-height: 1.2;
@@ -724,7 +724,7 @@
 
     /* Practice Buttons System (Dịu mắt, thanh lịch trên cả Sáng & Tối) */
     .practice-btn {
-      font-family: var(--font-main);
+      font-family: HTKai, var(--font-main);
       padding: 12px 24px;
       border-radius: 12px;
       font-weight: 700;
@@ -790,7 +790,7 @@
 
     /* Option Answer Buttons for Listening and Cloze */
     .ans-opt-btn {
-      font-family: var(--font-main);
+      font-family: HTKai, var(--font-main);
       background: rgba(30, 41, 59, 0.7);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       color: #f8fafc;
@@ -933,8 +933,9 @@
   </style>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-BEt3msFf.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-BC6yUpop.css">
+  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 
 <body>
@@ -1815,7 +1816,7 @@
             ${options.map((opt, idx) => `
               <button class="ans-opt-btn hanzi-text" onclick="checkSentenceClozeAnswer('${opt.word}', '${curWord.word}', this)" style="padding:16px 20px; border-radius:14px; font-size:1.25rem; font-weight:800; cursor:pointer; text-align:center;">
                 <div>${opt.word}</div>
-                <div style="font-size:0.85rem; color:#64748b; font-weight:600; font-family:var(--font-main);">${opt.pinyin} - ${opt.meaning}</div>
+                <div style="font-size:0.85rem; color:#64748b; font-weight:600; font-family:HTKai, var(--font-main);">${opt.pinyin} - ${opt.meaning}</div>
               </button>
             `).join('')}
           </div>

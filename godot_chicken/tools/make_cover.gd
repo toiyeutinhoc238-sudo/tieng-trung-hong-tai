@@ -33,6 +33,7 @@ func _initialize() -> void:
 	var lab := Label.new()
 	lab.text = "打鸡  BẮN GÀ"
 	var f: FontFile = load("res://assets/fonts/NotoSansSC-subset.otf")
+	f.fallbacks = [load("res://assets/fonts/HTKai-subset.ttf")]
 	lab.add_theme_font_override("font", f)
 	lab.add_theme_font_size_override("font_size", 54)
 	lab.add_theme_color_override("font_color", Color("fff3c4"))

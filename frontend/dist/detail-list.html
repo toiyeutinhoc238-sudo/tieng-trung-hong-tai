@@ -308,7 +308,7 @@
     body {
       background-color: #0b0f19;
       color: #f3f4f6;
-      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      font-family: HTKai, 'Be Vietnam Pro', 'Inter', sans-serif;
       min-height: 100vh;
       padding: 32px 16px;
     }
@@ -514,13 +514,14 @@
   </style>
   <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-BEt3msFf.js"></script>
+  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
   <script type="module" crossorigin src="/assets/hsk-grammar-data-DLPb-ska.js"></script>
-  <script type="module" crossorigin src="/assets/games-data-DVOXH3bD.js"></script>
+  <script type="module" crossorigin src="/assets/games-data-JzL6yc10.js"></script>
   <script type="module" crossorigin src="/assets/vendor-pinyin-8j6EPWD4.js"></script>
-  <script type="module" crossorigin src="/assets/main-si_1xwS5.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-BC6yUpop.css">
-  <link rel="stylesheet" crossorigin href="/assets/games-data-8gEwtTX0.css">
+  <script type="module" crossorigin src="/assets/main-ChkFYl0I.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <link rel="stylesheet" crossorigin href="/assets/games-data-By6jgiwT.css">
+  <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 
 <body>
@@ -535,7 +536,7 @@
           </button>
           <img class="brand-logo-img" src="/assets/logo-CnsJJgQP.png" alt="Tiếng Trung Hongtai Logo">
         </div>
-        <h1 style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; margin: 8px 0 2px 0;">Danh
+        <h1 style="font-family: HTKai, var(--font-display); font-size: 1.5rem; font-weight: 800; margin: 8px 0 2px 0;">Danh
           Sách Từ Vựng Đầy Đủ</h1>
         <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">Trang học tập tập trung hiển thị toàn bộ
           từ vựng theo cấu hình lọc của bạn.</p>
@@ -611,7 +612,7 @@
           style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
           <thead>
             <tr
-              style="border-bottom: 2px solid var(--border-glass); font-weight: 600; color: var(--text-muted); font-family: var(--font-display); background: rgba(0,0,0,0.25);">
+              style="border-bottom: 2px solid var(--border-glass); font-weight: 600; color: var(--text-muted); font-family: HTKai, var(--font-display); background: rgba(0,0,0,0.25);">
               <th style="padding: 12px; width: 140px;">Chữ Hán</th>
               <th style="padding: 12px; width: 150px;">Pinyin</th>
               <th style="padding: 12px;">Nghĩa tiếng Việt</th>
@@ -1043,8 +1044,8 @@
         const tr = document.createElement('tr');
         tr.style.borderBottom = '1px solid var(--border-glass)';
         tr.innerHTML = `
-          <td style="font-family: var(--font-chinese); font-size: 1.3rem; font-weight: 500; padding: 14px 12px;">${w.word}</td>
-          <td style="font-family: var(--font-display); padding: 14px 12px; color: var(--accent-teal); font-weight: 500;">${w.pinyin}</td>
+          <td style="font-family: HTKai, var(--font-chinese); font-size: 1.3rem; font-weight: 500; padding: 14px 12px;">${w.word}</td>
+          <td style="font-family: HTKai, var(--font-display); padding: 14px 12px; color: var(--accent-teal); font-weight: 500;">${w.pinyin}</td>
           <td style="padding: 14px 12px;">${w.meaning}</td>
           <td style="padding: 14px 12px;"><span class="badge badge-level" style="margin: 0;">${w.isCustom ? 'Cá nhân ✏️' : (w.level === 'premium' ? 'Premium' : 'HSK ' + w.level + ' (v' + (w.hskVersion || '3.0') + ')')}</span></td>
           <td style="padding: 14px 12px; text-align: center;">

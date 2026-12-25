@@ -2562,6 +2562,7 @@
         <head>
           <title>Phiếu Luyện Viết Chữ Hán - Tiếng Trung HongTai</title>
           <meta charset="utf-8">
+          <link rel="stylesheet" href="/fonts/ht-kai.css">
           <style>
             @page {
               size: A4 portrait;
@@ -2601,10 +2602,13 @@
           ${contentHtml}
           <script>
             window.onload = function() {
-              setTimeout(function() {
-                window.print();
-                window.close();
-              }, 300);
+              document.body.offsetHeight; // dàn trang để trình duyệt bắt đầu tải font Khải
+              (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() {
+                setTimeout(function() {
+                  window.print();
+                  window.close();
+                }, 300);
+              });
             };
           <\/script>
         </body>

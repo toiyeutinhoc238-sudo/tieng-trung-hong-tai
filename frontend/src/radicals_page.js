@@ -1023,6 +1023,7 @@ window.triggerRadicalPrintWorksheet = function() {
     <head>
       <title>Phiếu Tập Viết Bộ Thủ Tiếng Trung - Tiếng Trung HongTai</title>
       <meta charset="utf-8">
+      <link rel="stylesheet" href="/fonts/ht-kai.css">
       <style>
         @page {
           size: A4 portrait;
@@ -1062,10 +1063,13 @@ window.triggerRadicalPrintWorksheet = function() {
       ${contentHtml}
       <script>
         window.onload = function() {
-          setTimeout(function() {
-            window.print();
-            window.close();
-          }, 350);
+          document.body.offsetHeight; // dàn trang để trình duyệt bắt đầu tải font Khải
+          (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() {
+            setTimeout(function() {
+              window.print();
+              window.close();
+            }, 350);
+          });
         };
       <\/script>
     </body>

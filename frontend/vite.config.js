@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import kaiFont from './vite-plugin-kai.js';
 
 export default defineConfig({
+  plugins: [kaiFont()], // chữ Hán toàn web dùng Khải thể
   server: {
     port: 5173,
     proxy: {
