@@ -13504,7 +13504,6 @@ html.dark .cannon-input-hint {
 /* Common High Contrast Dual-Theme HUD Styles */
 .cannon-hud-bar,
 .snake-hud-bar,
-.mahjong-hud-bar,
 .alchemist-hud-bar,
 .rhythm-hud-bar {
   background: #ffffff !important;
@@ -13521,7 +13520,6 @@ html.dark .cannon-input-hint {
 
 html.dark .cannon-hud-bar,
 html.dark .snake-hud-bar,
-html.dark .mahjong-hud-bar,
 html.dark .alchemist-hud-bar,
 html.dark .rhythm-hud-bar {
   background: #0f172a !important;
@@ -14834,336 +14832,6 @@ html.dark .radical-crystal-btn .rad-char {
 .radical-crystal-btn .rad-sparkle {
   font-size: 0.65rem;
   opacity: 0.7;
-}
-
-/* ==========================================================================
-   GAME 4: HANZI MAHJONG (MẠT CHƯỢC NỐI TỪ)
-   ========================================================================== */
-
-.mahjong-game-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.mahjong-arena-layout {
-  display: grid;
-  grid-template-columns: 1fr 270px;
-  gap: 18px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .mahjong-arena-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.mahjong-board-container {
-  background: #f8fafc;
-  border: 2px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 24px;
-  position: relative;
-  min-height: 440px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-}
-
-html.dark .mahjong-board-container {
-  background: rgba(15, 23, 42, 0.9);
-  border-color: rgba(56, 189, 248, 0.2);
-  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
-}
-
-.mahjong-line-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.mahjong-tiles-grid {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  max-width: 720px;
-  z-index: 10;
-  position: relative;
-}
-
-.mahjong-tile {
-  background: #ffffff;
-  border: 2px solid #cbd5e1;
-  border-radius: 14px;
-  padding: 10px 6px;
-  min-height: 72px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-  position: relative;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
-  user-select: none;
-}
-
-html.dark .mahjong-tile {
-  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-  border-color: #334155;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-}
-
-.mahjong-tile:hover {
-  transform: translateY(-3px) scale(1.02);
-  border-color: #38bdf8;
-  box-shadow: 0 8px 18px rgba(56, 189, 248, 0.25);
-}
-
-html.dark .mahjong-tile:hover {
-  border-color: #38bdf8;
-  box-shadow: 0 8px 18px rgba(56, 189, 248, 0.35);
-}
-
-.mahjong-tile.selected {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  transform: scale(1.06);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.55);
-  z-index: 15;
-}
-
-html.dark .mahjong-tile.selected {
-  border-color: #fbbf24;
-  background: rgba(245, 158, 11, 0.2);
-  box-shadow: 0 0 22px rgba(245, 158, 11, 0.7);
-}
-
-.mahjong-tile.matched-glow {
-  border-color: #10b981 !important;
-  background: #ecfdf5 !important;
-  transform: scale(1.08) !important;
-  box-shadow: 0 0 25px rgba(16, 185, 129, 0.7) !important;
-  z-index: 18;
-}
-
-html.dark .mahjong-tile.matched-glow {
-  border-color: #34d399 !important;
-  background: rgba(16, 185, 129, 0.25) !important;
-  box-shadow: 0 0 28px rgba(52, 211, 153, 0.8) !important;
-}
-
-.mahjong-tile.matched-vanish {
-  animation: matchedVanishAnim 0.35s forwards cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes matchedVanishAnim {
-  0% { transform: scale(1.08); opacity: 1; }
-  50% { transform: scale(1.15); opacity: 0.8; filter: brightness(1.4); }
-  100% { transform: scale(0.3); opacity: 0; visibility: hidden; }
-}
-
-.mahjong-tile.shake-tile {
-  animation: tileShakeAnim 0.35s ease;
-  border-color: #ef4444 !important;
-}
-
-@keyframes tileShakeAnim {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-6px); }
-  40%, 80% { transform: translateX(6px); }
-}
-
-.mahjong-tile.hint-pulse {
-  animation: hintBeaconAnim 0.7s infinite alternate ease-in-out;
-  z-index: 16;
-}
-
-@keyframes hintBeaconAnim {
-  0% { transform: scale(1); border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
-  100% { transform: scale(1.08); border-color: #10b981; box-shadow: 0 0 24px rgba(16, 185, 129, 0.85); }
-}
-
-.mahjong-tile.cleared {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.tile-inner-text {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #0f172a !important;
-  text-align: center;
-  line-height: 1.25;
-  word-break: break-word;
-  max-width: 100%;
-}
-
-html.dark .tile-inner-text {
-  color: #f8fafc !important;
-}
-
-.tile-type-tag {
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 6px;
-  margin-top: 5px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.mahjong-tile.type-hanzi .tile-type-tag {
-  background: #fef3c7;
-  color: #b45309;
-}
-.mahjong-tile.type-pinyin .tile-type-tag {
-  background: #e0f2fe;
-  color: #0369a1;
-}
-.mahjong-tile.type-meaning .tile-type-tag {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-html.dark .mahjong-tile.type-hanzi .tile-type-tag {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-}
-html.dark .mahjong-tile.type-pinyin .tile-type-tag {
-  background: rgba(56, 189, 248, 0.18);
-  color: #38bdf8;
-}
-html.dark .mahjong-tile.type-meaning .tile-type-tag {
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
-}
-
-.mahjong-tools-panel {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-}
-
-html.dark .mahjong-tools-panel {
-  background: rgba(15, 23, 42, 0.85);
-  border-color: var(--border-glass);
-}
-
-.tool-sec-title {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #0f172a;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  text-align: center;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 8px;
-}
-
-html.dark .tool-sec-title {
-  color: #cbd5e1;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-.mahjong-tool-card {
-  background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: inherit;
-  text-align: left;
-}
-
-html.dark .mahjong-tool-card {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.mahjong-tool-card:hover {
-  transform: translateX(4px);
-  background: #eff6ff;
-  border-color: #38bdf8;
-}
-
-html.dark .mahjong-tool-card:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.tool-icon {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-}
-
-.tool-info {
-  flex-grow: 1;
-}
-
-.tool-name {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #0f172a;
-}
-
-html.dark .tool-name {
-  color: var(--text-primary);
-}
-
-.tool-desc {
-  font-size: 0.72rem;
-  color: #64748b;
-}
-
-html.dark .tool-desc {
-  color: var(--text-secondary);
-}
-
-.tool-badge {
-  font-size: 0.9rem;
-  font-weight: 900;
-  color: #d97706;
-}
-
-html.dark .tool-badge {
-  color: #fbbf24;
-}
-
-.mahjong-rules-tip {
-  font-size: 0.75rem;
-  color: #64748b;
-  line-height: 1.4;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #e2e8f0;
-}
-
-html.dark .mahjong-rules-tip {
-  color: #94a3b8;
-  border-top-color: rgba(255, 255, 255, 0.08);
 }
 
 /* ==========================================================================
@@ -19131,7 +18799,6 @@ html.dark .sw-badge.badge-wrong {
 #rhythm-retry-btn,
 #snake-retry-btn,
 #cannon-retry-btn,
-#mahjong-retry-btn,
 #alchemist-retry-btn {
   background: #059669 !important;
   color: #ffffff !important;
@@ -19143,7 +18810,6 @@ html.dark .sw-badge.badge-wrong {
 #rhythm-retry-btn:hover,
 #snake-retry-btn:hover,
 #cannon-retry-btn:hover,
-#mahjong-retry-btn:hover,
 #alchemist-retry-btn:hover {
   background: #047857 !important;
   transform: translateY(-2px) !important;
@@ -19152,7 +18818,6 @@ html.dark .sw-badge.badge-wrong {
 #rhythm-back-hub-btn,
 #snake-back-hub-btn,
 #cannon-back-hub-btn,
-#mahjong-back-hub-btn,
 #alchemist-back-hub-btn {
   background: #0284c7 !important;
   color: #ffffff !important;
@@ -19164,7 +18829,6 @@ html.dark .sw-badge.badge-wrong {
 #rhythm-back-hub-btn:hover,
 #snake-back-hub-btn:hover,
 #cannon-back-hub-btn:hover,
-#mahjong-back-hub-btn:hover,
 #alchemist-back-hub-btn:hover {
   background: #0369a1 !important;
   transform: translateY(-2px) !important;
@@ -19173,7 +18837,6 @@ html.dark .sw-badge.badge-wrong {
 #rhythm-finish-btn,
 #snake-finish-btn,
 #cannon-finish-btn,
-#mahjong-finish-btn,
 #alchemist-finish-btn {
   background: #ffffff !important;
   border: 1.5px solid #cbd5e1 !important;
@@ -19185,7 +18848,6 @@ html.dark .sw-badge.badge-wrong {
 html.dark #rhythm-finish-btn,
 html.dark #snake-finish-btn,
 html.dark #cannon-finish-btn,
-html.dark #mahjong-finish-btn,
 html.dark #alchemist-finish-btn {
   background: #1e293b !important;
   border-color: rgba(255, 255, 255, 0.2) !important;
@@ -19195,8 +18857,7 @@ html.dark #alchemist-finish-btn {
 /* 4. OTHER ARCADE GAMES SOLID THEME REFINEMENT */
 .cannon-top-hud,
 .snake-top-hud,
-.alchemist-hud-bar,
-.mahjong-hud-bar {
+.alchemist-hud-bar {
   background: #ffffff !important;
   border: 1.5px solid #cbd5e1 !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
@@ -19206,8 +18867,7 @@ html.dark #alchemist-finish-btn {
 
 html.dark .cannon-top-hud,
 html.dark .snake-top-hud,
-html.dark .alchemist-hud-bar,
-html.dark .mahjong-hud-bar {
+html.dark .alchemist-hud-bar {
   background: #0f172a !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
@@ -19215,8 +18875,7 @@ html.dark .mahjong-hud-bar {
 
 .cannon-sidebar,
 .snake-sidebar,
-.alchemist-inventory-card,
-.mahjong-tools-panel {
+.alchemist-inventory-card {
   background: #ffffff !important;
   border: 1.5px solid #cbd5e1 !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
@@ -19226,8 +18885,7 @@ html.dark .mahjong-hud-bar {
 
 html.dark .cannon-sidebar,
 html.dark .snake-sidebar,
-html.dark .alchemist-inventory-card,
-html.dark .mahjong-tools-panel {
+html.dark .alchemist-inventory-card {
   background: #0f172a !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
 }

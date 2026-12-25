@@ -3,6 +3,8 @@
  * Giai đoạn: Hoàn thiện nâng cao & Tối ưu hóa trải nghiệm siêu mượt mà
  */
 
+import './notebook_mahjong_game.css';
+
 class MahjongSoundFX {
   constructor() {
     this.ctx = null;
@@ -101,8 +103,8 @@ export class MahjongGameEngine {
     this.onExit = onExitCallback;
     this.sfx = new MahjongSoundFX();
 
-    // 6 rows x 8 cols total (includes 1-cell perimeter for outside routing)
-    // Active playable grid: 4 rows x 6 cols = 24 tiles = 12 pairs
+    // Lưới có 1 ô viền trống quanh bàn để đường nối đi vòng ngoài.
+    // Bàn chơi luôn 24 quân = 12 cặp: 4 hàng x 6 cột (ngang) hoặc 6 hàng x 4 cột (dọc).
     this.rows = 6;
     this.cols = 8;
     this.grid = [];
@@ -112,6 +114,7 @@ export class MahjongGameEngine {
     this.combo = 0;
     this.maxCombo = 0;
     this.timeLeft = 100;
+    this.timeMax = 100;
     this.pairsLeft = 0;
     this.totalPairs = 0;
     this.isPaused = false;
@@ -136,6 +139,13 @@ export class MahjongGameEngine {
     this.bombCount = 2;
 
     this.timerInterval = null;
+    this.toastTimer = null;
+    this.boardGen = 0; // tăng mỗi lần chia bàn mới → bỏ qua hẹn giờ còn sót của bàn cũ
+    this.resizeObserver = null;
+    // Đang thi đếm ngược mà chuyển sang app khác thì tự tạm dừng
+    this.onVisibility = () => {
+      if (document.hidden && this.isRunning && !this.isPaused && this.playMode === 'challenge') this.togglePause();
+    };
 
     // Pre-warm SpeechSynthesis engine
     if ('speechSynthesis' in window) {
@@ -154,161 +164,87 @@ export class MahjongGameEngine {
   }
 
   renderLayout() {
+    const arena = !!this.options.competitive; // trang Game xếp hạng: khoá đếm ngược, không có "sổ tay"
+    const seg = (name, value, current, label) =>
+      `<button type="button" data-${name}="${value}" class="${value === current ? 'on' : ''}">${label}</button>`;
+    const tool = (id, badge, icon, label, title) => `
+      <button type="button" class="mj-tool" id="${id}" title="${title}">
+        <span class="mj-tool-face"><i class="fa-solid ${icon}"></i><b class="mj-count" id="${badge}"></b></span>
+        <span>${label}</span>
+      </button>`;
+
     this.container.innerHTML = `
-      <div class="mahjong-game-wrapper">
-        <!-- TOP HUD -->
-        <div class="mahjong-hud-bar">
-          <button type="button" id="mahjong-top-back-btn" class="btn btn-outline btn-sm" style="display: flex; align-items: center; gap: 6px; font-weight: 700; border-radius: 50px;">
-            <i class="fa-solid fa-arrow-left"></i> Đổi Game
-          </button>
-
-          <div class="hud-item-title">
-            <span style="font-size: 1.4rem;">🀄</span>
-            <strong style="color: #10b981;">MẠT CHƯỢC</strong>
+      <div class="mj">
+        <header class="mj-top">
+          <button type="button" id="mahjong-top-back-btn" class="mj-icon-btn" title="Quay lại" aria-label="Quay lại"><i class="fa-solid fa-arrow-left"></i></button>
+          <div class="mj-brand"><span class="mj-brand-tile">中</span><strong>Mạt Chược</strong></div>
+          <div class="mj-stats">
+            <span class="mj-stat" title="Màn chơi">Màn <b id="mahjong-level-badge">1/1</b><small id="mahjong-progress-val"></small></span>
+            <span class="mj-stat mj-timer" title="Thời gian còn lại"><i class="fa-solid fa-clock"></i><b id="mahjong-timer-val"></b></span>
+            <span class="mj-stat" title="Điểm"><i class="fa-solid fa-star"></i><b id="mahjong-score-val">0</b></span>
+            <span class="mj-stat" title="Số cặp còn lại"><i class="fa-solid fa-clone"></i><b id="mahjong-pairs-val">12</b></span>
           </div>
-
-          <select id="mahjong-pair-mode" title="Chọn kiểu nối" style="font-weight: 800; border-radius: 50px; padding: 5px 10px; cursor: pointer; background: rgba(15,23,42,0.6); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.5);">
-            <option value="hanzi-meaning"${this.pairMode === 'hanzi-meaning' ? ' selected' : ''}>Hán ↔ Nghĩa</option>
-            <option value="hanzi-pinyin"${this.pairMode === 'hanzi-pinyin' ? ' selected' : ''}>Hán ↔ Pinyin</option>
-            <option value="pinyin-meaning"${this.pairMode === 'pinyin-meaning' ? ' selected' : ''}>Pinyin ↔ Nghĩa</option>
-          </select>
-          <!-- Play Mode Toggle Button -->
-          <button type="button" id="mahjong-mode-toggle-btn" class="btn btn-outline btn-sm" title="Chuyển chế độ Kiểm tra (Không giới hạn giờ) / Thi đấu (Đếm ngược)" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; border-radius: 50px; cursor: pointer; padding: 5px 12px;">
-            <span id="mahjong-mode-icon-text">${this.playMode === 'practice' ? '<i class="fa-solid fa-infinity" style="color: #10b981;"></i> <span style="color:#10b981;">Kiểm tra</span>' : '<i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <span style="color:#fbbf24;">Thi đấu</span>'}</span>
-          </button>
-
-          <!-- Auto Speech Toggle Button -->
-          <button type="button" id="mahjong-speech-toggle-btn" class="btn btn-outline btn-sm" title="Bật/Tắt tự động phát âm ngay khi nối cặp từ vựng" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; border-radius: 50px; cursor: pointer; padding: 5px 12px;">
-            <i class="fa-solid ${this.autoSpeech ? 'fa-volume-high' : 'fa-volume-xmark'}" id="mahjong-speech-icon" style="color: ${this.autoSpeech ? '#22c55e' : '#94a3b8'};"></i>
-            <span id="mahjong-speech-text" style="font-size: 0.78rem;">${this.autoSpeech ? 'Đọc' : 'Tắt đọc'}</span>
-          </button>
-
-          <div class="hud-item" id="mahjong-level-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; font-weight: 800; padding: 4px 12px; border-radius: 20px; font-size: 0.82rem;">
-            MÀN 1/1
+          <div class="mj-actions">
+            <button type="button" id="mahjong-settings-btn" class="mj-icon-btn" title="Cài đặt và cách chơi" aria-label="Cài đặt và cách chơi" aria-expanded="false"><i class="fa-solid fa-gear"></i></button>
+            <button type="button" id="mahjong-pause-btn" class="mj-icon-btn" title="Tạm dừng" aria-label="Tạm dừng"><i class="fa-solid fa-pause"></i></button>
+            ${arena ? '' : '<button type="button" id="mahjong-exit-btn" class="mj-icon-btn mj-exit" title="Thoát về sổ tay" aria-label="Thoát về sổ tay"><i class="fa-solid fa-xmark"></i></button>'}
           </div>
-
-          <div class="hud-item hud-progress" style="display: flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-book-open" style="color: #7c3aed;"></i>
-            <span class="hud-label">TIẾN TRÌNH:</span>
-            <span class="hud-value" id="mahjong-progress-val">0/0 từ</span>
-          </div>
-
-          <div class="hud-item hud-score">
-            <i class="fa-solid fa-star" style="color: #fbbf24;"></i>
-            <span class="hud-label">ĐIỂM:</span>
-            <span class="hud-value" id="mahjong-score-val">0</span>
-          </div>
-
-          <div class="hud-item hud-combo">
-            <i class="fa-solid fa-fire" style="color: #f97316;"></i>
-            <span class="hud-label">ĐÃ NỐI:</span>
-            <span class="hud-value" id="mahjong-pairs-val">0/0 cặp</span>
-          </div>
-
-          <div class="hud-item hud-timer" title="Thời gian của màn chơi này">
-            <i class="fa-solid fa-clock" style="color: #0284c7;"></i>
-            <span class="hud-label">THỜI GIAN:</span>
-            <span class="hud-value" id="mahjong-timer-val">${this.playMode === 'practice' ? '♾️ Vô hạn' : '01:40'}</span>
-          </div>
-
-          <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
-            <button type="button" id="mahjong-pause-btn" class="btn btn-outline btn-sm" title="Tạm dừng"><i class="fa-solid fa-pause"></i></button>
-            <button type="button" id="mahjong-back-hub-top-btn" class="btn btn-secondary btn-sm" title="Đổi trò chơi khác" style="display: flex; align-items: center; gap: 6px; font-weight: 700; border-radius: 50px; padding: 6px 14px;">
-              <i class="fa-solid fa-arrow-left"></i> Đổi Game
-            </button>
-            <button type="button" id="mahjong-exit-btn" class="btn btn-outline btn-sm" title="Thoát về sổ tay"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-        </div>
-
-        <!-- MAIN MAHJONG ARENA & TOOLBAR -->
-        <div class="mahjong-arena-layout">
-          <!-- BOARD CONTAINER WITH CANVAS FOR LASER CONNECTORS -->
-          <div class="mahjong-board-container" id="mahjong-board-container">
-            <canvas id="mahjong-line-canvas" class="mahjong-line-canvas"></canvas>
-            <div id="mahjong-tiles-grid" class="mahjong-tiles-grid"></div>
-          </div>
-
-          <!-- RIGHT TOOLBAR: SKILL ITEMS -->
-          <div class="mahjong-tools-panel">
-            <div class="tool-sec-title">VẬT PHẨM TRỢ GIÚP</div>
-
-            <!-- Tool 1: Kính lúp (Hint) -->
-            <button type="button" class="mahjong-tool-card" id="tool-hint" title="Gợi ý cặp nối">
-              <div class="tool-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
-                <i class="fa-solid fa-magnifying-glass"></i>
-              </div>
-              <div class="tool-info">
-                <div class="tool-name">KÍNH LÚP</div>
-                <div class="tool-desc">Tìm 1 cặp nối được</div>
-              </div>
-              <div class="tool-badge" id="badge-hint">x3</div>
-            </button>
-
-            <!-- Tool 2: Gió lốc (Shuffle) -->
-            <button type="button" class="mahjong-tool-card" id="tool-shuffle" title="Đảo lại bàn cờ">
-              <div class="tool-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
-                <i class="fa-solid fa-shuffle"></i>
-              </div>
-              <div class="tool-info">
-                <div class="tool-name">GIÓ LỐC</div>
-                <div class="tool-desc">Xáo lại vị trí bàn cờ</div>
-              </div>
-              <div class="tool-badge" id="badge-shuffle">x3</div>
-            </button>
-
-            <!-- Tool 3: Bom hóa giải (Bomb) -->
-            <button type="button" class="mahjong-tool-card" id="tool-bomb" title="Phá 1 cặp bất kỳ">
-              <div class="tool-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">
-                <i class="fa-solid fa-bomb"></i>
-              </div>
-              <div class="tool-info">
-                <div class="tool-name">BOM THẦN KỲ</div>
-                <div class="tool-desc">Triệt tiêu 1 cặp ngay</div>
-              </div>
-              <div class="tool-badge" id="badge-bomb">x2</div>
-            </button>
-
-            <div class="mahjong-rules-tip">
-              <strong>💡 QUY TẮC NỐI:</strong><br>
-              Nối 2 quân cùng từ vựng (Chữ Hán ↔ Nghĩa hoặc Chữ Hán ↔ Pinyin) theo đường đi không quá 2 góc gập (3 đoạn thẳng).
-            </div>
-          </div>
-        </div>
-
-        <!-- MODAL OVERLAY -->
-        <div id="mahjong-modal-overlay" class="cannon-modal-overlay" style="display: none;">
-          <div class="cannon-result-card">
-            <button type="button" id="mahjong-modal-close-x" class="result-modal-close-btn" title="Đóng">&times;</button>
-            <div id="mahjong-result-icon" class="result-icon">🀄</div>
-            <h2 id="mahjong-result-title" class="result-title">Hoàn Thành Bàn Cờ!</h2>
-            <p id="mahjong-result-desc" class="result-desc">Bạn đã xuất sắc dọn sạch toàn bộ quân cờ mạt chược!</p>
-            
-            <div class="result-stats-grid">
-              <div class="stat-pill">
-                <span class="label">Tổng Điểm</span>
-                <span class="val" id="mahjong-res-score">0</span>
-              </div>
-              <div class="stat-pill">
-                <span class="label">Combo Cao Nhất</span>
-                <span class="val" id="mahjong-res-combo">0</span>
-              </div>
-              <div class="stat-pill">
-                <span class="label">Cặp Đã Nối</span>
-                <span class="val" id="mahjong-res-pairs">0</span>
+          <div class="mj-settings" id="mahjong-settings" hidden>
+            <div>
+              <div class="mj-set-label">Nối theo</div>
+              <div class="mj-seg">
+                ${seg('pair', 'hanzi-meaning', this.pairMode, 'Hán ↔ Nghĩa')}
+                ${seg('pair', 'hanzi-pinyin', this.pairMode, 'Hán ↔ Pinyin')}
+                ${seg('pair', 'pinyin-meaning', this.pairMode, 'Pinyin ↔ Nghĩa')}
               </div>
             </div>
+            ${arena ? '' : `<div>
+              <div class="mj-set-label">Thời gian</div>
+              <div class="mj-seg">
+                ${seg('play', 'practice', this.playMode, 'Không giới hạn')}
+                ${seg('play', 'challenge', this.playMode, 'Đếm ngược')}
+              </div>
+            </div>`}
+            <label class="mj-check"><input type="checkbox" id="mahjong-speech-check"${this.autoSpeech ? ' checked' : ''}> Đọc từ khi nối đúng</label>
+            <p class="mj-rules">Chọn 2 quân của cùng một từ. Đường nối giữa hai quân chỉ đi qua ô trống và được gấp khúc tối đa 2 lần.</p>
+          </div>
+        </header>
 
-            <!-- BẢNG TỔNG KẾT TỪ VỰNG ĐÚNG / SAI -->
+        <div class="mj-timebar"><span id="mahjong-timebar-fill"></span></div>
+
+        <main class="mj-table" id="mahjong-board-container">
+          <canvas id="mahjong-line-canvas" class="mj-lines"></canvas>
+          <div id="mahjong-tiles-grid" class="mj-grid"></div>
+          <div class="mj-pause" id="mahjong-pause-cover" hidden>
+            <strong>Đang tạm dừng</strong>
+            <button type="button" id="mahjong-resume-btn" class="mj-btn mj-btn-main">Chơi tiếp</button>
+          </div>
+        </main>
+
+        <nav class="mj-tools" aria-label="Trợ giúp">
+          ${tool('tool-hint', 'badge-hint', 'fa-magnifying-glass', 'Gợi ý', 'Chỉ ra 1 cặp nối được')}
+          ${tool('tool-shuffle', 'badge-shuffle', 'fa-shuffle', 'Xáo bài', 'Xáo lại vị trí các quân')}
+          ${tool('tool-bomb', 'badge-bomb', 'fa-bomb', 'Bom', 'Phá ngay 1 cặp')}
+        </nav>
+
+        <div class="mj-toast" id="mahjong-toast" role="status"></div>
+
+        <div class="mj-modal" id="mahjong-modal-overlay" style="display: none;">
+          <div class="mj-card">
+            <div id="mahjong-result-icon" class="mj-result-icon">🀄</div>
+            <h2 id="mahjong-result-title">Hoàn thành!</h2>
+            <p id="mahjong-result-desc"></p>
+            <div class="mj-stats3">
+              <div class="mj-box"><small>Tổng điểm</small><b id="mahjong-res-score">0</b></div>
+              <div class="mj-box"><small>Từ đã nối</small><b id="mahjong-res-pairs">0</b></div>
+              <div class="mj-box"><small>Màn đạt được</small><b id="mahjong-res-level">1</b></div>
+            </div>
             <div id="mahjong-words-summary-wrap"></div>
-
-            <div class="result-beta-note">
-              <i class="fa-solid fa-flask"></i> <strong>Chế độ luyện tập:</strong> Hãy tiếp tục trau dồi vốn từ vựng HSK của bạn!
-            </div>
-
-            <div class="cannon-result-card-actions">
-              <button type="button" id="mahjong-retry-btn" class="btn btn-primary"><i class="fa-solid fa-rotate-right"></i> Chơi Lại</button>
-              <button type="button" id="mahjong-back-hub-btn" class="btn btn-secondary"><i class="fa-solid fa-gamepad"></i> Đổi Trò Chơi</button>
-              <button type="button" id="mahjong-finish-btn" class="btn btn-outline"><i class="fa-solid fa-book-bookmark"></i> Quay Lại Sổ Tay</button>
+            <div class="mj-card-actions">
+              <button type="button" id="mahjong-retry-btn" class="mj-btn mj-btn-main"><i class="fa-solid fa-rotate-right"></i> Chơi lại</button>
+              ${arena
+                ? '<button type="button" id="mahjong-back-hub-btn" class="mj-btn mj-btn-line">Về bảng xếp hạng</button>'
+                : '<button type="button" id="mahjong-back-hub-btn" class="mj-btn mj-btn-alt">Đổi trò chơi</button><button type="button" id="mahjong-finish-btn" class="mj-btn mj-btn-line">Quay lại sổ tay</button>'}
             </div>
           </div>
         </div>
@@ -317,86 +253,66 @@ export class MahjongGameEngine {
   }
 
   bindEvents() {
-    const topBackBtn = this.container.querySelector('#mahjong-top-back-btn');
-    const backHubTopBtn = this.container.querySelector('#mahjong-back-hub-top-btn');
-    const pauseBtn = this.container.querySelector('#mahjong-pause-btn');
-    const exitBtn = this.container.querySelector('#mahjong-exit-btn');
-    const closeXBtn = this.container.querySelector('#mahjong-modal-close-x');
-    const retryBtn = this.container.querySelector('#mahjong-retry-btn');
-    const backHubBtn = this.container.querySelector('#mahjong-back-hub-btn');
-    const finishBtn = this.container.querySelector('#mahjong-finish-btn');
+    const q = (sel) => this.container.querySelector(sel);
+    const on = (sel, fn) => { const el = q(sel); if (el) el.addEventListener('click', fn); };
+    const leaveAll = () => {
+      this.stopAndExit();
+      if (typeof window.exitNotebookGamesHub === 'function') window.exitNotebookGamesHub();
+    };
 
-    const hintBtn = this.container.querySelector('#tool-hint');
-    const shuffleBtn = this.container.querySelector('#tool-shuffle');
-    const bombBtn = this.container.querySelector('#tool-bomb');
+    on('#mahjong-top-back-btn', () => this.stopAndExit());
+    on('#mahjong-back-hub-btn', () => this.stopAndExit());
+    on('#mahjong-exit-btn', leaveAll);
+    on('#mahjong-finish-btn', leaveAll);
+    on('#mahjong-retry-btn', () => this.restart());
+    on('#mahjong-pause-btn', () => this.togglePause());
+    on('#mahjong-resume-btn', () => this.togglePause());
+    on('#tool-hint', () => this.useHint());
+    on('#tool-shuffle', () => this.useShuffle());
+    on('#tool-bomb', () => this.useBomb());
 
-    const pairSel = this.container.querySelector('#mahjong-pair-mode');
-    if (pairSel) {
-      pairSel.addEventListener('change', () => {
-        this.pairMode = pairSel.value;
-        localStorage.setItem('mahjong_pair_mode', this.pairMode);
-        this.showToast('🔄 Đổi kiểu nối — ván mới bắt đầu!');
-        this.start();
-      });
-    }
-    const modeToggleBtn = this.container.querySelector('#mahjong-mode-toggle-btn');
-    if (modeToggleBtn) {
-      modeToggleBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (this.options.competitive) return;
-        this.playMode = (this.playMode === 'practice') ? 'challenge' : 'practice';
-        localStorage.setItem('mahjong_play_mode', this.playMode);
-        const textEl = this.container.querySelector('#mahjong-mode-icon-text');
-        if (textEl) {
-          textEl.innerHTML = (this.playMode === 'practice')
-            ? '<i class="fa-solid fa-infinity" style="color: #10b981;"></i> <span style="color:#10b981;">Kiểm tra</span>'
-            : '<i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <span style="color:#fbbf24;">Thi đấu</span>';
-        }
-        this.updateHUD();
-        this.startTimers();
-        this.showToast(this.playMode === 'practice' ? '🎯 Chế độ Kiểm tra (♾️ Không giới hạn thời gian)' : '🏆 Chế độ Thi đấu (⏱️ Đếm ngược thời gian)');
-      });
-    }
+    // Bảng cài đặt (nút bánh răng)
+    const panel = q('#mahjong-settings');
+    const gear = q('#mahjong-settings-btn');
+    const showPanel = (open) => {
+      panel.hidden = !open;
+      gear.setAttribute('aria-expanded', String(open));
+    };
+    gear.addEventListener('click', () => showPanel(panel.hidden));
+    q('.mj').addEventListener('pointerdown', (e) => {
+      if (!panel.hidden && !panel.contains(e.target) && !gear.contains(e.target)) showPanel(false);
+    });
+    const markOn = (btn) => btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
 
-    const speechToggleBtn = this.container.querySelector('#mahjong-speech-toggle-btn');
-    if (speechToggleBtn) {
-      speechToggleBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.autoSpeech = !this.autoSpeech;
+    panel.querySelectorAll('[data-pair]').forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.pair === this.pairMode) return;
+      markOn(btn);
+      this.pairMode = btn.dataset.pair;
+      localStorage.setItem('mahjong_pair_mode', this.pairMode);
+      showPanel(false);
+      this.restart(); // ghi điểm ván đang chơi rồi mới chia ván mới
+      this.showToast('🔄 Đã đổi kiểu nối, bắt đầu ván mới');
+    }));
+
+    panel.querySelectorAll('[data-play]').forEach(btn => btn.addEventListener('click', () => {
+      if (this.options.competitive || btn.dataset.play === this.playMode) return;
+      markOn(btn);
+      this.playMode = btn.dataset.play;
+      localStorage.setItem('mahjong_play_mode', this.playMode);
+      showPanel(false);
+      this.resetTimerAlerts();
+      this.updateHUD();
+      this.startTimers();
+      this.showToast(this.playMode === 'practice' ? '♾️ Không giới hạn thời gian' : '⏱️ Đếm ngược thời gian');
+    }));
+
+    const speech = q('#mahjong-speech-check');
+    if (speech) {
+      speech.addEventListener('change', () => {
+        this.autoSpeech = speech.checked;
         localStorage.setItem('mahjong_auto_speech', this.autoSpeech ? 'true' : 'false');
-        const icon = this.container.querySelector('#mahjong-speech-icon');
-        const text = this.container.querySelector('#mahjong-speech-text');
-        if (icon) {
-          icon.className = `fa-solid ${this.autoSpeech ? 'fa-volume-high' : 'fa-volume-xmark'}`;
-          icon.style.color = this.autoSpeech ? '#22c55e' : '#94a3b8';
-        }
-        if (text) text.textContent = this.autoSpeech ? 'Đọc' : 'Tắt đọc';
-        this.showToast(this.autoSpeech ? '🔊 Đã bật phát âm từ vựng' : '🔇 Đã tắt phát âm');
       });
     }
-
-    if (topBackBtn) topBackBtn.addEventListener('click', () => this.stopAndExit());
-    if (backHubTopBtn) backHubTopBtn.addEventListener('click', () => this.stopAndExit());
-    if (pauseBtn) pauseBtn.addEventListener('click', () => this.togglePause());
-    if (exitBtn) exitBtn.addEventListener('click', () => {
-      this.stopAndExit();
-      if (typeof window.exitNotebookGamesHub === 'function') window.exitNotebookGamesHub();
-    });
-
-    if (closeXBtn) closeXBtn.addEventListener('click', () => {
-      this.stopAndExit();
-      if (typeof window.exitNotebookGamesHub === 'function') window.exitNotebookGamesHub();
-    });
-    if (retryBtn) retryBtn.addEventListener('click', () => this.restart());
-    if (backHubBtn) backHubBtn.addEventListener('click', () => this.stopAndExit());
-    if (finishBtn) finishBtn.addEventListener('click', () => {
-      this.stopAndExit();
-      if (typeof window.exitNotebookGamesHub === 'function') window.exitNotebookGamesHub();
-    });
-
-    if (hintBtn) hintBtn.addEventListener('click', () => this.useHint());
-    if (shuffleBtn) shuffleBtn.addEventListener('click', () => this.useShuffle());
-    if (bombBtn) bombBtn.addEventListener('click', () => this.useBomb());
   }
 
   start() {
@@ -413,11 +329,13 @@ export class MahjongGameEngine {
     this.combo = 0;
     this.maxCombo = 0;
     this.timeLeft = 100;
+    this.timeMax = 100;
     this.hintCount = 3;
     this.shuffleCount = 3;
     this.bombCount = 2;
     this.selectedTile = null;
     this.isResolvingMatch = false;
+    this.clearedWordsSet = new Set();
 
     this.totalWordsCount = (this.rawWords || []).length;
     this.totalLevels = Math.max(1, Math.ceil(this.totalWordsCount / 12));
@@ -440,15 +358,23 @@ export class MahjongGameEngine {
       } catch (e) {}
     }
 
-    // Reset HUD timer visual styles
-    const hudTimer = this.container.querySelector('.hud-timer');
-    if (hudTimer) {
-      hudTimer.classList.remove('timer-warning-60', 'timer-warning-30', 'timer-urgent-10');
-    }
+    this.resetTimerAlerts();
+    this.updatePauseUi();
 
+    this.setBoardShape();
     this.initBoard();
     this.updateHUD();
     this.startTimers();
+
+    // Xoay điện thoại / đổi cỡ cửa sổ → xếp lại quân cho vừa khung
+    const table = this.container.querySelector('#mahjong-board-container');
+    if (!this.resizeObserver && table && 'ResizeObserver' in window) {
+      this.resizeObserver = new ResizeObserver(() => {
+        if (!this.isResolvingMatch) this.renderBoard();
+      });
+      this.resizeObserver.observe(table);
+    }
+    document.addEventListener('visibilitychange', this.onVisibility);
   }
 
   startTimers() {
@@ -468,7 +394,7 @@ export class MahjongGameEngine {
   }
 
   handleTimeCountdownAlert(t) {
-    const hudTimer = this.container.querySelector('.hud-timer');
+    const hudTimer = this.container.querySelector('.mj-timer');
 
     if (t === 60) {
       if (this.sfx && this.sfx.playWarning) this.sfx.playWarning();
@@ -507,6 +433,7 @@ export class MahjongGameEngine {
   }
 
   initBoard() {
+    this.boardGen++;
     // Inner grid: (rows - 2) * (cols - 2) = 4 * 6 = 24 tiles -> 12 pairs
     const innerRows = this.rows - 2;
     const innerCols = this.cols - 2;
@@ -524,7 +451,11 @@ export class MahjongGameEngine {
 
     // Nếu màn cuối còn ít hơn 12 từ (ví dụ còn 4 từ), lấy thêm các từ trong danh sách để lấp đầy 12 cặp (24 quân)
     const activeWordsForBoard = [...newWords];
-    let fillIdx = 0;
+    for (const w of this.rawWords) {
+      if (activeWordsForBoard.length >= pairsNeeded) break;
+      if (!activeWordsForBoard.some(x => x.word === w.word)) activeWordsForBoard.push(w);
+    }
+    let fillIdx = 0; // chỉ lặp lại khi kho có ít hơn 12 từ khác nhau
     while (activeWordsForBoard.length < pairsNeeded) {
       const fallbackWord = this.rawWords[fillIdx % this.rawWords.length] || DEFAULT_MAHJONG_WORDS[fillIdx % DEFAULT_MAHJONG_WORDS.length];
       activeWordsForBoard.push(fallbackWord);
@@ -606,10 +537,12 @@ export class MahjongGameEngine {
 
   renderBoard() {
     const gridEl = this.container.querySelector('#mahjong-tiles-grid');
-    if (!gridEl) return;
+    if (!gridEl || !this.grid.length) return;
+    // Khung bàn đổi hướng (xoay máy) → chuyển vị lưới, đường nối vẫn giữ nguyên
+    if (!this.isResolvingMatch && this.wantPortrait() !== (this.rows > this.cols)) this.transposeGrid();
 
-    gridEl.style.gridTemplateColumns = `repeat(${this.cols - 2}, 1fr)`;
-    gridEl.style.gridTemplateRows = `repeat(${this.rows - 2}, 1fr)`;
+    const root = this.container.querySelector('.mj');
+    if (root) root.dataset.pair = this.pairMode;
     gridEl.innerHTML = '';
 
     for (let r = 1; r < this.rows - 1; r++) {
@@ -618,14 +551,17 @@ export class MahjongGameEngine {
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.id = `tile_${r}_${c}`;
-        tile.className = `mahjong-tile ${item ? 'type-' + item.type : 'cleared'}`;
+        tile.className = `mj-tile ${item ? 'type-' + item.type : 'cleared'}`;
 
         if (item) {
-          const tagLabel = item.type === 'hanzi' ? 'HÁN' : item.type === 'pinyin' ? 'PINYIN' : 'NGHĨA';
-          tile.innerHTML = `
-            <span class="tile-inner-text">${item.text}</span>
-            <span class="tile-type-tag">${tagLabel}</span>
-          `;
+          const text = document.createElement('span');
+          text.className = 'tile-inner-text';
+          text.textContent = item.text;
+          const tag = document.createElement('span');
+          tag.className = 'tile-type-tag';
+          tag.textContent = item.type === 'hanzi' ? 'HÁN' : item.type === 'pinyin' ? 'PINYIN' : 'NGHĨA';
+          tile.append(text, tag);
+          tile.title = item.text;
           tile.addEventListener('click', (e) => {
             e.preventDefault();
             this.handleTileClick(r, c);
@@ -638,7 +574,15 @@ export class MahjongGameEngine {
       }
     }
 
+    this.layoutBoard();
     this.updateSelectionHighlights();
+  }
+
+  // Ghép đúng khi cùng một từ, hoặc nội dung quân này đúng là chữ/pinyin/nghĩa của quân kia
+  isPair(a, b) {
+    if (a.pairId === b.pairId) return true;
+    if (a.type === b.type) return false;
+    return (b.type === 'hanzi' ? a.word : a[b.type]) === b.text;
   }
 
   handleTileClick(r, c) {
@@ -664,7 +608,7 @@ export class MahjongGameEngine {
       const firstTile = this.selectedTile;
       const firstItem = this.grid[firstTile.r][firstTile.c];
 
-      if (firstItem && firstItem.pairId === clickedItem.pairId) {
+      if (firstItem && this.isPair(firstItem, clickedItem)) {
         // Same pair vocabulary! Check if path is valid (<= 2 turns)
         const path = this.findOnetPath(firstTile.r, firstTile.c, r, c);
         if (path) {
@@ -698,7 +642,7 @@ export class MahjongGameEngine {
   }
 
   updateSelectionHighlights() {
-    this.container.querySelectorAll('.mahjong-tile').forEach(t => t.classList.remove('selected', 'hint-pulse'));
+    this.container.querySelectorAll('.mj-tile').forEach(t => t.classList.remove('selected', 'hint-pulse'));
     if (this.selectedTile) {
       const selectedEl = this.container.querySelector(`#tile_${this.selectedTile.r}_${this.selectedTile.c}`);
       if (selectedEl) selectedEl.classList.add('selected');
@@ -775,36 +719,41 @@ export class MahjongGameEngine {
 
   handleMatch(tile1, tile2, path) {
     this.isResolvingMatch = true;
+    const gen = this.boardGen;
     const item1 = this.grid[tile1.r][tile1.c];
     const item2 = this.grid[tile2.r][tile2.c];
     this.sfx.playMatch();
 
-    this.score += 25 + this.combo * 10;
+    const points = 25 + this.combo * 10;
+    this.score += points;
     this.combo++;
     this.pairsLeft--;
     if (this.combo > this.maxCombo) this.maxCombo = this.combo;
 
-    // Track cleared word (Always extract Chinese Hanzi character)
-    const matchedHanzi = (item1 && item1.word) || (item2 && item2.word) ||
-      (item1 && item1.type === 'hanzi' ? item1.text : '') ||
-      (item2 && item2.type === 'hanzi' ? item2.text : '') ||
-      (item1 && (item1.hanzi || item1.text)) || (item2 && (item2.hanzi || item2.text)) || '';
+    // Track cleared word: lấy theo quân chữ Hán (nếu có)
+    const main = [item1, item2].find(i => i && i.type === 'hanzi') || item1;
+    const matchedHanzi = (main && main.word) || '';
 
     if (matchedHanzi) {
       this.clearedWordsSet.add(matchedHanzi);
       if (typeof window.recordWordMemorized === 'function') {
-        window.recordWordMemorized({ word: matchedHanzi, pinyin: item1?.pinyin || item2?.pinyin, meaning: item1?.meaning || item2?.meaning });
+        window.recordWordMemorized({ word: matchedHanzi, pinyin: main.pinyin, meaning: main.meaning });
       }
     }
 
     // Highlight matched glow
     const el1 = this.container.querySelector(`#tile_${tile1.r}_${tile1.c}`);
     const el2 = this.container.querySelector(`#tile_${tile2.r}_${tile2.c}`);
-    if (el1) el1.classList.add('matched-glow');
-    if (el2) el2.classList.add('matched-glow');
+    [el1, el2].forEach(el => {
+      if (!el) return;
+      el.classList.remove('selected', 'hint-pulse');
+      el.classList.add('matched-glow');
+    });
 
     // Draw Smooth Neon Laser beam
     this.drawLaserPath(path);
+    this.popPoints(points, tile2);
+    this.updateHUD(); // điểm và số cặp đổi ngay, không đợi hết hiệu ứng
 
     // Pronounce Hanzi INSTANTLY upon matching (0-delay native speech synthesis, no waiting for network)
     if (this.autoSpeech && matchedHanzi) {
@@ -818,6 +767,7 @@ export class MahjongGameEngine {
     }, 180);
 
     setTimeout(() => {
+      if (gen !== this.boardGen || !this.isRunning) return; // đã chơi lại / thoát / hết giờ
       this.clearLaserPath();
       this.grid[tile1.r][tile1.c] = null;
       this.grid[tile2.r][tile2.c] = null;
@@ -834,9 +784,9 @@ export class MahjongGameEngine {
           this.currentLevel++;
           this.sfx.playPowerup();
           this.timeLeft = Math.min(150, this.timeLeft + 50); // Thêm 50s thưởng
-          
+
           // Trợ giúp KHÔNG hồi lại: cả ván chỉ có số lượt cố định
-          this.showToast(`🎉 XUẤT SẮC QUA MÀN ${this.currentLevel - 1}! Sang Màn ${this.currentLevel}/${this.totalLevels} (${this.unplayedWordsPool.length} từ tiếp theo)...`);
+          this.showToast(`🎉 Qua màn ${this.currentLevel - 1}! Sang màn ${this.currentLevel}/${this.totalLevels}`);
           this.initBoard();
           this.updateHUD();
         } else {
@@ -847,7 +797,7 @@ export class MahjongGameEngine {
         // Auto check if any valid moves remain
         const remainingMoves = this.findAnyValidPair();
         if (!remainingMoves && this.pairsLeft > 0) {
-          this.showToast('🔄 Tự động xáo trộn cờ vì không còn đường đi!');
+          this.showToast('🔄 Hết đường nối, tự xáo lại bàn bài');
           this.autoShuffleBoard();
         }
       }
@@ -905,40 +855,27 @@ export class MahjongGameEngine {
 
     const cRect = container.getBoundingClientRect();
     const gRect = gridEl.getBoundingClientRect();
+    const center = (rr, cc) => {
+      const el = this.container.querySelector(`#tile_${rr}_${cc}`);
+      if (!el) return null;
+      const t = el.getBoundingClientRect();
+      return { x: t.left + t.width / 2 - cRect.left, y: t.top + t.height / 2 - cRect.top };
+    };
 
-    const tileEl = this.container.querySelector(`#tile_${r}_${c}`);
-    if (tileEl) {
-      const tRect = tileEl.getBoundingClientRect();
-      return {
-        x: tRect.left + tRect.width / 2 - cRect.left,
-        y: tRect.top + tRect.height / 2 - cRect.top
-      };
-    }
+    const inner = center(r, c);
+    if (inner) return inner;
 
-    // For perimeter outer boundary points (r=0, r=rows-1, c=0, c=cols-1)
-    const innerCols = this.cols - 2;
-    const innerRows = this.rows - 2;
-    const cellW = gRect.width / innerCols;
-    const cellH = gRect.height / innerRows;
+    // Điểm trên đường vòng ngoài (hàng/cột viền): lệch ra ngoài mép bàn một chút
+    const OUT = 14;
+    let x;
+    if (c === 0) x = gRect.left - cRect.left - OUT;
+    else if (c === this.cols - 1) x = gRect.right - cRect.left + OUT;
+    else x = center(1, c)?.x ?? 0;
 
-    let x = 0;
-    let y = 0;
-
-    if (c === 0) {
-      x = gRect.left - cRect.left - 18;
-    } else if (c === this.cols - 1) {
-      x = gRect.right - cRect.left + 18;
-    } else {
-      x = gRect.left - cRect.left + (c - 1 + 0.5) * cellW;
-    }
-
-    if (r === 0) {
-      y = gRect.top - cRect.top - 18;
-    } else if (r === this.rows - 1) {
-      y = gRect.bottom - cRect.top + 18;
-    } else {
-      y = gRect.top - cRect.top + (r - 1 + 0.5) * cellH;
-    }
+    let y;
+    if (r === 0) y = gRect.top - cRect.top - OUT;
+    else if (r === this.rows - 1) y = gRect.bottom - cRect.top + OUT + 4;
+    else y = center(r, 1)?.y ?? 0;
 
     return { x, y };
   }
@@ -948,72 +885,38 @@ export class MahjongGameEngine {
     const container = this.container.querySelector('#mahjong-board-container');
     if (!canvas || !container || !path || path.length < 2) return;
 
-    const cRect = container.getBoundingClientRect();
-    canvas.width = cRect.width;
-    canvas.height = cRect.height;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr); // đặt lại kích thước cũng xoá luôn nét cũ
+    canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
 
     const points = path.map(p => this.getPointCoordinates(p.r, p.c));
-
-    // Clear previous
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Layer 1: Wide Soft Neon Halo
-    ctx.save();
-    ctx.beginPath();
-    points.forEach((pt, idx) => {
-      if (idx === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    });
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 14;
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-    ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 18;
-    ctx.stroke();
-    ctx.restore();
-
-    // Layer 2: Radiant Electric Core
-    ctx.save();
-    ctx.beginPath();
-    points.forEach((pt, idx) => {
-      if (idx === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    });
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#22d3ee';
-    ctx.shadowColor = '#06b6d4';
-    ctx.shadowBlur = 8;
-    ctx.stroke();
-    ctx.restore();
-
-    // Layer 3: Blazing White Hot Center
-    ctx.save();
-    ctx.beginPath();
-    points.forEach((pt, idx) => {
-      if (idx === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    });
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 2.2;
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
-    ctx.restore();
-
-    // Glowing Node Circles at corners and endpoints
-    points.forEach((pt) => {
+    const stroke = (width, color, glow) => {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 12;
-      ctx.fill();
+      points.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      if (glow) { ctx.shadowColor = '#ffcc33'; ctx.shadowBlur = glow; }
+      ctx.stroke();
       ctx.restore();
+    };
+
+    // Đường nối vàng kim: quầng sáng + lõi
+    stroke(12, 'rgba(255, 204, 51, 0.45)', 18);
+    stroke(5, '#ffd23f', 8);
+    stroke(2, '#fffbe6', 0);
+
+    points.forEach((pt) => {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffbe6';
+      ctx.fill();
     });
   }
 
@@ -1038,7 +941,7 @@ export class MahjongGameEngine {
           for (let c2 = 1; c2 < this.cols - 1; c2++) {
             if (r1 === r2 && c1 === c2) continue;
             const item2 = this.grid[r2][c2];
-            if (!item2 || item1.pairId !== item2.pairId) continue;
+            if (!item2 || !this.isPair(item1, item2)) continue;
 
             const path = this.findOnetPath(r1, c1, r2, c2);
             if (path) {
@@ -1067,7 +970,6 @@ export class MahjongGameEngine {
       if (el1) el1.classList.add('hint-pulse');
       if (el2) el2.classList.add('hint-pulse');
       this.updateHUD();
-      this.showToast('🔍 Đã tìm thấy 1 cặp có thể nối!');
     } else {
       this.showToast('Không còn cặp nối trực tiếp, hãy dùng Gió Lốc đảo bài!');
     }
@@ -1129,7 +1031,7 @@ export class MahjongGameEngine {
           for (let c2 = 1; c2 < this.cols - 1; c2++) {
             if (r1 === r2 && c1 === c2) continue;
             const item2 = this.grid[r2][c2];
-            if (item2 && item1.pairId === item2.pairId) {
+            if (item2 && this.isPair(item1, item2)) {
               this.bombCount--;
               this.sfx.playBomb();
               this.handleMatch({ r: r1, c: c1 }, { r: r2, c: c2 }, [{ r: r1, c: c1 }, { r: r2, c: c2 }]);
@@ -1143,54 +1045,54 @@ export class MahjongGameEngine {
   }
 
   updateHUD() {
-    const scoreVal = this.container.querySelector('#mahjong-score-val');
-    const pairsVal = this.container.querySelector('#mahjong-pairs-val');
-    const timerVal = this.container.querySelector('#mahjong-timer-val');
-    const levelBadge = this.container.querySelector('#mahjong-level-badge');
-    const progressVal = this.container.querySelector('#mahjong-progress-val');
+    const set = (sel, value) => {
+      const el = this.container.querySelector(sel);
+      if (el) el.textContent = value;
+    };
 
-    const bHint = this.container.querySelector('#badge-hint');
-    const bShuffle = this.container.querySelector('#badge-shuffle');
-    const bBomb = this.container.querySelector('#badge-bomb');
+    set('#mahjong-score-val', this.score);
+    set('#mahjong-pairs-val', this.pairsLeft);
+    set('#mahjong-level-badge', `${this.currentLevel}/${this.totalLevels}`);
 
-    if (scoreVal) scoreVal.textContent = this.score;
-    if (pairsVal) pairsVal.textContent = `${this.totalPairs - this.pairsLeft}/${this.totalPairs} cặp (Còn ${this.pairsLeft} cặp)`;
-    if (levelBadge) levelBadge.textContent = `MÀN ${this.currentLevel}/${this.totalLevels}`;
+    const matchedInLevel = Math.floor((this.totalPairs - this.pairsLeft) * (this.currentLevelNewWordsCount / this.totalPairs));
+    const totalDone = Math.min(this.totalWordsCount, this.totalUniqueWordsCleared + (matchedInLevel || 0));
+    set('#mahjong-progress-val', `${totalDone}/${this.totalWordsCount} từ`);
 
-    if (progressVal) {
-      const currentMatchedInLevel = Math.floor((this.totalPairs - this.pairsLeft) * (this.currentLevelNewWordsCount / this.totalPairs));
-      const totalDone = Math.min(this.totalWordsCount, this.totalUniqueWordsCleared + currentMatchedInLevel);
-      progressVal.textContent = `${totalDone}/${this.totalWordsCount} từ`;
+    const practice = this.playMode === 'practice';
+    const t = Math.max(0, this.timeLeft);
+    this.timeMax = Math.max(this.timeMax, t);
+    set('#mahjong-timer-val', practice ? '∞' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+
+    const root = this.container.querySelector('.mj');
+    if (root) {
+      root.classList.toggle('is-practice', practice);
+      root.classList.toggle('is-low', !practice && t <= 30);
+      root.classList.toggle('is-urgent', !practice && t <= 10);
     }
+    const fill = this.container.querySelector('#mahjong-timebar-fill');
+    if (fill) fill.style.transform = `scaleX(${practice ? 1 : t / this.timeMax})`;
 
-    if (timerVal) {
-      if (this.playMode === 'practice') {
-        timerVal.textContent = '♾️ Vô hạn';
-      } else {
-        const min = Math.floor(this.timeLeft / 60);
-        const sec = this.timeLeft % 60;
-        timerVal.textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-      }
-    }
-
-    if (bHint) bHint.textContent = `x${this.hintCount}`;
-    if (bShuffle) bShuffle.textContent = `x${this.shuffleCount}`;
-    if (bBomb) bBomb.textContent = `x${this.bombCount}`;
+    [['#tool-hint', '#badge-hint', this.hintCount], ['#tool-shuffle', '#badge-shuffle', this.shuffleCount], ['#tool-bomb', '#badge-bomb', this.bombCount]]
+      .forEach(([btn, badge, n]) => {
+        set(badge, n);
+        this.container.querySelector(btn)?.classList.toggle('is-empty', n <= 0);
+      });
   }
 
+  // Thông báo đè lên thanh trên cùng: không che quân bài và nút trợ giúp
   showToast(msg) {
-    if (typeof window.showToast === 'function') {
-      window.showToast(msg);
-    }
+    const el = this.container.querySelector('#mahjong-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
   togglePause() {
+    if (!this.isRunning) return;
     this.isPaused = !this.isPaused;
-    const pauseBtn = this.container.querySelector('#mahjong-pause-btn');
-    if (pauseBtn) {
-      pauseBtn.innerHTML = `<i class="fa-solid fa-${this.isPaused ? 'play' : 'pause'}"></i>`;
-    }
-    this.showToast(this.isPaused ? 'Đã tạm dừng game ⏸' : 'Tiếp tục chơi ▶️');
+    this.updatePauseUi();
   }
 
   reportScore() {
@@ -1205,73 +1107,32 @@ export class MahjongGameEngine {
     if (this.timerInterval) clearInterval(this.timerInterval);
 
     const overlay = this.container.querySelector('#mahjong-modal-overlay');
-    const icon = this.container.querySelector('#mahjong-result-icon');
-    const title = this.container.querySelector('#mahjong-result-title');
-    const desc = this.container.querySelector('#mahjong-result-desc');
-    const resScore = this.container.querySelector('#mahjong-res-score');
-    const resCombo = this.container.querySelector('#mahjong-res-combo');
-    const resPairs = this.container.querySelector('#mahjong-res-pairs');
+    if (!overlay) return;
+    const set = (sel, value) => {
+      const el = overlay.querySelector(sel);
+      if (el) el.textContent = value;
+    };
 
-    if (overlay) {
-      overlay.style.setProperty('display', 'flex', 'important');
-      if (isVictory) {
-        if (this.sfx && this.sfx.playMatch) this.sfx.playMatch();
-      } else {
-        if (this.sfx && this.sfx.playGameOver) this.sfx.playGameOver();
-      }
+    overlay.style.setProperty('display', 'flex', 'important');
+    if (isVictory) {
+      if (this.sfx && this.sfx.playMatch) this.sfx.playMatch();
+    } else {
+      if (this.sfx && this.sfx.playGameOver) this.sfx.playGameOver();
+    }
 
-      if (icon) icon.textContent = isVictory ? '👑' : '⏰';
-      if (title) title.textContent = isVictory ? 'Đại Sư Mạt Chược - Hoàn Thành Xuất Sắc!' : 'Hết Giờ - Kết Thúc Lượt Chơi!';
-      if (desc) desc.textContent = isVictory ? `Bạn đã xuất sắc vượt qua toàn bộ ${this.totalLevels} Màn chơi và hoàn thành ${this.totalWordsCount}/${this.totalWordsCount} từ vựng!` : 'Hãy tận dụng Kính Lúp và Gió Lốc để nối nhanh hơn nhé!';
-      if (resScore) resScore.textContent = this.score;
-      if (resCombo) resCombo.textContent = this.maxCombo;
-      if (resPairs) resPairs.textContent = `${this.totalWordsCount}/${this.totalWordsCount} từ (${this.currentLevel} Màn)`;
+    set('#mahjong-result-icon', isVictory ? '👑' : '⏰');
+    set('#mahjong-result-title', isVictory ? 'Đại sư Mạt Chược!' : 'Hết giờ!');
+    set('#mahjong-result-desc', isVictory
+      ? `Bạn đã qua cả ${this.totalLevels} màn với ${this.totalWordsCount} từ vựng.`
+      : `Còn ${this.pairsLeft} cặp trên bàn. Dùng Gợi ý và Xáo bài để nối nhanh hơn nhé!`);
+    set('#mahjong-res-score', this.score);
+    set('#mahjong-res-pairs', `${Math.min(this.clearedWordsSet.size, this.totalWordsCount)}/${this.totalWordsCount}`);
+    set('#mahjong-res-level', `${this.currentLevel}/${this.totalLevels}`);
 
-      // Render danh sách từ vựng Đúng / Sai
-      const summaryWrap = overlay.querySelector('#mahjong-words-summary-wrap');
-      if (summaryWrap) {
-        this.renderWordSummaryList(summaryWrap, this.rawWords, this.clearedWordsSet);
-      }
-
-      const closeXBtn = overlay.querySelector('#mahjong-modal-close-x');
-      const retryBtn = overlay.querySelector('#mahjong-retry-btn');
-      const backHubBtn = overlay.querySelector('#mahjong-back-hub-btn');
-      const finishBtn = overlay.querySelector('#mahjong-finish-btn');
-
-      if (closeXBtn) {
-        closeXBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          this.stopAndExit();
-          if (typeof window.exitNotebookGamesHub === 'function') {
-            window.exitNotebookGamesHub();
-          }
-        };
-      }
-      if (retryBtn) {
-        retryBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          this.restart();
-        };
-      }
-      if (backHubBtn) {
-        backHubBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          this.stopAndExit();
-        };
-      }
-      if (finishBtn) {
-        finishBtn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          this.stopAndExit();
-          if (typeof window.exitNotebookGamesHub === 'function') {
-            window.exitNotebookGamesHub();
-          }
-        };
-      }
+    // Render danh sách từ vựng Đúng / Sai
+    const summaryWrap = overlay.querySelector('#mahjong-words-summary-wrap');
+    if (summaryWrap) {
+      this.renderWordSummaryList(summaryWrap, this.rawWords, this.clearedWordsSet);
     }
   }
 
@@ -1363,6 +1224,8 @@ export class MahjongGameEngine {
   }
 
   stopAndExit() {
+    if (this.isStopping) return; // onExit gọi ngược lại → bỏ qua, tránh ghi "chưa thuộc" 2 lần
+    this.isStopping = true;
     // Khi thoát đột ngột: nếu còn các quân bài dở dang trên bàn chưa nối được, ghi nhận là Chưa thuộc!
     if (this.grid && typeof window.recordWordWrong === 'function') {
       const remainingMap = new Map();
@@ -1381,11 +1244,14 @@ export class MahjongGameEngine {
 
     this.reportScore();
     this.isRunning = false;
-    this.isStopping = true;
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
     }
+    clearTimeout(this.toastTimer);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    document.removeEventListener('visibilitychange', this.onVisibility);
     const overlay = this.container.querySelector('#mahjong-modal-overlay');
     if (overlay) {
       overlay.style.setProperty('display', 'none', 'important');
@@ -1393,5 +1259,107 @@ export class MahjongGameEngine {
     if (typeof this.onExit === 'function') {
       this.onExit();
     }
+  }
+
+  // Khung cao hơn rộng (điện thoại dọc) → 4 cột x 6 hàng, còn lại 6 cột x 4 hàng
+  wantPortrait() {
+    const table = this.container.querySelector('#mahjong-board-container');
+    if (!table || !table.clientWidth) return window.innerHeight > window.innerWidth;
+    return table.clientHeight > table.clientWidth * 1.05;
+  }
+
+  setBoardShape() {
+    const portrait = this.wantPortrait();
+    this.rows = portrait ? 8 : 6;
+    this.cols = portrait ? 6 : 8;
+  }
+
+  transposeGrid() {
+    const { rows, cols } = this;
+    this.grid = Array.from({ length: cols }, (_, c) => Array.from({ length: rows }, (_, r) => {
+      const item = this.grid[r][c];
+      if (item) { item.r = c; item.c = r; }
+      return item;
+    }));
+    this.rows = cols;
+    this.cols = rows;
+    if (this.selectedTile) this.selectedTile = { r: this.selectedTile.c, c: this.selectedTile.r };
+  }
+
+  // Tính cỡ quân vừa khít khung bàn (không phải cuộn) rồi co chữ cho vừa từng quân
+  layoutBoard() {
+    const table = this.container.querySelector('#mahjong-board-container');
+    const gridEl = this.container.querySelector('#mahjong-tiles-grid');
+    if (!table || !gridEl || !table.clientWidth) return;
+
+    const cols = this.cols - 2;
+    const rows = this.rows - 2;
+    const style = getComputedStyle(table);
+    const width = table.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const height = table.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 6; // 6px: cạnh ngọc hàng cuối
+    const colGap = Math.max(6, Math.min(14, Math.round(width / 80)));
+    const rowGap = colGap + 4;
+
+    let tw = Math.floor((width - colGap * (cols - 1)) / cols);
+    let th = Math.floor((height - rowGap * (rows - 1)) / rows);
+    tw = Math.max(40, Math.min(tw, Math.floor(th * 1.5), 176));
+    th = Math.max(36, Math.min(th, Math.floor(tw * 1.35), 190));
+
+    gridEl.style.gridTemplateColumns = `repeat(${cols}, ${tw}px)`;
+    gridEl.style.gridAutoRows = `${th}px`;
+    gridEl.style.gap = `${rowGap}px ${colGap}px`;
+    gridEl.querySelectorAll('.mj-tile:not(.cleared)').forEach(tile => this.fitTileText(tile, tw, th));
+  }
+
+  fitTileText(tile, tw, th) {
+    const text = tile.querySelector('.tile-inner-text');
+    if (!text) return;
+    tile.classList.remove('mj-clamp');
+    const hanzi = tile.classList.contains('type-hanzi');
+    const chars = [...text.textContent].length;
+    const tag = tile.querySelector('.tile-type-tag');
+    const tagHeight = tag && tag.offsetHeight ? tag.offsetHeight + 2 : 0;
+    const maxW = tw - 10;
+    const maxH = th - 8 - tagHeight;
+
+    text.style.width = `${maxW}px`;
+    text.classList.toggle('wrap', hanzi && chars > 4); // tới 4 chữ Hán: giữ một hàng
+    let size = hanzi
+      ? Math.floor(Math.min(th * 0.48, maxW / Math.min(Math.max(chars, 1), 4)))
+      : Math.floor(Math.max(12, Math.min(th * 0.24, tw * 0.19, 26)));
+    const min = hanzi ? 13 : 10;
+    text.style.fontSize = `${size}px`;
+    while (size > min && (text.scrollWidth > maxW + 1 || text.offsetHeight > maxH)) {
+      size -= 1;
+      text.style.fontSize = `${size}px`;
+    }
+    if (text.offsetHeight > maxH) { // nghĩa quá dài: cắt gọn, rê chuột vẫn xem đủ
+      tile.classList.add('mj-clamp');
+      text.style.webkitLineClamp = String(Math.max(2, Math.floor(maxH / (size * 1.2))));
+    }
+  }
+
+  popPoints(points, cell) {
+    const table = this.container.querySelector('#mahjong-board-container');
+    if (!table) return;
+    const { x, y } = this.getPointCoordinates(cell.r, cell.c);
+    const el = document.createElement('span');
+    el.className = 'mj-pop';
+    el.textContent = `+${points}`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    table.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  resetTimerAlerts() {
+    this.container.querySelector('.mj-timer')?.classList.remove('timer-warning-60', 'timer-warning-30', 'timer-urgent-10');
+  }
+
+  updatePauseUi() {
+    const btn = this.container.querySelector('#mahjong-pause-btn');
+    if (btn) btn.innerHTML = `<i class="fa-solid fa-${this.isPaused ? 'play' : 'pause'}"></i>`;
+    const cover = this.container.querySelector('#mahjong-pause-cover');
+    if (cover) cover.hidden = !this.isPaused; // che kín bàn để không nhìn bài khi đang dừng
   }
 }
