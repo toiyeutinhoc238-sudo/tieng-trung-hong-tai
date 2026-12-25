@@ -1,8 +1,9 @@
 /**
  * Tiếng Trung HongTai - In-Notebook Games Hub Coordinator (Arcade 5 Mini-Games)
- * Tích hợp Đấu Trường Quiz Game (Unlocked All) + 4 Mini-Game Arcade Native
+ * Tích hợp Quizzy (cùng game với Game xếp hạng) + 4 Mini-Game Arcade Native
  */
 
+import { QuizzyGameEngine } from './notebook_quizzy_game.js';
 import { CannonGameEngine } from './notebook_cannon_game.js';
 import { SnakeGameEngine } from './notebook_snake_game.js';
 import { RacingGameEngine } from './notebook_racing_game.js';
@@ -45,7 +46,6 @@ export class NotebookGamesHub {
 
     this.currentGameEngine = null;
     this.activeGameType = null;
-    this.messageListener = null;
 
     this.render();
   }
@@ -197,79 +197,14 @@ export class NotebookGamesHub {
 
     this.activeGameType = gameType;
 
-    if (gameType === 'quiz') {
-      try {
-        if (Array.isArray(this.words) && this.words.length > 0) {
-          sessionStorage.setItem('notebook_quiz_custom_words', JSON.stringify(this.words));
-          sessionStorage.setItem('notebook_quiz_custom_title', this.title || 'Ôn Tập Sổ Tay');
-        }
-      } catch (e) {}
-
-      const params = new URLSearchParams();
-      params.set('source', 'notebook');
-      params.set('no_score', 'true');
-      if (this.notebookKey) {
-        params.set('notebook', this.notebookKey);
-        if (this.notebookKey.startsWith('hsk:')) {
-          params.set('level', this.notebookKey.replace('hsk:', ''));
-        } else if (this.notebookKey.startsWith('yct:')) {
-          params.set('level', 'yct' + this.notebookKey.replace('yct:', ''));
-        } else if (!isNaN(this.notebookKey)) {
-          params.set('level', this.notebookKey);
-        }
-      }
-      if (this.hskVersion) params.set('version', this.hskVersion);
-
-      contentArea.innerHTML = `
-        <div class="embedded-quiz-wrapper" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px; padding: 8px 16px;">
-            <button type="button" id="btn-quiz-return-hub" class="btn btn-secondary btn-sm" style="display: flex; align-items: center; gap: 6px; border-radius: 50px; font-weight: 700; cursor: pointer;">
-              <i class="fa-solid fa-arrow-left"></i> Đổi Trò Chơi
-            </button>
-            <div style="font-size: 0.9rem; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-gamepad" style="color: #6366f1;"></i> ${this.title ? `Quiz Game: ${this.title}` : 'Đấu Trường Quiz Game (Ôn Tập Sổ Tay)'}
-            </div>
-            <button type="button" id="btn-quiz-exit-all" class="btn btn-outline btn-sm" style="border-radius: 50px; font-weight: 700; cursor: pointer;">
-              <i class="fa-solid fa-book-bookmark"></i> Sổ Tay
-            </button>
-          </div>
-          <iframe id="notebook-quiz-iframe" src="/quiz-game.html?${params.toString()}" style="width: 100%; height: clamp(700px, 86vh, 860px); min-height: 700px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; background: #0f172a;" frameborder="0" allow="autoplay"></iframe>
-        </div>
-      `;
-
-      const returnHubBtn = contentArea.querySelector('#btn-quiz-return-hub');
-      if (returnHubBtn) {
-        returnHubBtn.onclick = (e) => {
-          e.preventDefault();
-          this.returnToSelector();
-        };
-      }
-
-      const exitAllBtn = contentArea.querySelector('#btn-quiz-exit-all');
-      if (exitAllBtn) {
-        exitAllBtn.onclick = (e) => {
-          e.preventDefault();
-          this.exitHub();
-        };
-      }
-
-      if (!this.messageListener) {
-        this.messageListener = (event) => {
-          if (event.data && (event.data.type === 'CLOSE_GAME_IFRAME' || event.data.type === 'EXIT_GAME')) {
-            this.returnToSelector();
-          }
-        };
-        window.addEventListener('message', this.messageListener);
-      }
-      return;
-    }
-
     contentArea.innerHTML = '<div id="game-active-viewport" class="game-active-viewport"></div>';
     const viewport = contentArea.querySelector('#game-active-viewport');
 
     const onExit = () => this.returnToSelector();
 
-    if (gameType === 'cannon') {
+    if (gameType === 'quiz') {
+      this.currentGameEngine = new QuizzyGameEngine(viewport, this.words, onExit);
+    } else if (gameType === 'cannon') {
       this.currentGameEngine = new CannonGameEngine(viewport, this.words, onExit);
     } else if (gameType === 'snake') {
       this.currentGameEngine = new SnakeGameEngine(viewport, this.words, onExit);
@@ -295,10 +230,6 @@ export class NotebookGamesHub {
         console.warn('Error stopping engine on returnToSelector:', err);
       }
     }
-    if (this.messageListener) {
-      window.removeEventListener('message', this.messageListener);
-      this.messageListener = null;
-    }
     this.render();
   }
 
@@ -312,10 +243,6 @@ export class NotebookGamesHub {
       } catch (err) {
         console.warn('Error stopping engine on exitHub:', err);
       }
-    }
-    if (this.messageListener) {
-      window.removeEventListener('message', this.messageListener);
-      this.messageListener = null;
     }
     if (this.onExit) {
       try {
