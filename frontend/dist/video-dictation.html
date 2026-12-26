@@ -4068,7 +4068,145 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/dictation-BUhS5jaF.js"></script>
+
+  <!-- Contrast layer: keeps every text of this page readable in both themes.
+       !important is needed because style.css forces many text colours in light mode. -->
+  <style id="dict-contrast">
+    /* Secondary and muted text */
+    html:not(.dark) body { --text-secondary: #27364a !important; --text-muted: #43526a !important; }
+    html.dark body { --text-secondary: #dbe4f0 !important; --text-muted: #b6c4d8 !important; }
+
+    /* Native dropdown lists follow the theme */
+    html.dark select { color-scheme: dark; }
+    html.dark select option, html.dark select optgroup { background-color: #1e293b !important; color: #f8fafc !important; }
+    html:not(.dark) select { color-scheme: light; }
+    html:not(.dark) select option, html:not(.dark) select optgroup { background-color: #ffffff !important; color: #0f172a !important; }
+
+    /* Placeholders */
+    html.dark body input::placeholder, html.dark body textarea::placeholder,
+    html.dark input.dict-search-input::placeholder { color: #a9b8ce !important; opacity: 1; }
+    html:not(.dark) body input::placeholder, html:not(.dark) body textarea::placeholder,
+    html:not(.dark) input.dict-search-input::placeholder { color: #4b5b73 !important; opacity: 1; }
+
+    /* White text on coloured fills: deeper shades, same in both themes.
+       :not(#_) puts these above the page's class-based theme and hover rules. */
+    html body .btn-primary:not(#_) { background: #166534 !important; color: #ffffff !important; box-shadow: 0 4px 0 #0e4424 !important; }
+    html body .btn-secondary:not(#_) { background: #075985 !important; color: #ffffff !important; box-shadow: 0 4px 0 #054264 !important; }
+    html body :is(.btn-replay-large, .btn-shadow-mic, .dict-shadow-next-btn, .passage-side-nav-btn.next):not(#_) { background: linear-gradient(135deg, #047857, #065f46) !important; color: #ffffff !important; }
+    html body .btn-shadow-mic.recording:not(#_) { background: #b91c1c !important; }
+    html body :is(.btn-check-input, .btn-evaluate, .mode-tab-btn.active):not(#_) { background: linear-gradient(135deg, #1d4ed8, #1e3a8a) !important; color: #ffffff !important; }
+    html body .btn-orange-hint:not(#_) { background: linear-gradient(135deg, #b23c0c, #9a3412) !important; color: #ffffff !important; }
+    html body :is(#tab-btn-video-mode.active, .shadow-submode-btn.active):not(#_) { background: linear-gradient(135deg, #075985, #0c4a6e) !important; color: #ffffff !important; }
+    html body :is(#tab-btn-passage-mode.active, .passage-ws-lvl-btn.active, .passage-speed-btn.active,
+      #dict-passage-workspace-view .btn-dict-listen, #dict-passage-workspace-view .btn-check-input):not(#_) { background: linear-gradient(135deg, #6d28d9, #5b21b6) !important; color: #ffffff !important; }
+    html body .dict-hot-badge:not(#_) { background: linear-gradient(135deg, #b91c1c, #9a3412) !important; color: #ffffff !important; }
+    html body #btn-add-custom-video:not(#_) { background: linear-gradient(135deg, #b91c1c, #9a3412) !important; }
+    html body #btn-add-custom-video span:not(#_) { color: #ffffff !important; }
+    html body #btn-add-custom-video span[style]:not(#_) { background: rgba(0, 0, 0, 0.35) !important; border-color: rgba(255, 255, 255, 0.45) !important; }
+    html body #btn-auto-generate-all:not(#_) { background: linear-gradient(135deg, #6d28d9, #9d174d) !important; color: #ffffff !important; }
+    html body :is(.btn-primary, .btn-secondary, .btn-replay-large, .btn-shadow-mic, .dict-shadow-next-btn, .btn-check-input,
+      .btn-evaluate, .btn-orange-hint, #btn-add-custom-video, #btn-auto-generate-all, .passage-side-nav-btn.next):hover:not(:disabled) { filter: brightness(1.12); }
+    html body .type-badge-pill.highlight:not(#_) { background: #9d174d !important; color: #ffffff !important; }
+    html body .dict-main-type-btn.active .type-badge-pill:not(.highlight) { background: rgba(0, 0, 0, 0.4) !important; color: #ffffff !important; }
+    html body #chatbot-badge { background: #b91c1c !important; }
+    html body .dict-card-dur-badge, html body .dict-card-dur-badge * { color: #ffffff !important; }
+    html body :is(.level-badge, .dict-card-level-badge).level-1:not(#_) { background: #065f46 !important; color: #ffffff !important; }
+    html body :is(.level-badge, .dict-card-level-badge).level-2:not(#_) { background: #1e40af !important; color: #ffffff !important; }
+    html body :is(.level-badge, .dict-card-level-badge).level-3:not(#_) { background: #92400e !important; color: #ffffff !important; }
+    html body :is(.level-badge, .dict-card-level-badge).level-4:not(#_) { background: #5b21b6 !important; color: #ffffff !important; }
+    html body :is(.level-badge, .dict-card-level-badge):is(.level-5, .level-6):not(#_) { background: #991b1b !important; color: #ffffff !important; }
+
+    /* Accent-coloured text: light tints on dark surfaces */
+    html.dark .dict-card-cat-badge, html.dark #dict-banner-video-count, html.dark #custom-video-preview-id,
+    html.dark #btn-auto-translate-subs, html.dark .vocab-item-hanzi, html.dark .btn-play-rec:not(:hover),
+    html.dark .toggle-opt-btn.active, html.dark .dict-vk-label > span[style] { color: #7dd3fc !important; }
+    html.dark .btn-dict-listen:not(:hover):not([style*="gradient"]):not([style*="#cbd5e1"]), html.dark .prompt-tag,
+    html.dark #dictation-counter-badge, html.dark #passage-ws-jump-select { color: #bae6fd !important; }
+    html.dark .dict-card-learners-count, html.dark .dict-card-learners-count i, html.dark .workspace-learners-badge,
+    html.dark .workspace-learners-badge *, html.dark #dict-banner-sentence-count, html.dark #modal-correct-count-val,
+    html.dark #dict-lesson-completed-modal h2, html.dark .dict-subtitle-tool-btn[style*="#10b981"],
+    html.dark #custom-video-preview-box div[style*="#10b981"], html.dark .passage-card-completed-tag,
+    html.dark .btn-toggle-completed.completed, html.dark .btn-toggle-completed.completed *, html.dark .btn-toggle-completed:hover,
+    html.dark .assessment-score-badge, html.dark .btn-play-model:not(:hover), html.dark .notes-save-status,
+    html.dark .dict-tile-box.correct, html.dark .dict-feedback-badge.success { color: #6ee7b7 !important; }
+    html.dark #modal-final-score-val, html.dark .assessment-score-badge.low, html.dark .dict-my-badge { color: #fde68a !important; }
+    html.dark .passage-card-badge, html.dark .passage-card:not(:hover) .passage-card-btn-start,
+    html.dark #dict-add-video-modal span[style*="#c084fc"], html.dark #dict-passage-workspace-view .prompt-tag,
+    html.dark #dict-passage-workspace-view .dict-vk-label > span[style] { color: #e9d5ff !important; }
+    html.dark .dialogue-speaker-badge, html.dark .passage-speaker-pill { color: #fbcfe8 !important; }
+    html.dark #dict-banner-tag { color: #fecaca !important; }
+    html.dark .btn-delete-custom-video:not(:hover), html.dark .dict-tile-box.wrong, html.dark .recording-timer,
+    html.dark .dict-feedback-badge.error { color: #fca5a5 !important; }
+    html.dark .dict-tile-box.punct, html.dark .dict-tile-box.pending .tile-eye-icon { color: #b6c4d8 !important; }
+    html.dark .passage-meaning-line, html.dark .curtain-sub { color: #cbd5e1 !important; }
+    html.dark .passage-side-nav-btn.prev:not(:hover), html.dark .passage-ws-lvl-btn:not(.active) { color: #dbe4f0 !important; }
+
+    /* Accent-coloured text: deep shades on light surfaces */
+    html:not(.dark) .dict-card-cat-badge, html:not(.dark) #dict-banner-video-count, html:not(.dark) #custom-video-preview-id,
+    html:not(.dark) #btn-auto-translate-subs, html:not(.dark) .vocab-item-hanzi, html:not(.dark) .btn-play-rec:not(:hover),
+    html:not(.dark) .dict-vk-label > span[style], html:not(.dark) .prompt-tag, html:not(.dark) #dictation-counter-badge,
+    html:not(.dark) .btn-dict-listen:not(:hover):not([style*="gradient"]), html:not(.dark) .transcript-row-pinyin,
+    html:not(.dark) .passage-pinyin-line, html:not(.dark) .dubbing-pinyin, html:not(.dark) .yt-sub-pinyin-line,
+    html:not(.dark) .shadow-pinyin-text, html:not(.dark) .solution-pinyin, html:not(.dark) .passage-card-pinyin,
+    html:not(.dark) .passage-speaker-pill[style], html:not(.dark) .karaoke-char.active-glow, html:not(.dark) #passage-ws-jump-select,
+    html:not(.dark) .dict-tile-box.manual-flipped:not(.wrong), html:not(.dark) .passage-dialogue-row.active .passage-hanzi-line { color: #075985 !important; }
+    html:not(.dark) .karaoke-char.active-glow { text-shadow: none !important; }
+    html:not(.dark) .dict-card-learners-count, html:not(.dark) .dict-card-learners-count i,
+    html:not(.dark) .workspace-learners-badge, html:not(.dark) .workspace-learners-badge *,
+    html:not(.dark) #dict-banner-sentence-count, html:not(.dark) #modal-correct-count-val,
+    html:not(.dark) #dict-lesson-completed-modal h2, html:not(.dark) .dict-subtitle-tool-btn[style*="#10b981"],
+    html:not(.dark) #custom-video-preview-box div[style*="#10b981"], html:not(.dark) .passage-card-completed-tag,
+    html:not(.dark) .btn-toggle-completed.completed, html:not(.dark) .btn-toggle-completed.completed *, html:not(.dark) .btn-toggle-completed:hover,
+    html:not(.dark) .assessment-score-badge, html:not(.dark) .btn-play-model:not(:hover), html:not(.dark) .notes-save-status,
+    html:not(.dark) .char-match-correct, html:not(.dark) .dict-tile-box.correct, html:not(.dark) .karaoke-char.passed,
+    html:not(.dark) .dict-feedback-badge.success { color: #065f46 !important; }
+    html:not(.dark) #modal-final-score-val, html:not(.dark) .assessment-score-badge.low, html:not(.dark) .dict-my-badge,
+    html:not(.dark) .prompt-meaning, html:not(.dark) .comp-spoken, html:not(.dark) .vocab-item-pinyin { color: #92400e !important; }
+    html:not(.dark) .passage-card-badge, html:not(.dark) .passage-card:not(:hover) .passage-card-btn-start,
+    html:not(.dark) #dict-add-video-modal span[style*="#c084fc"], html:not(.dark) #dict-passage-workspace-view .prompt-tag,
+    html:not(.dark) #dict-passage-workspace-view .dict-vk-label > span[style] { color: #6b21a8 !important; }
+    html:not(.dark) .dialogue-speaker-badge, html:not(.dark) .passage-speaker-pill:not([style]),
+    html:not(.dark) .dubbing-badge, html:not(.dark) .dubbing-role-tag { color: #9d174d !important; }
+    html:not(.dark) #dict-banner-tag, html:not(.dark) .btn-delete-custom-video:not(:hover), html:not(.dark) .dict-tile-box.wrong,
+    html:not(.dark) .dict-tile-box.wrong.manual-flipped, html:not(.dark) .char-match-wrong, html:not(.dark) .recording-text,
+    html:not(.dark) .recording-timer, html:not(.dark) .dict-feedback-badge.error { color: #991b1b !important; }
+    html:not(.dark) .dict-tile-box.punct { color: #43526a !important; }
+    html:not(.dark) .dict-tile-box.pending .tile-eye-icon { color: #64748b !important; }
+    html:not(.dark) .dubbing-meaning, html:not(.dark) .vocab-item-meaning, html:not(.dark) .passage-meaning-line,
+    html:not(.dark) .passage-ws-lvl-btn:not(.active) { color: #27364a !important; }
+    html:not(.dark) .karaoke-char:not(.active-glow):not(.passed) { color: #475569 !important; }
+
+    /* Hover fills that were too light */
+    html body .btn-delete-custom-video:hover { background: #b91c1c !important; color: #ffffff !important; }
+    html:not(.dark) body .dict-vk-btn:hover { background: #075985 !important; }
+
+    /* Controls that sit directly on the background picture need their own surface */
+    html.dark body .btn-toggle-completed, html.dark body .btn-return-catalog, html.dark body .dict-filter-bar .dict-search-input,
+    html.dark body #passage-ws-progress-text, html.dark body #passage-ws-jump-select,
+    html.dark body .passage-ws-level-pills { background: #111c31 !important; }
+    html:not(.dark) body .btn-toggle-completed, html:not(.dark) body .btn-return-catalog,
+    html:not(.dark) body #passage-ws-progress-text, html:not(.dark) body #passage-ws-jump-select,
+    html:not(.dark) body .passage-ws-level-pills, html:not(.dark) body .notebook-textarea { background: #ffffff !important; }
+    html.dark body .btn-toggle-completed.completed { background: #0f2f2a !important; }
+    html:not(.dark) body .btn-toggle-completed.completed { background: #d1fae5 !important; }
+    html.dark body .btn-return-catalog:hover { background: #1e2f4d !important; }
+    html:not(.dark) body .btn-return-catalog:hover { background: #e2e8f0 !important; }
+
+    /* Labels coloured by inline styles */
+    html:not(.dark) body :is(.dict-solution-card, #dict-passage-catalog-view, #dict-passage-workspace-view) [style*="color: #10b981"] { color: #065f46 !important; }
+    html:not(.dark) body :is(.dict-solution-card, #dict-passage-catalog-view, #dict-passage-workspace-view) :is([style*="color: #a855f7"], [style*="color: #c084fc"]) { color: #6b21a8 !important; }
+    html:not(.dark) body :is(#dict-passage-catalog-view, #dict-passage-workspace-view) #passage-pinyin-text { color: #075985 !important; }
+    html.dark body :is(.dict-solution-card, #dict-passage-catalog-view, #dict-passage-workspace-view) [style*="color: #10b981"] { color: #6ee7b7 !important; }
+    html.dark body :is(.dict-solution-card, #dict-passage-catalog-view, #dict-passage-workspace-view) :is([style*="color: #a855f7"], [style*="color: #c084fc"]) { color: #e9d5ff !important; }
+
+    /* Other hover states */
+    html body .btn-play-model:hover { background: #047857 !important; color: #ffffff !important; }
+    html body .passage-card:hover .passage-card-btn-start { background: linear-gradient(135deg, #6d28d9, #5b21b6) !important; }
+    html:not(.dark) body .dict-tile-box.pending:hover .tile-eye-icon,
+    html:not(.dark) body .yt-sub-hanzi-word:hover { color: #075985 !important; }
+    html:not(.dark) body .btn-clear-notes:hover { color: #991b1b !important; }
+  </style>
+  <script type="module" crossorigin src="/assets/dictation-B5GrWwT4.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
   <link rel="modulepreload" crossorigin href="/assets/vendor-BfYXEYrK.js">
   <link rel="modulepreload" crossorigin href="/assets/global_sidebar-_nukvm98.js">
@@ -4091,7 +4229,7 @@
           <div>
             <div class="dict-brand-title">
               <span>Tiếng Trung HongTai</span>
-              <span class="dict-hot-badge" id="dict-top-nav-video-count-badge" style="background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.4);"><i class="fa-solid fa-fire"></i> 23 Video Mới</span>
+              <span class="dict-hot-badge" id="dict-top-nav-video-count-badge" style="background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 2px 8px rgba(239,68,68,0.4);"><i class="fa-solid fa-fire"></i> 23 Video Mới</span>
             </div>
             <small style="color: var(--text-muted); font-size: 0.78rem;">Nghe - Nhận diện - Nhớ chữ Hán theo mốc video</small>
           </div>
@@ -4754,7 +4892,7 @@
               </span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" class="btn-dict-listen" onclick="window.playCurrentPassageAudio()" title="Nghe phát âm chuẩn đoạn này" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none; color: #fff;">
+              <button type="button" class="btn-dict-listen" onclick="window.playCurrentPassageAudio()" title="Nghe phát âm chuẩn đoạn này" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); border: none;">
                 <i class="fa-solid fa-volume-high"></i> Nghe audio
               </button>
             </div>
@@ -4942,9 +5080,10 @@
             <div>
               <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px;">Cấp độ phù hợp:</label>
               <select id="custom-video-level" class="dict-search-input" style="border-radius: 11px; width: 100% !important; box-sizing: border-box !important; padding: 8px 12px; font-size: 0.84rem; height: 40px;">
+                <option value="auto" selected>✨ Tự động phân HSK</option>
                 <option value="1">HSK 1 (Cơ bản)</option>
                 <option value="2">HSK 2</option>
-                <option value="3" selected>HSK 3</option>
+                <option value="3">HSK 3</option>
                 <option value="4">HSK 4</option>
                 <option value="5">HSK 5</option>
                 <option value="6">HSK 6 (Nâng cao)</option>
@@ -4976,7 +5115,7 @@
               </span>
               <span style="font-size: 0.72rem; color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 6px;">Whisper Large v3</span>
             </div>
-            <button type="button" id="btn-auto-generate-all" onclick="window.autoGenerateAllWithAI()" style="width: 100%; box-sizing: border-box; background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; color: #ffffff; font-weight: 800; padding: 11px 18px; font-size: 0.9rem; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35); border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;" title="Tự động trích xuất phụ đề gốc Whisper và dịch chuẩn mực 100% Chữ Hán, Pinyin & Tiếng Việt">
+            <button type="button" id="btn-auto-generate-all" onclick="window.autoGenerateAllWithAI()" style="width: 100%; box-sizing: border-box; background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; font-weight: 800; padding: 11px 18px; font-size: 0.9rem; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35); border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;" title="Tự động trích xuất phụ đề gốc Whisper và dịch chuẩn mực 100% Chữ Hán, Pinyin & Tiếng Việt">
               <i class="fa-solid fa-wand-magic-sparkles"></i> ✨ AI Tự Động Trích Xuất & Dịch (1-Chạm)
             </button>
           </div>

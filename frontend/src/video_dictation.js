@@ -2,6 +2,7 @@ import { DICTATION_LESSONS } from './dictation_data.js';
 import './particles.js';
 import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail as getCloudUserEmail } from './cloud_state.js';
 import { PART_SIZE, isSubtitleFile, parseSubtitleCues, toTranslatableLines, timedLine, decodeSubtitleBytes, splitIntoParts, translateLines } from './dictation_subtitles.js';
+import { estimateHskLevel, hskLevelFromTitle } from './hsk_level.js';
 /**
  * Tiếng Trung HongTai - Video Dictation & Shadowing Engine (Luyện Nghe Chép Chính Tả & Shadowing Video)
  * Bản quyền thuộc về Tiếng Trung HongTai
@@ -27,6 +28,7 @@ let seekTargetSentenceIdx = -1;
 let seekUnlockTime = 0;
 let partEndPaused = false;   // already stopped at the end of this part
 let subtitlesBusy = false;   // the add-video form is extracting or translating
+let aiHskLevel = null;       // { ytId, level } the AI found for the video being added
 
 // A long video is saved as several lessons (part k of partCount), all playing the same video
 function getPartEndTime(lesson) {
@@ -198,7 +200,7 @@ function showToast(msg, isError = false) {
     toast.style.cssText = 'position: fixed; bottom: 24px; right: 24px; max-width: min(460px, calc(100vw - 48px)); padding: 14px 22px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; z-index: 999999; box-shadow: 0 10px 30px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 10px; transition: all 0.3s ease; pointer-events: none;';
     document.body.appendChild(toast);
   }
-  toast.style.background = isError ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.95)';
+  toast.style.background = isError ? '#b91c1c' : '#047857';
   toast.style.color = '#ffffff';
   toast.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> <span>${msg}</span>`;
   toast.style.opacity = '1';
@@ -916,7 +918,7 @@ function renderShadowingPanel(sent) {
 
   if (hanziEl) {
     if (shadowHideHanzi) {
-      hanziEl.innerHTML = '<span style="color: #64748b; letter-spacing: 0.1em;">[ Ẩn chữ Hán - Luyện nghe nói ]</span>';
+      hanziEl.innerHTML = '<span style="color: var(--text-muted); letter-spacing: 0.1em;">[ Ẩn chữ Hán - Luyện nghe nói ]</span>';
     } else {
       // Chỉ hiển thị phần text của câu (bỏ prefix nhân vật nếu có)
       hanziEl.innerHTML = renderClickableHanziSpans(info.cleanHanzi);
@@ -2363,6 +2365,23 @@ window.handleYouTubeUrlInput = function (val) {
   }
 };
 
+// "Tự động phân HSK": the title's own label first, then the AI's answer for this video,
+// then an estimate from the characters of the sentences
+function detectHskLevel(title, ytId, chineseText) {
+  return hskLevelFromTitle(title)
+    || (aiHskLevel?.ytId === ytId ? aiHskLevel.level : null)
+    || estimateHskLevel(chineseText);
+}
+
+// Show the detected level in the "auto" option of the add-video form
+function refreshAutoLevelLabel() {
+  const option = document.querySelector('#custom-video-level option[value="auto"]');
+  if (!option) return;
+  const value = id => document.getElementById(id)?.value || '';
+  const level = detectHskLevel(value('custom-video-title'), extractYouTubeId(value('custom-video-url').trim()), value('custom-video-subtitles'));
+  option.textContent = level ? `✨ Tự động: HSK ${level}` : '✨ Tự động phân HSK';
+}
+
 // Subtitle & YouTube Fetcher Tools
 // Master All-in-One AI Generator: Auto Subtitles, Auto Voice Transcription, Auto HSK & Category Classification, 100% Proofreading
 window.autoGenerateAllWithAI = async function () {
@@ -2425,10 +2444,10 @@ window.autoGenerateAllWithAI = async function () {
         titleInput.value = data.videoTitle || titleInput.value;
       }
 
-      // Auto-select AI-detected HSK Level
-      if (data.level) {
-        const levelSelect = document.getElementById('custom-video-level');
-        if (levelSelect) levelSelect.value = String(data.level);
+      // Remember the AI's HSK level for "auto" (a level picked by hand stays selected).
+      // 'Standard Heuristic Default' means the server could not tell.
+      if (data.level && data.hskDetectionSource !== 'Standard Heuristic Default') {
+        aiHskLevel = { ytId, level: Number(data.level) };
       }
 
       // Auto-select AI-detected Category
@@ -2456,8 +2475,9 @@ window.autoGenerateAllWithAI = async function () {
 
       const textarea = document.getElementById('custom-video-subtitles');
       if (textarea) textarea.value = lines.join('\n');
+      refreshAutoLevelLabel();
 
-      const levelLabel = data.levelText || `HSK ${data.level || '2'}`;
+      const levelLabel = `HSK ${detectHskLevel(titleInput?.value, ytId, lines.join('')) || data.level || 2}`;
       const catLabel = data.category ? ` • ${data.category}` : '';
       let longNote = lines.length > PART_SIZE ? ` Video dài: khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
       if (data.totalSentences > lines.length) longNote += ` Video quá dài nên chỉ lấy ${lines.length}/${data.totalSentences} câu đầu.`;
@@ -2503,6 +2523,7 @@ window.handleSubtitleFileUpload = async function (event) {
 
   if (!isSubtitleFile(content)) {
     textarea.value = content;
+    refreshAutoLevelLabel();
     showToast(`📁 Đã nạp thành công file "${file.name}"! Bấm "Dịch Tiếng Trung" nếu cần dịch sang Chữ Hán.`);
     return;
   }
@@ -2554,6 +2575,7 @@ window.autoTranslateSubtitles = async function () {
       return;
     }
     textarea.value = lines.join('\n');
+    refreshAutoLevelLabel();
     const longNote = lines.length > PART_SIZE ? ` Khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
     showToast(failed
       ? `⚠️ Còn ${failed}/${total} đoạn chưa dịch được, bấm "Dịch Tiếng Trung" lần nữa nhé.`
@@ -2574,6 +2596,7 @@ window.fillSampleSubtitles = function () {
   textarea.value = `[00:10 - 00:17] 你好！很高兴认识你。 | Nǐ hǎo! Hěn gāoxìng rènshi nǐ. | Xin chào! Rất vui được làm quen với bạn.
 [00:18 - 00:26] 你喜欢听中文歌吗？ | Nǐ xǐhuan tīng zhōngwén gē ma? | Bạn có thích nghe nhạc tiếng Trung không?
 [00:27 - 00:35] 我非常喜欢，每天都在练习听力。 | Wǒ fēicháng xǐhuan, měitiān dōu zài liànxí tīnglì. | Mình rất thích, mỗi ngày đều luyện nghe.`;
+  refreshAutoLevelLabel();
   showToast("Đã chèn mẫu câu ví dụ! 📝");
 };
 
@@ -2582,6 +2605,7 @@ window.clearSubtitlesInput = function () {
   if (textarea) {
     textarea.value = '';
     textarea.focus();
+    refreshAutoLevelLabel();
   }
 };
 
@@ -3000,7 +3024,7 @@ function evaluateCurrentPronunciation() {
     const wrap = document.createElement('div');
     wrap.id = 'shadow-assessment-next-wrap';
     wrap.style.cssText = 'display: flex; justify-content: center; margin-top: 14px;';
-    wrap.innerHTML = `<button onclick="window.nextSentence()" style="background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; font-weight: 800; padding: 10px 24px; border-radius: 12px; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(16,185,129,0.35);"><i class="fa-solid fa-arrow-right"></i> Câu tiếp theo</button>`;
+    wrap.innerHTML = `<button onclick="window.nextSentence()" class="dict-shadow-next-btn" style="border: none; font-weight: 800; padding: 10px 24px; border-radius: 12px; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(16,185,129,0.35);"><i class="fa-solid fa-arrow-right"></i> Câu tiếp theo</button>`;
     card.appendChild(wrap);
   }
 
@@ -3570,7 +3594,7 @@ async function handleSaveCustomVideo(e) {
   e.preventDefault();
   const urlInput = document.getElementById('custom-video-url').value.trim();
   const titleInput = document.getElementById('custom-video-title').value.trim();
-  const levelInput = document.getElementById('custom-video-level').value;
+  const levelChoice = document.getElementById('custom-video-level').value;
   const catInput = document.getElementById('custom-video-cat').value;
   const rawSubtitles = document.getElementById('custom-video-subtitles').value.trim();
 
@@ -3721,6 +3745,9 @@ async function handleSaveCustomVideo(e) {
   }
   const calculatedDuration = durationSeconds > 0 ? formatSecondsToDuration(durationSeconds) : '02:00';
 
+  const level = levelChoice !== 'auto' ? levelChoice
+    : String(detectHskLevel(titleInput, ytId, sentences.map(s => s.hanzi).join('')) || 3);
+
   const email = getCurrentUserEmail();
   const stamp = Date.now();
   const wholeLesson = {
@@ -3728,8 +3755,8 @@ async function handleSaveCustomVideo(e) {
     title: titleInput || `Video Luyện Chép (${ytId})`,
     youtubeId: ytId,
     duration: calculatedDuration,
-    level: levelInput,
-    levelText: `HSK ${levelInput}`,
+    level: level,
+    levelText: `HSK ${level}`,
     category: catInput,
     thumbnail: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
     description: `Video cá nhân được thêm bởi ${currentUser?.name || email}.`,
@@ -3790,9 +3817,10 @@ async function handleSaveCustomVideo(e) {
   if (myPill) myPill.classList.add('active');
 
   filterLessons('my_videos', 'all');
+  const levelNote = levelChoice === 'auto' ? ` (tự động phân HSK ${level})` : '';
   showToast(newLessons.length > 1
-    ? `🎉 Video dài đã được chia thành ${newLessons.length} phần trong "Video Của Tôi"!`
-    : "🎉 Đã thêm video vào danh sách của bạn thành công!");
+    ? `🎉 Video dài đã được chia thành ${newLessons.length} phần trong "Video Của Tôi"${levelNote}!`
+    : `🎉 Đã thêm video vào danh sách của bạn thành công${levelNote}!`);
   setTimeout(() => {
     openLessonWorkspace(newLessons[0]);
   }, 350);
@@ -4012,7 +4040,11 @@ function setupEventListeners() {
   const customForm = document.getElementById('custom-video-form');
   if (customForm) {
     customForm.addEventListener('submit', handleSaveCustomVideo);
+    customForm.addEventListener('reset', () => setTimeout(refreshAutoLevelLabel));
   }
+  ['custom-video-url', 'custom-video-title', 'custom-video-subtitles'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', refreshAutoLevelLabel);
+  });
 
   // Passage Search Input
   const pSearch = document.getElementById('passage-search-input');
