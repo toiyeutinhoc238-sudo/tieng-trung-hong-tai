@@ -11,6 +11,7 @@ import YTDlpWrap from 'yt-dlp-wrap';
 import ytdl from '@distube/ytdl-core';
 import { YoutubeTranscript } from 'youtube-transcript';
 import { groupWordsIntoSentences } from './sentence_grouper.js';
+import { translateTranscript } from './translator.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -140,6 +141,7 @@ export async function fetchVideoMetadata(youtubeId) {
   let duration = 60;
   let author = 'YouTube Creator';
   let thumbnail = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+  let language = ''; // spoken language, when the uploader declared it
 
   // Strategy A: YouTube Data API v3 (if key is set)
   if (process.env.YOUTUBE_API_KEY) {
@@ -159,7 +161,8 @@ export async function fetchVideoMetadata(youtubeId) {
           if (snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url) {
             thumbnail = snippet.thumbnails.high?.url || snippet.thumbnails.medium?.url;
           }
-          return { youtubeId, title, duration, author, thumbnail };
+          language = snippet.defaultAudioLanguage || '';
+          return { youtubeId, title, duration, author, thumbnail, language };
         }
       }
     } catch (e) {
@@ -181,7 +184,7 @@ export async function fetchVideoMetadata(youtubeId) {
     console.warn('[YouTube oEmbed] Metadata fetch error:', e.message);
   }
 
-  return { youtubeId, title, duration, author, thumbnail };
+  return { youtubeId, title, duration, author, thumbnail, language };
 }
 
 function parseISO8601Duration(isoStr) {
@@ -212,39 +215,53 @@ export function stripTimestampArtifacts(text) {
   return t.trim();
 }
 
-export function cleanSpeechText(text) {
+// Sound descriptions that captions put in brackets, in the languages YouTube commonly writes them
+const SOUND_TAG = /[\[\(【（]\s*(?:Âm nhạc|Nhạc|tiếng nhạc|Vỗ tay|Tiếng cười|Tiếng ồn|Trống|Hát|Music|Applause|Laughter|Silence|Guitar|Piano|Singing|Cheering|BGM|Sound Effect|音乐|音樂|伴奏|掌声|掌聲|笑声|笑聲|吉他|钢琴|欢呼|音楽|拍手|笑い|음악|박수|웃음|Música|Aplausos|Risas|Risos|Musique|Applaudissements|Rires|Musik|Applaus|Gelächter|Musica|Applausi|Risate|Музыка|Аплодисменты|Смех|เพลง|ดนตรี|موسيقى|Musik latar|Tepuk tangan)\s*[\]\)】）]/giu;
+
+// Credit lines of song subtitles ("作词: …"); the colon keeps real sentences that start with the same word
+const CREDIT_LINE = /^(?:作詞|作词|作曲|編曲|编曲|填詞|填词|演唱|歌手|监制|監製|字幕|詞|词|曲|music by)\s*[:：]/i;
+
+// Phrases Whisper invents over music or silence
+const WHISPER_INVENTIONS = [
+  /thanks for watching/i, /please subscribe/i, /like and subscribe/i,
+  /ghiền mì gõ/i, /la la school/i, /để không bỏ lỡ (?:những )?video/i, /(?:đăng ký|subscribe)(?: cho)? kênh/i,
+  /字幕(?:由|by|[:：])/i, /明镜与点点栏目/, /请不吝点赞/, /点赞.{0,4}订阅/, /amara\.org/i,
+  /林宗盛|李宗盛/
+];
+
+/**
+ * Removes sound tags and credit lines. Pass `whisper` for Whisper output only: captions written by
+ * people or by YouTube contain what was really said, so no sentence of theirs is judged by its words.
+ */
+export function cleanSpeechText(text, { whisper = false } = {}) {
   if (!text) return '';
   let cleaned = stripTimestampArtifacts(text)
-    .replace(/[\[\(【（](?:Âm nhạc|Nhạc|tiếng nhạc|Music|music|Applause|Vỗ tay|Tiếng cười|Laughter|Tiếng ồn|Silence|Trống|Guitar|Piano|Hát|Singing|Cheering|音乐|伴奏|掌声|笑声|吉他|钢琴|欢呼|BGM|Sound Effect)[\]\)】）]/gi, '')
+    .replace(SOUND_TAG, '')
     .replace(/[♪♫♩♬★☆✦✧❤️👍🔥]+/g, '')
-    .replace(/\s{2,}/g, ' ')
+    // a caption wrapped over two lines: Chinese and Japanese join directly, other scripts with a space
+    .replace(/(?<=[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])\s*\n\s*(?=[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])/g, '')
+    .replace(/\s+/g, ' ')
     .trim();
 
   // If only punctuation or whitespace remains, drop it
   if (/^[\p{P}\s]*$/u.test(cleaned)) return '';
-
-  // Drop common metadata/credit spam and YouTube outro/subscribe hallucinations
-  const spamPatterns = [
-    /subscribe/i,
-    /đăng ký/i,
-    /ghiền mì gõ/i,
-    /la la school/i,
-    /like và share/i,
-    /để không bỏ lỡ/i,
-    /video hấp dẫn/i,
-    /cảm ơn các bạn/i,
-    /thanks for watching/i,
-    /please subscribe/i,
-    /^(?:曲|作词|作曲|编曲|填词|演唱|歌手|字幕|english|music by)\b/i,
-    /林宗盛|李宗盛/i,
-    /ürlich/i
-  ];
-
-  if (spamPatterns.some(p => p.test(cleaned))) {
-    return '';
-  }
+  if (CREDIT_LINE.test(cleaned)) return '';
+  if (whisper && WHISPER_INVENTIONS.some(p => p.test(cleaned))) return '';
 
   return cleaned;
+}
+
+/** Rough speaking time of a line in any script, used to spot cues that swallowed a silent gap. */
+export function estimateSpeechSeconds(text) {
+  const value = String(text || '');
+  const count = re => (value.match(re) || []).length;
+  // scripts written without spaces (and Korean) are counted per character, the rest per word
+  const words = value.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/gu, ' ')
+    .split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  return count(/\p{Script=Han}/gu) * 0.3
+    + count(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) * 0.2
+    + count(/\p{Script=Thai}/gu) * 0.1
+    + words * 0.6 + 1;
 }
 
 const INNERTUBE_API_URL = 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false';
@@ -275,46 +292,30 @@ function decodeXmlEntities(str) {
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(code));
 }
 
-function pickBestCaptionTrack(tracks, excludeUrls = []) {
+// Chinese subtitles written by a person come first (Simplified before others: a bare "zh" track is
+// sometimes pinyin-only), then subtitles in the language actually spoken, so that the translation
+// starts from the original words and not from another translation.
+export function pickBestCaptionTrack(tracks, excludeUrls = [], spokenLang = '') {
   if (!Array.isArray(tracks)) return null;
   tracks = tracks.filter(t => !excludeUrls.includes(t.baseUrl));
-  if (tracks.length === 0) return null;
 
-  const isZh = t => t.languageCode && t.languageCode.startsWith('zh');
-  // Explicit Simplified first: a bare "zh" track is sometimes pinyin-only
-  const isZhHans = t => t.languageCode && (t.languageCode === 'zh-Hans' || t.languageCode === 'zh-CN');
-  const isZhHant = t => t.languageCode && (t.languageCode === 'zh-Hant' || t.languageCode === 'zh-TW' || t.languageCode === 'zh-HK');
-  const isManual = t => t.kind !== 'asr';
+  const base = code => String(code || '').split('-')[0].toLowerCase();
+  const inLang = lang => t => base(t.languageCode) === lang;
+  const manual = tracks.filter(t => t.kind !== 'asr');
+  const auto = tracks.filter(t => t.kind === 'asr');
+  // auto captions are made from the audio itself; the declared language only decides between several
+  const heard = auto.find(inLang(base(spokenLang))) || auto[0];
+  const spoken = base(heard ? heard.languageCode : spokenLang);
 
-  // 1. Chinese Hans manual (Simplified Chinese human subtitles)
-  const zhHansManual = tracks.find(t => isZhHans(t) && isManual(t));
-  if (zhHansManual) return zhHansManual;
-
-  // 2. Any Chinese manual
-  const zhManual = tracks.find(t => isZh(t) && isManual(t));
-  if (zhManual) return zhManual;
-
-  // 2b. Bare "zh" manual
-  const zhBare = tracks.find(t => t.languageCode === 'zh' && isManual(t));
-  if (zhBare) return zhBare;
-
-  // 3. Chinese Hans ASR (Auto-generated Chinese)
-  const zhHansAsr = tracks.find(t => isZhHans(t));
-  if (zhHansAsr) return zhHansAsr;
-
-  // 4. Any Chinese ASR
-  const zhAsr = tracks.find(t => isZh(t));
-  if (zhAsr) return zhAsr;
-
-  // 5. Vietnamese track (if available)
-  const viTrack = tracks.find(t => t.languageCode && t.languageCode.startsWith('vi'));
-  if (viTrack) return viTrack;
-
-  // 6. English track
-  const enTrack = tracks.find(t => t.languageCode && t.languageCode.startsWith('en'));
-  if (enTrack) return enTrack;
-
-  return tracks[0];
+  return manual.find(t => t.languageCode === 'zh-Hans' || t.languageCode === 'zh-CN')
+    || manual.find(inLang('zh'))
+    || manual.find(inLang(spoken))
+    || auto.find(inLang(spoken))
+    || auto.find(inLang('zh'))
+    || manual.find(inLang('vi'))
+    || manual.find(inLang('en'))
+    || tracks[0]
+    || null;
 }
 
 /**
@@ -323,6 +324,8 @@ function pickBestCaptionTrack(tracks, excludeUrls = []) {
  */
 export function keepHanziLinesIfMixed(items) {
   if (!Array.isArray(items) || items.length === 0) return items;
+  // Japanese and Korean speech has lines without any Hanzi: nothing may be dropped there
+  if (items.some(t => /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(t.text || ''))) return items;
   const hasHan = t => /[一-鿿]/.test(t.text || '');
   const hanCount = items.filter(hasHan).length;
   if (hanCount === 0 || hanCount === items.length) return items;
@@ -342,7 +345,8 @@ export function mergeSubtitleFragments(sentences) {
   let cur = { ...sentences[0] };
 
   const isSentenceEnd = (text) => /[。！？\.\!\?]["'”’]?\s*$/.test(text);
-  const isChineseChar = (char) => /[\u4e00-\u9fa5]/.test(char);
+  // Chinese and Japanese are written without spaces between fragments
+  const isChineseChar = (char) => /[\u3040-\u30ff\u4e00-\u9fa5]/.test(char);
 
   for (let i = 1; i < sentences.length; i++) {
     const next = sentences[i];
@@ -396,7 +400,7 @@ export function mergeSubtitleFragments(sentences) {
  * Uses official mobile app signature (zero yt-dlp dependency, <0.5s response, 0% rate limit).
  * This is the exact mechanism used by eJOY, 4English, and Language Reactor.
  */
-async function fetchInnerTubeCaptions(youtubeId, excludeUrls = []) {
+async function fetchInnerTubeCaptions(youtubeId, excludeUrls = [], spokenLang = '') {
   try {
     console.log(`[InnerTube Captions] Fetching caption tracks for ${youtubeId}...`);
     const resp = await fetch(INNERTUBE_API_URL, {
@@ -433,7 +437,7 @@ async function fetchInnerTubeCaptions(youtubeId, excludeUrls = []) {
       return null;
     }
 
-    const chosenTrack = pickBestCaptionTrack(captionTracks, excludeUrls);
+    const chosenTrack = pickBestCaptionTrack(captionTracks, excludeUrls, spokenLang);
     if (!chosenTrack || !chosenTrack.baseUrl) {
       return null;
     }
@@ -523,8 +527,7 @@ async function fetchInnerTubeCaptions(youtubeId, excludeUrls = []) {
 
     // A line far longer than its text can be spoken has swallowed an instrumental/silent gap: shorten it
     for (const x of sentences) {
-      const han = (x.text.match(/[一-鿿]/g) || []).length;
-      const est = han > 0 ? han * 0.3 + 1 : x.text.split(/s+/).filter(Boolean).length * 0.6 + 1;
+      const est = estimateSpeechSeconds(x.text);
       const d0 = x.endTime - x.startTime;
       if (d0 > Math.max(est * 2, 6)) {
         x.endTime = parseFloat((x.startTime + est * 1.4).toFixed(3));
@@ -535,12 +538,13 @@ async function fetchInnerTubeCaptions(youtubeId, excludeUrls = []) {
     // A "Chinese" track with no Hanzi at all (e.g. pinyin-only): try another track instead
     if ((chosenTrack.languageCode || '').startsWith('zh') && !sentences.some(x => /[一-鿿]/.test(x.text)) && excludeUrls.length < 4) {
       console.log(`[InnerTube Captions] Track ${chosenTrack.languageCode} has no Hanzi (pinyin-only?), trying another track...`);
-      return await fetchInnerTubeCaptions(youtubeId, [...excludeUrls, chosenTrack.baseUrl]);
+      return await fetchInnerTubeCaptions(youtubeId, [...excludeUrls, chosenTrack.baseUrl], spokenLang);
     }
 
     // Deduplicate consecutive identical text
     const deduped = [];
-    for (const s of keepHanziLinesIfMixed(sentences)) {
+    const isChineseTrack = (chosenTrack.languageCode || '').startsWith('zh');
+    for (const s of isChineseTrack ? keepHanziLinesIfMixed(sentences) : sentences) {
       if (deduped.length > 0 && deduped[deduped.length - 1].text === s.text) {
         deduped[deduped.length - 1].endTime = s.endTime;
         deduped[deduped.length - 1].duration = parseFloat((s.endTime - deduped[deduped.length - 1].startTime).toFixed(3));
@@ -601,8 +605,8 @@ export async function fetchFromYoutubeTranscript(youtubeId) {
         }
 
         if (sentences.length > 0) {
-          const merged = mergeSubtitleFragments(keepHanziLinesIfMixed(sentences));
           const detectedLang = raw[0].lang || lang || 'auto';
+          const merged = mergeSubtitleFragments(/^(zh|auto)/.test(detectedLang) ? keepHanziLinesIfMixed(sentences) : sentences);
           console.log(`[YoutubeTranscript Engine] Extracted ${sentences.length} raw snippets -> Merged into ${merged.length} complete sentences (lang: ${detectedLang})!`);
           return {
             lang: detectedLang,
@@ -632,10 +636,10 @@ export async function fetchFromYoutubeTranscript(youtubeId) {
  * Secondary: Multi-lingual HTML scraper (Zero 429 on Datacenter / Render)
  * Fallback: yt-dlp subtitle extraction
  */
-export async function extractYouTubeSubtitles(youtubeId) {
+export async function extractYouTubeSubtitles(youtubeId, spokenLang = '') {
   // 1. Primary: Direct InnerTube Android API
   try {
-    const innerTubeRes = await fetchInnerTubeCaptions(youtubeId);
+    const innerTubeRes = await fetchInnerTubeCaptions(youtubeId, [], spokenLang);
     if (innerTubeRes && innerTubeRes.sentences && innerTubeRes.sentences.length > 0) {
       return innerTubeRes;
     }
@@ -830,7 +834,7 @@ export async function transcribeAudioWithAssemblyAI(audioPath) {
  * Used when the video has NO YouTube captions.
  * Guarantees zero phantom sentences / hallucinations on music or silence.
  */
-export async function transcribeAudioWithVAD(youtubeId, videoTitle = '') {
+export async function transcribeAudioWithVAD(youtubeId, spokenLang = '') {
   if (process.platform !== 'win32') {
     // Render/Linux environment: YouTube strictly blocks audio stream downloads on datacenter IPs (429 Rate Limit).
     // Throw immediately with friendly guidance instead of timing out into 502.
@@ -936,7 +940,8 @@ export async function transcribeAudioWithVAD(youtubeId, videoTitle = '') {
     console.log(`[VAD Audio Engine] Running Whisper Large v3 fallback...`);
     const audioBuffer = fs.readFileSync(audioPath);
     const audioFile = await toFile(audioBuffer, `audio_${youtubeId}.m4a`);
-    const isChinese = /[\u4e00-\u9fa5]/.test(videoTitle);
+    // Only a declared Chinese video is forced to Chinese: a title with Hanzi may well be Japanese speech
+    const isChinese = spokenLang.startsWith('zh');
     const transcription = await groq.audio.transcriptions.create({
       file: audioFile,
       model: 'whisper-large-v3',
@@ -956,7 +961,7 @@ export async function transcribeAudioWithVAD(youtubeId, videoTitle = '') {
       const seg = segments[idx];
       const noSpeechProb = seg.no_speech_prob !== undefined ? seg.no_speech_prob : 0;
       const compressionRatio = seg.compression_ratio !== undefined ? seg.compression_ratio : 1.0;
-      const textClean = cleanSpeechText(seg.text || '');
+      const textClean = cleanSpeechText(seg.text || '', { whisper: true });
 
       // VAD Filter:
       // 1. If no_speech_prob >= 0.88, it is pure silence or noise -> DISCARD!
@@ -1011,250 +1016,60 @@ const pickAvailable = (list) => { const ok = list.filter(m => !isCooling(m)); re
 // Skip a model that is cooling down while a later one in the list is still healthy
 const skipCooling = (list, idx) => isCooling(list[idx]) && list.slice(idx + 1).some(m => !isCooling(m));
 
-/**
- * Universal Multi-Model LLM JSON Caller (Groq Qwen 27B -> Groq GPT-OSS 20B -> Gemini 3.6 Flash)
- */
-async function callLLMJson(prompt) {
-  // 1) Gemini first (reliable JSON mode, handles 25-sentence chunks)
-  const geminiKey = getGeminiApiKey();
-  if (geminiKey) {
-    const dailyBlockedModels = new Set();
-    const enrichModels = ['gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
-    for (let mi = 0; mi < enrichModels.length; mi++) {
-      const modelName = enrichModels[mi];
-      if (dailyBlockedModels.has(modelName) || skipCooling(enrichModels, mi)) continue;
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 12000 }
-          }),
-          signal: AbortSignal.timeout(28000)
-        });
-        if (res.ok) {
-          const gData = await res.json();
-          const text = (gData.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-          if (text) return JSON.parse(text);
-        } else {
-          console.warn(`[LLM] Gemini ${modelName} HTTP ${res.status}`);
-          if (res.status === 429) {
-            const body429 = await res.text().catch(() => '');
-            if (/per day|PerDay/i.test(body429)) dailyBlockedModels.add(modelName);
-            else await new Promise(r => setTimeout(r, 5000));
-          } else if (res.status === 503) {
-            coolModel(modelName, 45000);
-            await new Promise(r => setTimeout(r, 1500));
-          }
-        }
-      } catch (eGem) {
-        console.warn(`[LLM] Gemini ${modelName} call warn:`, eGem.message);
-        coolModel(modelName, 60000);
-      }
-    }
-  }
-
-  // 2) Groq fallback
-  const groq = getGroqClient();
-  if (groq) {
-    for (const model of ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']) {
-      try {
-        const res = await groq.chat.completions.create({
-          model,
-          max_tokens: 6000,
-          messages: [
-            { role: 'system', content: 'You are a professional linguistic editor and translator. Output MUST be valid JSON only.' },
-            { role: 'user', content: prompt }
-          ],
-          temperature: 0.1,
-          response_format: { type: 'json_object' }
-        });
-        const content = res.choices[0]?.message?.content;
-        if (content) return JSON.parse(content);
-      } catch (eGroq) {
-        console.warn(`[LLM] Groq ${model} warning:`, eGroq.message);
-      }
-    }
-  }
-
-  throw new Error('All LLM endpoints are unavailable for translation.');
-}
-
 // The page splits a long video into parts, so this only bounds the AI quota one video can use
 export const MAX_SENTENCES = 600;
-const CHUNK_SIZE = 40;
-const CHUNK_CONCURRENCY = 3;
 
 /**
- * Enrich raw transcribed sentences with Standard Pinyin and Context-Aware Vietnamese Translation.
- * Sentences the AI did not translate (including chunks not started before `deadline`) come back
- * with needsTranslation: true, and the page translates them in further small requests.
+ * Translates the transcribed sentences (any language) into Simplified Chinese and Vietnamese, adds
+ * pinyin and keeps the original words. Sentences left untranslated come back with needsTranslation:
+ * true, and the page translates them in further small requests. Past `deadline` only the first few
+ * parts of a long video are still started.
  */
-export async function enrichWithPinyinAndContextTranslation(rawItems, videoTitle = '', duration = 60, deadline = Infinity) {
+export async function enrichWithPinyinAndContextTranslation(rawItems, videoTitle = '', deadline = Infinity, { machine = false } = {}) {
   if (!rawItems || rawItems.length === 0) {
-    return { sentences: [], aiHskLevel: null, aiCategory: null };
+    return { sentences: [], aiHskLevel: null, aiCategory: null, language: '' };
   }
 
-  const targetItems = rawItems.slice(0, MAX_SENTENCES);
-  console.log(`[AI Enrichment] Translating and enriching ${targetItems.length}/${rawItems.length} sentences for "${videoTitle}"...`);
-  let aiHskLevel = null;
-  let aiCategory = null;
+  const items = rawItems.slice(0, MAX_SENTENCES);
+  const originals = items.map(s => stripTimestampArtifacts(String(s.text || s.hanzi || '').trim()));
+  console.log(`[AI Enrichment] Translating ${items.length}/${rawItems.length} sentences for "${videoTitle}"...`);
+  // the proxy in front of the site cuts a request off at about 100s
+  const translated = await translateTranscript(originals, { title: videoTitle, machine, deadline, hardDeadline: deadline + 35000 });
 
-  // Split into chunks
-  const chunks = [];
-  for (let i = 0; i < targetItems.length; i += CHUNK_SIZE) {
-    chunks.push({
-      startIdx: i,
-      chunk: targetItems.slice(i, i + CHUNK_SIZE)
-    });
-  }
+  const sentences = items.map((orig, i) => {
+    const line = translated.lines[i];
+    const zh = stripTimestampArtifacts(line.zh);
+    const vietnamese = stripTimestampArtifacts(line.vi);
+    const needsTranslation = !zh || !vietnamese;
+    const hanzi = needsTranslation ? originals[i] : zh;
 
-  // Original text with Pinyin only
-  const untranslated = ({ startIdx, chunk }) => chunk.map((orig, cIdx) => {
-    const hanzi = (orig.text || orig.hanzi || '').trim();
+    const cleanHanzi = hanzi.replace(/[^\u4e00-\u9fa5]/g, '');
     let py = '';
-    try { py = pinyin(hanzi, { toneType: 'symbol' }); } catch (e) { }
+    if (cleanHanzi) {
+      try { py = pinyin(hanzi, { toneType: 'symbol', nonZh: 'consecutive' }); } catch (e) { }
+    }
+
     return {
-      id: startIdx + cIdx + 1,
+      id: i + 1,
       startTime: orig.startTime,
       endTime: orig.endTime,
       duration: orig.duration || parseFloat((orig.endTime - orig.startTime).toFixed(3)),
-      hanzi: hanzi,
+      hanzi,
       pinyin: py,
-      meaning: hanzi,
-      keywords: [hanzi.slice(0, Math.min(2, hanzi.length))],
-      needsTranslation: true
+      meaning: needsTranslation ? 'Câu luyện tập' : vietnamese,
+      original: originals[i],
+      isTranslated: !needsTranslation && !line.chinese && zh !== originals[i],
+      keywords: [cleanHanzi.slice(0, 2) || hanzi.split(/\s+/)[0] || '你'],
+      ...(needsTranslation ? { needsTranslation } : {})
     };
   });
 
-  const enrichChunk = async ({ startIdx, chunk }) => {
-      const chunkInput = chunk.map((s, idx) => ({
-        id: s.id || (startIdx + idx + 1),
-        startTime: s.startTime,
-        endTime: s.endTime,
-        text: s.text || s.hanzi || ''
-      }));
-
-      try {
-        const prompt = `Bạn là Chuyên Gia Ngôn Ngữ Học & Biên Dịch Phim Ảnh, Giáo Dục Cao Cấp (như hệ thống của eJOY, 4English, Language Reactor).
-Dưới đây là danh sách các câu trích xuất từ âm thanh thực tế trong video: "${videoTitle}" (Độ dài: ${duration}s):
-
-${JSON.stringify(chunkInput, null, 2)}
-
-NHIỆM VỤ BIÊN TẬP VÀ DỊCH NGHĨA CHUẨN XÁC:
-1. "hanzi": LUÔN là Chữ Hán Giản Thể (Simplified Chinese) tự nhiên, đúng văn phong người bản xứ để người học luyện nói theo (shadowing):
-   - Nếu câu gốc đã là tiếng Trung: giữ nguyên khớp 100% với lời nói (chuyển phồn thể sang giản thể nếu cần).
-   - Nếu câu gốc là tiếng Việt, tiếng Anh hoặc ngôn ngữ khác: DỊCH sang tiếng Trung giản thể, ngắn gọn, tự nhiên, sát nghĩa và đúng ngữ cảnh của cả đoạn (không dịch từng từ máy móc). Với lời bài hát thì dịch thoát ý nhưng giữ sát nghĩa.
-2. "original": văn bản gốc của câu đó, chép lại nguyên văn (không sửa).
-3. "isChinese": true nếu câu gốc vốn là tiếng Trung, ngược lại false.
-4. "vietnamese": nghĩa Tiếng Việt chuẩn xác, mượt mà, đúng ngữ cảnh (nếu câu gốc đã là tiếng Việt thì giữ nguyên lời gốc đúng chính tả).
-5. TUYỆT ĐỐI KHÔNG tự bịa thêm câu mới. GIỮ NGUYÊN đúng số lượng và "id" của từng câu.
-6. "hskLevel": Đánh giá cấp độ HSK của phần "hanzi" ("1", "2", "3", "4", "5", "6").
-7. "category": Phân loại chính xác 1 trong: "Giao Tiếp", "Âm Nhạc", "Phim Ảnh", "Ẩm Thực", "Du Lịch", "Đời Sống", "Tin Tức", "Hoạt Hình".
-
-BẮT BUỘC TRẢ VỀ ĐÚNG JSON THEO ĐỊNH DẠNG:
-{
-  "hskLevel": "2",
-  "category": "Giao Tiếp",
-  "sentences": [
-    {
-      "id": 1,
-      "hanzi": "...",
-      "original": "...",
-      "isChinese": false,
-      "vietnamese": "..."
-    }
-  ]
-}`;
-
-        const parsed = await callLLMJson(prompt);
-        if (parsed.hskLevel && !aiHskLevel) {
-          const cleanLvl = String(parsed.hskLevel).replace(/\D/g, '');
-          if (['1', '2', '3', '4', '5', '6'].includes(cleanLvl)) {
-            aiHskLevel = cleanLvl;
-          }
-        }
-        if (parsed.category && !aiCategory) {
-          aiCategory = parsed.category;
-        }
-
-        const parsedSentences = parsed.sentences || [];
-        const resultItems = [];
-
-        for (let cIdx = 0; cIdx < chunk.length; cIdx++) {
-          const orig = chunk[cIdx];
-          const match = parsedSentences.find(p => p.id === orig.id) || parsedSentences[cIdx] || {};
-
-          let hanzi = stripTimestampArtifacts((match.hanzi || orig.text || orig.hanzi || '').trim());
-          const originalText = stripTimestampArtifacts(String(match.original || orig.text || orig.hanzi || '').trim());
-          const isTranslated = match.isChinese === false && !!match.hanzi && hanzi !== originalText;
-          let vietnamese = stripTimestampArtifacts((match.vietnamese || '').trim());
-          const needsTranslation = !vietnamese;
-
-          if (!vietnamese && hanzi) {
-            vietnamese = 'Câu luyện tập';
-          }
-
-          const cleanHanzi = hanzi.replace(/[^\u4e00-\u9fa5]/g, '');
-          let py = '';
-          if (cleanHanzi.length > 0) {
-            try {
-              py = pinyin(hanzi, { toneType: 'symbol' });
-            } catch (e) { }
-          }
-
-          const keywords = [];
-          if (cleanHanzi.length >= 2) {
-            keywords.push(cleanHanzi.slice(0, Math.min(2, cleanHanzi.length)));
-          } else if (cleanHanzi.length === 1) {
-            keywords.push(cleanHanzi);
-          } else if (hanzi) {
-            const words = hanzi.split(/\s+/).filter(Boolean);
-            if (words.length > 0) keywords.push(words[0]);
-          }
-
-          resultItems.push({
-            id: startIdx + cIdx + 1,
-            startTime: orig.startTime,
-            endTime: orig.endTime,
-            duration: orig.duration || parseFloat((orig.endTime - orig.startTime).toFixed(3)),
-            hanzi: hanzi,
-            pinyin: py,
-            meaning: vietnamese,
-            original: originalText,
-            isTranslated,
-            keywords: keywords.length > 0 ? keywords : [cleanHanzi.slice(0, 1) || '你'],
-            ...(needsTranslation ? { needsTranslation } : {})
-          });
-        }
-        return resultItems;
-      } catch (err) {
-        console.warn(`[AI Enrichment] Chunk error, applying fallback Pinyin & translation:`, err.message);
-        return untranslated({ startIdx, chunk });
-      }
-  };
-
-  // A few chunks at a time, so a long video does not run into the AI rate limit all at once
-  const processedChunks = new Array(chunks.length);
-  let nextChunk = 0;
-  const worker = async () => {
-    while (nextChunk < chunks.length) {
-      const i = nextChunk++;
-      const tooLate = i >= CHUNK_CONCURRENCY && Date.now() > deadline;
-      processedChunks[i] = tooLate ? untranslated(chunks[i]) : await enrichChunk(chunks[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(CHUNK_CONCURRENCY, chunks.length) }, worker));
-
-  const enrichedList = processedChunks.flat();
-  // Ensure contiguous IDs
-  enrichedList.forEach((s, idx) => { s.id = idx + 1; });
-
   return {
-    sentences: enrichedList,
-    aiHskLevel: aiHskLevel,
-    aiCategory: aiCategory
+    sentences,
+    aiHskLevel: ['1', '2', '3', '4', '5', '6'].includes(translated.hskLevel) ? translated.hskLevel : null,
+    aiCategory: translated.category || null,
+    language: translated.language,
+    fallback: translated.fallback
   };
 }
 
@@ -1348,12 +1163,12 @@ export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
     'Output ONLY a JSON array of objects {"start": seconds(number), "end": seconds(number), "text": string}. ' +
     'Do not invent text that is not spoken. If there is no speech, output [].';
 
-  // Main model first (retry on rate limit); gemini-2.5-flash is a verified fallback with its own quota.
+  // Each model has its own daily free quota, so the next one still works when one is used up.
   // Smaller "lite" models are NOT used: they invent timestamps for audio.
   // Total time budget: a slow/overloaded Gemini must not keep the user waiting for minutes
   const deadline = Date.now() + 85000;
   const perRequestMs = Math.min(90000, Math.max(35000, 20000 + (durationSec || 300) * 100));
-  const audioModels = ['gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-2.5-flash'];
+  const audioModels = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash'];
   for (let ai = 0; ai < audioModels.length; ai++) {
     const model = audioModels[ai];
     if (dailyBlocked.has(model) || skipCooling(audioModels, ai)) continue;
@@ -1369,7 +1184,11 @@ export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
             { file_data: { file_uri: `https://www.youtube.com/watch?v=${youtubeId}` } },
             { text: prompt }
           ] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 16000 }
+          generationConfig: {
+            responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 32000,
+            // writing down speech needs no long reasoning
+            ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: 'low' } } : {})
+          }
         }),
         signal: AbortSignal.timeout(Math.min(perRequestMs, remaining))
       });
@@ -1417,10 +1236,7 @@ export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
       for (let i = 0; i < sentences.length; i++) {
         const cur = sentences[i];
         // Estimated natural length of the line from its word/character count
-        const hanChars = (cur.text.match(/[一-鿿]/g) || []).length;
-        const est = hanChars > 0
-          ? hanChars * 0.3 + 1
-          : cur.text.split(/\s+/).filter(Boolean).length * 0.6 + 1;
+        const est = estimateSpeechSeconds(cur.text);
         const modelDur = cur.endTime - cur.startTime;
         let dur = modelDur;
         if (modelDur > est * 2) dur = est * 1.3;      // model swallowed an instrumental gap
@@ -1463,8 +1279,10 @@ export async function processYouTubeVideo(urlOrId) {
     }
   }
   const result = await processYouTubeVideoUncached(urlOrId);
-  // Only cache good, AI-quality results (not the degraded auto-caption fallback of a non-Chinese video)
-  if (id && result && result.success && !String(result.tierUsed || '').includes('Official Subtitles (vi)')) {
+  // Only cache good, AI-quality results (not the degraded auto-caption fallback of a non-Chinese video,
+  // and not a result the AI was out of quota for: a later try may get the better models)
+  const mostlyUntranslated = result?.sentences && result.sentences.filter(s => s.needsTranslation).length * 2 > result.sentences.length;
+  if (id && result && result.success && !mostlyUntranslated && !result.fallbackTranslation && !String(result.tierUsed || '').includes('Official Subtitles (vi)')) {
     if (lessonCache.size >= 60) lessonCache.delete(lessonCache.keys().next().value);
     lessonCache.set(id, { t: Date.now(), result });
   }
@@ -1493,7 +1311,7 @@ async function processYouTubeVideoUncached(urlOrId) {
 
   // Step 2: Tier 1 - Official / ASR Subtitles from YouTube (Zero latency, zero hallucination)
   try {
-    transcriptionResult = await extractYouTubeSubtitles(youtubeId);
+    transcriptionResult = await extractYouTubeSubtitles(youtubeId, meta.language);
   } catch (eSub) {
     console.warn(`[Video Transcriber] Subtitle step warning:`, eSub.message);
   }
@@ -1529,7 +1347,7 @@ async function processYouTubeVideoUncached(urlOrId) {
   if (!transcriptionResult || !transcriptionResult.sentences || transcriptionResult.sentences.length === 0) {
     console.log(`[Video Transcriber] No YouTube subtitles found. Activating Tier 2 Audio VAD Speech Recognition...`);
     try {
-      transcriptionResult = await transcribeAudioWithVAD(youtubeId, meta.title);
+      transcriptionResult = await transcribeAudioWithVAD(youtubeId, meta.language);
     } catch (eAudio) {
       console.error(`[Video Transcriber] Audio transcription error:`, eAudio.message);
       if (lastGeminiAudioIssue === 'quota') {
@@ -1562,8 +1380,11 @@ async function processYouTubeVideoUncached(urlOrId) {
   }
 
   // Step 5: AI Context Enrichment & Pinyin
-  // No new AI chunk after 55s: the proxy in front of the site cuts requests off at about 100s
-  const { sentences: enrichedSentences, aiHskLevel, aiCategory } = await enrichWithPinyinAndContextTranslation(rawSentences, meta.title, meta.duration, startedAt + 55000);
+  // Few new AI requests after 55s: the proxy in front of the site cuts requests off at about 100s
+  const { sentences: enrichedSentences, aiHskLevel, aiCategory, language, fallback } = await enrichWithPinyinAndContextTranslation(rawSentences, meta.title, startedAt + 55000,
+    // only captions written by people are taken as exact
+    { machine: transcriptionResult.isAsr !== false });
+  const isForeign = enrichedSentences.filter(x => x.isTranslated).length > enrichedSentences.length / 2;
 
   // Auto-detect HSK Level & Category with multi-tier intelligence (Title -> AI -> Lexical HSK Database)
   const classification = classifyHskAndCategory(meta.title, enrichedSentences, aiHskLevel, aiCategory);
@@ -1580,7 +1401,10 @@ async function processYouTubeVideoUncached(urlOrId) {
     levelText: classification.levelText,
     category: classification.category,
     hskDetectionSource: classification.detectionSource,
-    description: `Bài luyện nghe chép chính tả & shadowing (${classification.levelText} • ${classification.category}) từ video "${meta.title}".` + (enrichedSentences.filter(x => x.isTranslated).length > enrichedSentences.length / 2 ? ' Video gốc không phải tiếng Trung: phần chữ Hán là bản dịch AI (tham khảo, không phải phụ đề gốc).' : ''),
+    description: `Bài luyện nghe chép chính tả & shadowing (${classification.levelText} • ${classification.category}) từ video "${meta.title}".` + (isForeign ? ' Video gốc không phải tiếng Trung: phần chữ Hán là bản dịch AI (tham khảo, không phải phụ đề gốc).' : ''),
+    language,
+    isForeign,
+    fallbackTranslation: fallback,
     tierUsed: transcriptionResult.source,
     sentencesCount: enrichedSentences.length,
     totalSentences: rawSentences.length,

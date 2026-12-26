@@ -190,6 +190,22 @@ function getSentenceDisplayInfo(sent) {
   };
 }
 
+// Videos in another language keep the words actually spoken; the hanzi is then a translation
+function spokenOriginal(sent) {
+  const original = String(sent?.original || '').trim();
+  return original && original !== sent.hanzi ? original : '';
+}
+
+function showOriginalWords(boxId, sent, hidden = false) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  const original = spokenOriginal(sent);
+  // in a Vietnamese video the original is the meaning line itself
+  const show = !!original && original !== sent.meaning && !hidden;
+  box.style.display = show ? '' : 'none';
+  box.querySelector('.original-text').textContent = show ? original : '';
+}
+
 // Toast notification
 function showToast(msg, isError = false) {
   let toast = document.getElementById('dict-toast');
@@ -929,6 +945,8 @@ function renderShadowingPanel(sent) {
     meaningEl.textContent = shadowHideMeaning ? '[ Đã ẩn nghĩa tiếng Việt ]' : info.cleanMeaning;
     meaningEl.style.opacity = shadowHideMeaning ? '0.4' : '1';
   }
+  // the original words give the meaning away, so they are hidden together with it
+  showOriginalWords('shadow-original-display', sent, shadowHideMeaning);
 
   // Reset Assessment Card khi chuyển sang câu mới
   const assessmentCard = document.getElementById('shadow-assessment-card');
@@ -1265,6 +1283,9 @@ function renderDictationPanel(sent) {
   const solutionBox = document.getElementById('dictation-solution-box');
   if (solutionBox) solutionBox.style.display = 'none';
 
+  const foreignNote = document.getElementById('dictation-foreign-note');
+  if (foreignNote) foreignNote.style.display = spokenOriginal(sent) ? '' : 'none';
+
   // Reset "HIỆN GỢI Ý MẪU" button to default state
   const hintBtn = document.getElementById('btn-dictation-toggle-hint') || document.querySelector('.btn-orange-hint');
   if (hintBtn) {
@@ -1594,6 +1615,7 @@ function showDictationHint() {
       solutionHanzi.innerHTML = prefixHtml + renderClickableHanziSpans(info.cleanHanzi);
       if (solutionPinyin) solutionPinyin.textContent = info.cleanPinyin;
       if (solutionMeaning) solutionMeaning.textContent = info.cleanMeaning;
+      showOriginalWords('dictation-sol-original', sent);
       solutionEl.style.display = 'block';
     }
 
@@ -1630,6 +1652,7 @@ function onDictationCompletedSuccess(sent) {
     solutionHanzi.innerHTML = prefixHtml + renderClickableHanziSpans(info.cleanHanzi);
     if (solutionPinyin) solutionPinyin.textContent = info.cleanPinyin;
     if (solutionMeaning) solutionMeaning.textContent = info.cleanMeaning;
+    showOriginalWords('dictation-sol-original', sent);
     solutionEl.style.display = 'block';
   }
 
@@ -2408,7 +2431,7 @@ window.autoGenerateAllWithAI = async function () {
   const steps = [
     { delay: 0, msg: '🔍 Đang phân tích video & kết nối AI...' },
     { delay: 2500, msg: '🎙️ Whisper đang trích xuất giọng nói & căn mốc âm thanh...' },
-    { delay: 6000, msg: '🌐 AI đang chuẩn hóa Chữ Hán, sinh Pinyin & dịch Tiếng Việt chuẩn xác 100%...' }
+    { delay: 6000, msg: '🌐 AI đang dịch sang Chữ Hán, Pinyin & Tiếng Việt rồi rà soát lại...' }
   ];
   const toastTimers = steps.map(s => setTimeout(() => showToast(s.msg), s.delay));
 
@@ -2456,21 +2479,27 @@ window.autoGenerateAllWithAI = async function () {
         if (catSelect) catSelect.value = data.category;
       }
 
-      // One sentence is one line, and "|" separates the fields
+      // One sentence is one line, and "|" separates the fields: chữ Hán | pinyin | tiếng Việt | câu gốc
+      // (the last one only when the video's words were not Chinese)
       const field = v => String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/\|/g, '/').trim();
-      const lines = data.sentences.map(s => timedLine(s.startTime, s.endTime, s.needsTranslation
-        ? field(s.hanzi)
-        : [s.hanzi, s.pinyin, s.meaning].map(field).filter(Boolean).join(' | ')));
+      const lines = data.sentences.map(s => {
+        const parts = s.needsTranslation ? [s.hanzi] : [s.hanzi, s.pinyin, s.meaning];
+        if (!s.needsTranslation && s.isTranslated) parts.push(s.original);
+        return timedLine(s.startTime, s.endTime, parts.map(field).join(' | '));
+      });
 
       // Long videos: the server leaves the last sentences to be translated in further small requests
       const pending = data.sentences.flatMap((s, i) => (s.needsTranslation ? [i] : []));
       let failedChunks = 0;
+      let usedBackupAI = !!data.fallbackTranslation;
       if (pending.length) {
-        const { lines: done, failed } = await translateLines(pending.map(i => lines[i]), {
+        const { lines: done, failed, fallback } = await translateLines(pending.map(i => lines[i]), {
+          title: titleInput?.value,
           onProgress: (i, n) => { if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch phần còn lại ${i}/${n}...`; }
         });
         done.forEach((line, k) => { lines[pending[k]] = line; });
         failedChunks = failed;
+        usedBackupAI ||= fallback;
       }
 
       const textarea = document.getElementById('custom-video-subtitles');
@@ -2482,6 +2511,8 @@ window.autoGenerateAllWithAI = async function () {
       let longNote = lines.length > PART_SIZE ? ` Video dài: khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
       if (data.totalSentences > lines.length) longNote += ` Video quá dài nên chỉ lấy ${lines.length}/${data.totalSentences} câu đầu.`;
       if (failedChunks) longNote += ' Còn vài câu chưa dịch được, bấm "Dịch Tiếng Trung" để dịch nốt.';
+      if (data.isForeign) longNote += ` Video nói ${data.language || 'tiếng nước ngoài'}: chữ Hán là bản dịch AI, câu gốc được giữ để đối chiếu.`;
+      if (usedBackupAI) longNote += ' ⚠️ AI dịch chính đã hết lượt, bản này do AI dự phòng dịch nên hãy xem lại kỹ.';
       showToast(`🎉 Xuất sắc! AI đã phân loại [${levelLabel}${catLabel}] và trích xuất thành công ${lines.length} câu thoại chuẩn xác!${longNote}`);
 
     } else {
@@ -2565,7 +2596,8 @@ window.autoTranslateSubtitles = async function () {
   showToast(`🌐 Đang dịch ${source.length} câu sang Chữ Hán Giản Thể, Pinyin & Tiếng Việt...`);
 
   try {
-    const { lines, failed, total } = await translateLines(source, {
+    const { lines, failed, total, fallback } = await translateLines(source, {
+      title: document.getElementById('custom-video-title')?.value,
       onProgress: (i, n) => { if (btn && n > 1) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch ${i}/${n}...`; }
     });
     if (textarea.value !== original) return; // cleared or replaced while translating
@@ -2576,7 +2608,8 @@ window.autoTranslateSubtitles = async function () {
     }
     textarea.value = lines.join('\n');
     refreshAutoLevelLabel();
-    const longNote = lines.length > PART_SIZE ? ` Khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
+    let longNote = lines.length > PART_SIZE ? ` Khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
+    if (fallback) longNote += ' ⚠️ AI dịch chính đã hết lượt, bản này do AI dự phòng dịch nên hãy xem lại kỹ.';
     showToast(failed
       ? `⚠️ Còn ${failed}/${total} đoạn chưa dịch được, bấm "Dịch Tiếng Trung" lần nữa nhé.`
       : `✨ Đã dịch xong ${lines.length} câu sang Chữ Hán, Pinyin & Tiếng Việt!${longNote}`, failed > 0);
@@ -3682,6 +3715,7 @@ async function handleSaveCustomVideo(e) {
       let hanzi = (parts[0] || '').replace(/^\[[\d:.\s-]+\]\s*/, '').trim();
       let pinyin = parts[1] || '';
       let meaning = parts[2] || (parts.length === 2 && !/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(parts[1]) ? parts[1] : 'Câu luyện chép tiếng Trung');
+      const original = parts[3] || ''; // the words spoken in a video that is not in Chinese
 
       if (!pinyin && hanzi) {
         try {
@@ -3715,6 +3749,7 @@ async function handleSaveCustomVideo(e) {
         hanzi: hanzi || `Câu ${idx + 1}`,
         pinyin: pinyin,
         meaning: meaning,
+        ...(original ? { original } : {}),
         keywords: keywords.length > 0 ? keywords : [hanzi.slice(0, 1)],
         blankIndices: [0]
       });

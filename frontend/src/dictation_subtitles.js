@@ -109,23 +109,27 @@ export function splitIntoParts(items, size = PART_SIZE) {
 }
 
 // Translates in small requests, so a long file neither times out nor overflows the AI's answer.
-// A chunk that fails keeps its original lines.
-export async function translateLines(lines, { onProgress, fetchImpl = (...args) => fetch(...args) } = {}) {
+// Each request carries the video title and the lines just before, so the AI keeps the thread.
+// A chunk that fails keeps its original lines. `fallback` is true if a weaker backup AI was used.
+export async function translateLines(lines, { onProgress, title = '', fetchImpl = (...args) => fetch(...args) } = {}) {
   const total = Math.ceil(lines.length / TRANSLATE_CHUNK);
   const out = [];
   let failed = 0;
+  let fallback = false;
   for (let i = 0; i < total; i++) {
     const chunk = lines.slice(i * TRANSLATE_CHUNK, (i + 1) * TRANSLATE_CHUNK);
+    const context = lines.slice(Math.max(0, i * TRANSLATE_CHUNK - 3), i * TRANSLATE_CHUNK).map(l => l.replace(/^\[[^\]]*\]\s*/, ''));
     onProgress?.(i + 1, total);
     try {
       const res = await fetchImpl('/api/dictation/auto-translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: chunk.join('\n') })
+        body: JSON.stringify({ text: chunk.join('\n'), title, context })
       });
       const data = res.ok ? await res.json() : null;
       const translated = data?.success ? String(data.processedText).split('\n') : [];
       if (translated.length !== chunk.length) throw new Error(`HTTP ${res.status}, ${translated.length}/${chunk.length} lines`);
+      fallback ||= !!data.fallback;
       out.push(...translated);
     } catch (err) {
       console.warn('[Dictation] Translation chunk failed:', err);
@@ -133,5 +137,5 @@ export async function translateLines(lines, { onProgress, fetchImpl = (...args) 
       out.push(...chunk);
     }
   }
-  return { lines: out, failed, total };
+  return { lines: out, failed, total, fallback };
 }

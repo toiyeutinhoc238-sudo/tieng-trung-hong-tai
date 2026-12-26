@@ -38,6 +38,7 @@ import { YoutubeTranscript } from 'youtube-transcript';
 import os from 'os';
 import * as XLSX from 'xlsx';
 import { processYouTubeVideo } from './services/youtube_transcriber.js';
+import { translateSubtitleLines } from './services/translator.js';
 import { upsertDictationLesson } from './services/dictation_store.js';
 import { registerArenaRoutes } from './services/arena.js';
 import { createMongoGuard } from './services/mongo_guard.js';
@@ -7507,7 +7508,8 @@ async function translateText(text, sourceLang = 'auto', targetLang = 'zh-CN') {
 
   // 2. MyMemory Translation API fallback (Works 100% on Cloud IPs)
   try {
-    const pair = `${sourceLang === 'auto' ? 'zh' : sourceLang}|${targetLang}`;
+    const from = sourceLang !== 'auto' ? sourceLang : (/\p{Script=Han}/u.test(trimmed) && !/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(trimmed) ? 'zh' : 'autodetect');
+    const pair = `${from}|${targetLang}`;
     const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${pair}`;
     const mmRes = await fetch(mmUrl, { signal: AbortSignal.timeout(2500) });
     if (mmRes.ok) {
@@ -7533,123 +7535,18 @@ app.post('/api/dictation/pinyin-helper', (req, res) => {
   }
 });
 
-// POST /api/dictation/auto-translate — Dịch & Chuẩn hóa chính tả Tiếng Việt + Tiếng Trung + Pinyin
+// POST /api/dictation/auto-translate — Dịch phụ đề (bất kỳ ngôn ngữ nào) sang Chữ Hán + Pinyin + Tiếng Việt
 app.post('/api/dictation/auto-translate', async (req, res) => {
   try {
-    const { text } = req.body || {};
+    const { text, title, context } = req.body || {};
     if (!text || !text.trim()) {
       return res.json({ success: false, processedText: '' });
     }
 
-    const lines = text.split('\n');
-    const inputItems = [];
-
-    for (let i = 0; i < lines.length; i++) {
-      const trimmed = lines[i].trim();
-      if (!trimmed) continue;
-
-      let timePrefix = '';
-      let contentText = trimmed;
-      const timeMatch = trimmed.match(/^(\[\s*[\d:.]+\s*(?:-|–|to)\s*[\d:.]+\s*\]|\d+:\d+(?:\.\d+)?)\s*(.*)$/i) || trimmed.match(/^(\[[0-9:\s.-]+\]|[0-9:]+)\s*(.*)$/);
-      if (timeMatch) {
-        timePrefix = timeMatch[1].trim() + ' ';
-        contentText = timeMatch[2];
-      }
-
-      inputItems.push({
-        index: i,
-        timePrefix,
-        rawText: contentText
-      });
-    }
-
-    if (inputItems.length === 0) {
-      return res.json({ success: true, processedText: text });
-    }
-
-    // Call Multi-Model LLM with automatic fallback
-    try {
-      const prompt = `Bạn là Chuyên Gia Ngôn Ngữ Học Tiếng Trung & Dịch Thuật Sư Phạm Cao Cấp.
-Nhiệm vụ: Dưới đây là danh sách các câu phụ đề gốc được trích xuất từ âm thanh video (có thể bằng Tiếng Trung, Tiếng Việt, hoặc ngôn ngữ khác).
-Hãy chuẩn hóa và dịch toàn bộ danh sách sang Chữ Hán Giản Thể và Tiếng Việt chuẩn mực sư phạm:
-
-YÊU CẦU:
-1. "hanzi" (BẮT BUỘC CHỮ HÁN GIẢN THỂ CHUẨN XÁC 100%):
-   - Nếu câu gốc là Tiếng Trung: Chuẩn hóa Chữ Hán Giản Thể đúng ngữ pháp, giữ nguyên câu đúng nghĩa.
-   - Nếu câu gốc là Tiếng Việt/ngôn ngữ khác: Dịch sang Chữ Hán Giản Thể tự nhiên, chuẩn xác 100% theo đúng nghĩa câu gốc.
-2. "vietnamese" (DỊCH TIẾNG VIỆT CHUẨN CHÍNH TẢ & LỊCH SỰ):
-   - Nếu câu gốc là Tiếng Việt: Giữ nguyên câu tiếng Việt và sửa lại mọi lỗi chính tả.
-   - Nếu câu gốc là Tiếng Trung: Dịch sang Tiếng Việt chuẩn xác, mượt mà, đúng ngữ cảnh học tập (Tôi / Bạn / Anh / Chị).
-3. GIỮ NGUYÊN "index" tương ứng của từng câu trong danh sách.
-
-Danh sách câu gốc:
-${JSON.stringify(inputItems.map(item => ({ index: item.index, text: item.rawText })), null, 2)}
-
-BẮT BUỘC TRẢ VỀ ĐÚNG JSON:
-{
-  "results": [
-    {
-      "index": 0,
-      "hanzi": "...",
-      "vietnamese": "..."
-    }
-  ]
-}`;
-
-      const parsed = await callLLMJson(prompt);
-      if (Array.isArray(parsed.results) && parsed.results.length > 0) {
-        // One input line must stay one output line, and "|" separates the fields
-        const field = v => String(v || '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/\|/g, '/').trim();
-        const processed = inputItems.map(item => {
-          const r = parsed.results.find(res => res.index === item.index) || {};
-          let hanzi = field(r.hanzi || String(item.rawText || '').split('|')[0]);
-          let vi = field(r.vietnamese);
-
-          let py = '';
-          try { py = pinyin(hanzi, { toneType: 'symbol' }); } catch (e) { }
-
-          return `${item.timePrefix}${hanzi} | ${py} | ${vi}`;
-        });
-
-        return res.json({
-          success: true,
-          processedText: processed.join('\n')
-        });
-      }
-    } catch (llmErr) {
-      console.warn("[Auto-Translate] LLM warning, falling back to base translator:", llmErr.message);
-    }
-
-    // Fallback Translation
-    const processedLines = [];
-    for (const item of inputItems) {
-      const parts = item.rawText.split('|').map(p => p.trim());
-      let hanziCandidate = parts.find(p => /[\u4e00-\u9fa5]/.test(p)) || '';
-      let viCandidate = parts.find(p => /[àáảãạâầấẩẫậăằắẳẵặèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(p)) || parts[parts.length - 1] || '';
-
-      if (!hanziCandidate) {
-        const sourceText = viCandidate || parts.filter(p => p).join(' ').trim();
-        const translatedHanzi = await translateText(sourceText, 'vi', 'zh-CN');
-        let py = '';
-        try { py = pinyin(translatedHanzi, { toneType: 'symbol' }); } catch (e) { }
-        processedLines.push(`${item.timePrefix}${translatedHanzi} | ${py} | ${sourceText}`);
-      } else {
-        let py = parts.find(p => p !== hanziCandidate && p !== viCandidate) || '';
-        if (!py) {
-          try { py = pinyin(hanziCandidate, { toneType: 'symbol' }); } catch (e) { }
-        }
-        let meaning = viCandidate || '';
-        if (!meaning || meaning === hanziCandidate) {
-          meaning = await translateText(hanziCandidate, 'zh-CN', 'vi');
-        }
-        processedLines.push(`${item.timePrefix}${hanziCandidate} | ${py} | ${meaning}`);
-      }
-    }
-
-    res.json({
-      success: true,
-      processedText: processedLines.join('\n')
-    });
+    // AI translation; translateText covers the lines no AI model could do
+    const result = await translateSubtitleLines(text, { title, context, backup: translateText });
+    // success false when nothing came back translated, so the page keeps the lines and offers a retry
+    res.json({ success: result.total === 0 || result.untranslated < result.total, ...result });
   } catch (err) {
     console.error("Auto translate error:", err);
     res.status(500).json({ error: 'Failed to auto translate' });
