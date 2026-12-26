@@ -2405,11 +2405,16 @@ function refreshAutoLevelLabel() {
   option.textContent = level ? `✨ Tự động: HSK ${level}` : '✨ Tự động phân HSK';
 }
 
-// Tells where the sentence times of an AI import come from, and how to get exact ones
+// Tells where the sentence times of an import come from, and how to get exact ones
 function setTimingNote(data) {
   const note = document.getElementById('custom-video-timing-note');
   if (!note) return;
   const lines = [];
+  note.classList.toggle('good', !!data?.fromCaptions);
+  if (data?.fromCaptions) {
+    lines.push('✅ Lời thoại và mốc thời gian lấy từ phụ đề của YouTube, không phải do AI ước lượng.');
+    if (data.autoCaptions) lines.push('⚠️ Đây là phụ đề YouTube tự tạo nên chữ có thể sai vài chỗ. Bạn đọc lại trước khi lưu.');
+  }
   if (data?.timedByAI) {
     lines.push('⏱️ YouTube không cho máy chủ lấy phụ đề gốc, nên mốc thời gian do AI nghe video ghi lại: thường lệch dưới 1 giây, thỉnh thoảng 2–3 giây.');
     if (data.approximateTiming) lines.push('⚠️ Lần này model ghi mốc tốt nhất đang bận hoặc hết lượt nên mốc có thể lệch nhiều hơn. Hãy nghe thử vài câu cuối trước khi lưu.');

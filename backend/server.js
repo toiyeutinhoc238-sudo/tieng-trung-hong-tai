@@ -7941,6 +7941,8 @@ app.get('/api/dictation/debug-status', (req, res) => {
     hasGroqKey: !!process.env.GROQ_API_KEY,
     hasGeminiKey: !!process.env.GEMINI_API_KEY,
     hasYoutubeKey: !!process.env.YOUTUBE_API_KEY,
+    hasApifyToken: !!process.env.APIFY_TOKEN,
+    hasSupadataKey: !!process.env.SUPADATA_API_KEY,
     hasMongoUri: !!process.env.MONGODB_URI,
     groqClientReady: !!groqClient,
     genAIReady: !!genAI,

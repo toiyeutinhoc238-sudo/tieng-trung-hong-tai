@@ -12,6 +12,7 @@ import ytdl from '@distube/ytdl-core';
 import { YoutubeTranscript } from 'youtube-transcript';
 import { groupWordsIntoSentences } from './sentence_grouper.js';
 import { translateTranscript } from './translator.js';
+import { fetchProviderCaptions } from './caption_providers.js';
 import { planClips, parseTimedJson, clipLines, mergeClips, tidyTimings } from './clip_timing.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -396,6 +397,45 @@ export function mergeSubtitleFragments(sentences) {
   return merged;
 }
 
+/** Puts caption lines in order and gives each a believable length. */
+function tidyCues(sentences) {
+  // Overlapping cues (rolling auto-captions): clamp each line to the start of the next one
+  sentences.sort((x, y) => x.startTime - y.startTime);
+  for (let i = 0; i < sentences.length - 1; i++) {
+    const nx = sentences[i + 1].startTime;
+    if (nx > sentences[i].startTime && sentences[i].endTime > nx) {
+      sentences[i].endTime = parseFloat(nx.toFixed(3));
+      sentences[i].duration = parseFloat((nx - sentences[i].startTime).toFixed(3));
+    }
+  }
+
+  // A line far longer than its text can be spoken has swallowed an instrumental/silent gap: shorten it
+  for (const x of sentences) {
+    const est = estimateSpeechSeconds(x.text);
+    const d0 = x.endTime - x.startTime;
+    if (d0 > Math.max(est * 2, 6)) {
+      x.endTime = parseFloat((x.startTime + est * 1.4).toFixed(3));
+      x.duration = parseFloat((x.endTime - x.startTime).toFixed(3));
+    }
+  }
+  return sentences;
+}
+
+/** Drops repeated lines and joins fragments into whole sentences. */
+function groupCues(sentences, chinese) {
+  const deduped = [];
+  for (const s of chinese ? keepHanziLinesIfMixed(sentences) : sentences) {
+    if (deduped.length > 0 && deduped[deduped.length - 1].text === s.text) {
+      deduped[deduped.length - 1].endTime = s.endTime;
+      deduped[deduped.length - 1].duration = parseFloat((s.endTime - deduped[deduped.length - 1].startTime).toFixed(3));
+    } else {
+      s.id = deduped.length + 1;
+      deduped.push(s);
+    }
+  }
+  return mergeSubtitleFragments(deduped);
+}
+
 /**
  * Fetch official Closed Captions (CC) or auto-subtitles directly from YouTube InnerTube API.
  * Uses official mobile app signature (zero yt-dlp dependency, <0.5s response, 0% rate limit).
@@ -516,25 +556,7 @@ async function fetchInnerTubeCaptions(youtubeId, excludeUrls = [], spokenLang = 
 
     if (sentences.length === 0) return null;
 
-    // Overlapping cues (rolling auto-captions): clamp each line to the start of the next one
-    sentences.sort((x, y) => x.startTime - y.startTime);
-    for (let i = 0; i < sentences.length - 1; i++) {
-      const nx = sentences[i + 1].startTime;
-      if (nx > sentences[i].startTime && sentences[i].endTime > nx) {
-        sentences[i].endTime = parseFloat(nx.toFixed(3));
-        sentences[i].duration = parseFloat((nx - sentences[i].startTime).toFixed(3));
-      }
-    }
-
-    // A line far longer than its text can be spoken has swallowed an instrumental/silent gap: shorten it
-    for (const x of sentences) {
-      const est = estimateSpeechSeconds(x.text);
-      const d0 = x.endTime - x.startTime;
-      if (d0 > Math.max(est * 2, 6)) {
-        x.endTime = parseFloat((x.startTime + est * 1.4).toFixed(3));
-        x.duration = parseFloat((x.endTime - x.startTime).toFixed(3));
-      }
-    }
+    tidyCues(sentences);
 
     // A "Chinese" track with no Hanzi at all (e.g. pinyin-only): try another track instead
     if ((chosenTrack.languageCode || '').startsWith('zh') && !sentences.some(x => /[一-鿿]/.test(x.text)) && excludeUrls.length < 4) {
@@ -542,22 +564,9 @@ async function fetchInnerTubeCaptions(youtubeId, excludeUrls = [], spokenLang = 
       return await fetchInnerTubeCaptions(youtubeId, [...excludeUrls, chosenTrack.baseUrl], spokenLang);
     }
 
-    // Deduplicate consecutive identical text
-    const deduped = [];
-    const isChineseTrack = (chosenTrack.languageCode || '').startsWith('zh');
-    for (const s of isChineseTrack ? keepHanziLinesIfMixed(sentences) : sentences) {
-      if (deduped.length > 0 && deduped[deduped.length - 1].text === s.text) {
-        deduped[deduped.length - 1].endTime = s.endTime;
-        deduped[deduped.length - 1].duration = parseFloat((s.endTime - deduped[deduped.length - 1].startTime).toFixed(3));
-      } else {
-        s.id = deduped.length + 1;
-        deduped.push(s);
-      }
-    }
+    const mergedSentences = groupCues(sentences, (chosenTrack.languageCode || '').startsWith('zh'));
 
-    const mergedSentences = mergeSubtitleFragments(deduped);
-
-    console.log(`[InnerTube Captions] Extracted ${deduped.length} raw snippets -> Merged into ${mergedSentences.length} complete sentences via InnerTube!`);
+    console.log(`[InnerTube Captions] Extracted ${sentences.length} raw snippets -> Merged into ${mergedSentences.length} complete sentences via InnerTube!`);
     return {
       lang: chosenTrack.languageCode || 'zh',
       source: `YouTube Official Subtitles (${chosenTrack.languageCode})`,
@@ -658,7 +667,29 @@ export async function extractYouTubeSubtitles(youtubeId, spokenLang = '') {
     console.warn(`[YouTube Subtitles] YoutubeTranscript attempt failed:`, err.message);
   }
 
-  // 3. Tertiary fallback: yt-dlp if available (Windows/localhost only)
+  // 3. Transcript services (free plans): the video's own captions and times, also from the live server
+  const captions = await fetchProviderCaptions(youtubeId, spokenLang);
+  if (captions) {
+    const cues = tidyCues(captions.cues.map((c, i) => ({
+      id: i + 1,
+      startTime: parseFloat(c.start.toFixed(3)),
+      endTime: parseFloat(c.end.toFixed(3)),
+      duration: parseFloat((c.end - c.start).toFixed(3)),
+      text: cleanSpeechText(decodeXmlEntities(c.text))
+    })).filter(c => c.text));
+    const chinese = captions.lang.startsWith('zh');
+    // a "Chinese" track without any Hanzi is pinyin only: not usable
+    if (cues.length && (!chinese || cues.some(c => /[一-鿿]/.test(c.text)))) {
+      return {
+        lang: captions.lang,
+        source: `YouTube Subtitles (${captions.provider} ${captions.lang})`,
+        isAsr: captions.isAsr,
+        sentences: groupCues(cues, chinese)
+      };
+    }
+  }
+
+  // 4. Last fallback: yt-dlp if available (Windows/localhost only)
   if (process.platform !== 'win32') return null;
 
   const subTempPrefix = `sub_${youtubeId}_${Date.now()}`;
@@ -1346,21 +1377,12 @@ async function processYouTubeVideoUncached(urlOrId, { stepwise = false } = {}) {
 
   let transcriptionResult = null;
 
-  // Step 2: Tier 1 - Official / ASR Subtitles from YouTube (Zero latency, zero hallucination)
+  // Step 2: the video's own captions come first, also auto-generated ones: their times are exact (the
+  // translation may still fix words that were recognised wrongly)
   try {
     transcriptionResult = await extractYouTubeSubtitles(youtubeId, meta.language);
   } catch (eSub) {
     console.warn(`[Video Transcriber] Subtitle step warning:`, eSub.message);
-  }
-
-  // Step 2a: auto-generated (ASR) captions in a non-Chinese language are often wrong and cut mid-phrase
-  // (especially songs). Prefer Gemini listening to the audio; keep the captions only as a fallback.
-  let asrFallback = null;
-  if (transcriptionResult && transcriptionResult.sentences?.length > 0 && transcriptionResult.isAsr &&
-      !(transcriptionResult.lang || '').startsWith('zh')) {
-    asrFallback = transcriptionResult;
-    transcriptionResult = null;
-    console.log('[Video Transcriber] Non-Chinese auto-captions detected -> trying Gemini audio transcription first.');
   }
 
   // Step 2b: Gemini reads the video directly by URL (works even when YouTube blocks our server IP)
@@ -1376,14 +1398,6 @@ async function processYouTubeVideoUncached(urlOrId, { stepwise = false } = {}) {
     } catch (eGem) {
       console.warn(`[Video Transcriber] Gemini YouTube step warning:`, eGem.message);
     }
-  }
-
-  if (asrFallback && transcriptionResult?.sentences?.length && transcriptionResult.sentences.length < asrFallback.sentences.length * 0.6) {
-    console.log(`[Video Transcriber] AI audio gave only ${transcriptionResult.sentences.length} lines vs ${asrFallback.sentences.length} caption lines -> using the fuller captions.`);
-    transcriptionResult = null;
-  }
-  if ((!transcriptionResult || !transcriptionResult.sentences?.length) && asrFallback) {
-    transcriptionResult = asrFallback;
   }
 
   // Step 3: Tier 2 - Audio Download & Groq Whisper Large v3 with Strict VAD
@@ -1457,6 +1471,8 @@ async function processYouTubeVideoUncached(urlOrId, { stepwise = false } = {}) {
     tierUsed: transcriptionResult.source,
     // times written down by the AI listening to the video, not taken from YouTube's captions
     timedByAI: transcriptionResult.source.startsWith('Gemini'),
+    fromCaptions: transcriptionResult.source.startsWith('YouTube'),
+    autoCaptions: transcriptionResult.source.startsWith('YouTube') && transcriptionResult.isAsr === true,
     approximateTiming: !!transcriptionResult.approximateTiming,
     missingRanges: transcriptionResult.missing || [],
     sentencesCount: enrichedSentences.length,
