@@ -4106,6 +4106,19 @@
       font-weight: 600;
       line-height: 1.5;
     }
+    .timing-note {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    html:not(.dark) .timing-note { background: #fffbeb; border-color: #b45309; color: #78350f !important; }
     html:not(.dark) .original-words { background: #f0f9ff; border-left-color: #0369a1; color: #0f172a !important; }
     html:not(.dark) .original-words .original-tag { color: #075985 !important; }
     html:not(.dark) .original-listen, html:not(.dark) .original-listen i { color: #ffffff !important; }
@@ -5169,7 +5182,7 @@
               <i class="fa-solid fa-wand-magic-sparkles"></i> ✨ AI Tự Động Trích Xuất & Dịch (1-Chạm)
             </button>
             <small style="color: var(--text-muted); font-size: 0.76rem; display: block; margin-top: 8px; line-height: 1.5;">
-              🌐 Video nói tiếng nào cũng được (Trung, Anh, Nhật, Hàn, Việt…): AI dịch sang chữ Hán và tiếng Việt, rà soát lại và giữ câu gốc để bạn đối chiếu. Video không có phụ đề CC thì tối đa 20 phút.
+              🌐 Video nói tiếng nào cũng được (Trung, Anh, Nhật, Hàn, Việt…): AI dịch sang chữ Hán và tiếng Việt, rà soát lại và giữ câu gốc để bạn đối chiếu. AI nghe được video dài tối đa 20 phút; video dài hơn, hãy dán bản ghi lời của YouTube vào ô dưới.
             </small>
           </div>
 
@@ -5194,6 +5207,7 @@
             </div>
 
             <textarea id="custom-video-subtitles" class="full-dictation-textarea" style="width: 100% !important; box-sizing: border-box !important; min-height: 150px; max-height: 220px; font-family: 'SF Mono', Consolas, monospace; font-size: 0.84rem; line-height: 1.6; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.65); color: #f8fafc; resize: vertical; display: block;" placeholder="• Cách 1: Bấm nút '✨ AI Tự Động Trích Xuất & Dịch' ở trên để AI tự làm toàn bộ!&#10;• Cách 2: Mở video trên YouTube, bấm '...' -> 'Hiện bản ghi lời' (Show transcript), copy và dán vào đây -> Bấm 'Dịch Tiếng Trung'!&#10;• Cách 3: Dán bất kỳ lời bài hát/thoại thô hoặc bấm 'Tải file (.srt/.vtt)' ở trên."></textarea>
+            <div id="custom-video-timing-note" class="timing-note" style="display: none;"></div>
             <small style="color: var(--text-muted); font-size: 0.74rem; display: block; margin-top: 4px; line-height: 1.4;">
               💡 Hỗ trợ mọi định dạng: YouTube Transcript, file SRT/VTT, lời bài hát tự do, hoặc <code>[BắtĐầu - KếtThúc] LờiThoại | Pinyin | Nghĩa | Câu gốc (nếu có)</code>. File SRT/VTT được tự động dịch; video hơn 80 câu được chia thành nhiều phần.
             </small>

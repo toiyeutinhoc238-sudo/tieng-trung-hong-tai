@@ -12,6 +12,7 @@ import ytdl from '@distube/ytdl-core';
 import { YoutubeTranscript } from 'youtube-transcript';
 import { groupWordsIntoSentences } from './sentence_grouper.js';
 import { translateTranscript } from './translator.js';
+import { planClips, parseTimedJson, clipLines, mergeClips, tidyTimings } from './clip_timing.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -1013,8 +1014,6 @@ const modelCooldown = new Map();
 const isCooling = (m) => (modelCooldown.get(m) || 0) > Date.now();
 const coolModel = (m, ms = 60000) => modelCooldown.set(m, Date.now() + ms);
 const pickAvailable = (list) => { const ok = list.filter(m => !isCooling(m)); return ok.length ? ok : list; };
-// Skip a model that is cooling down while a later one in the list is still healthy
-const skipCooling = (list, idx) => isCooling(list[idx]) && list.slice(idx + 1).some(m => !isCooling(m));
 
 // The page splits a long video into parts, so this only bounds the AI quota one video can use
 export const MAX_SENTENCES = 600;
@@ -1142,117 +1141,89 @@ function resolveCategory(lowerTitle, aiCategory) {
  * so it works when YouTube blocks our server's IP — e.g. on Render).
  * Only used when no official subtitles could be fetched. Public videos only.
  */
-// Why the last Gemini-audio attempt failed ('quota' | 'busy' | null) — used to give the user an honest error
+// Why the last Gemini-audio attempt failed ('quota' | 'busy' | 'long' | null) — used to give the user an honest error
 let lastGeminiAudioIssue = null;
 
-export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
-  lastGeminiAudioIssue = null;
-  const dailyBlocked = new Set();
-  const key = getGeminiApiKey();
-  if (!key) return null;
-  // Keep cost/latency bounded: very long videos are skipped
-  if (durationSec && durationSec > 20 * 60) {
-    console.log(`[Gemini YouTube] Video too long (${durationSec}s), skipping.`);
-    return null;
+// Best timestamps first, measured against the real captions of the same videos: the first two stay
+// within about 1-3 s; the last two can be 10 s or more off, so a result using them is flagged
+const AUDIO_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3-flash-preview'];
+const PRECISE_AUDIO = new Set(['gemini-3.6-flash', 'gemini-3.5-flash']);
+const AUDIO_PARALLEL = 4;
+const clipCache = new Map(); // a second try only has to hear the clips that failed
+const CLIP_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+const AUDIO_PROMPT = 'Transcribe all human speech or singing in this video, in the language it is actually spoken (do not translate). ' +
+  'Split into short natural sentences or lyric lines (one complete phrase per item, never cut in the middle of a phrase, about 2-12 seconds each). ' +
+  '"start" is the moment the first word is heard and "end" the moment the LAST word of that line finishes. ' +
+  'Write both as "MM:SS.s" (minutes, seconds, tenths), for example "01:05.3" for 65.3 seconds. ' +
+  'Take every timestamp from the audio itself, and go on until the very end. ' +
+  'The "text" field must contain ONLY the spoken words: no brackets, no speaker labels. ' +
+  'Do not invent text that is not spoken. If there is no speech, output [].';
+
+const AUDIO_SCHEMA = {
+  type: 'ARRAY',
+  items: {
+    type: 'OBJECT',
+    properties: { start: { type: 'STRING' }, end: { type: 'STRING' }, text: { type: 'STRING' } },
+    required: ['start', 'end', 'text']
   }
+};
 
-  const prompt = 'Transcribe all human speech or singing in this video, in the language it is actually spoken (do not translate). ' +
-    'Split into short natural sentences or lyric lines (one complete phrase per item, never cut in the middle of a phrase, about 2-12 seconds each). ' +
-    '"start" is when the first word is heard; "end" is when the LAST word of that line finishes — NOT when the next line starts, so instrumental gaps are excluded. ' +
-    'The "text" field must contain ONLY the spoken words: no timestamps, no brackets, no speaker labels. ' +
-    'Output ONLY a JSON array of objects {"start": seconds(number), "end": seconds(number), "text": string}. ' +
-    'Do not invent text that is not spoken. If there is no speech, output [].';
+// by where the clip starts: the video's length can differ by a second between two look-ups
+const clipKey = (youtubeId, clip) => `${youtubeId}:${clip.from}:${clip.to ? 'clip' : 'whole'}`;
+const heardAlready = (youtubeId, clip) => {
+  const hit = clipCache.get(clipKey(youtubeId, clip));
+  return hit && Date.now() - hit.t < CLIP_CACHE_TTL_MS ? hit : null;
+};
 
-  // Each model has its own daily free quota, so the next one still works when one is used up.
-  // Smaller "lite" models are NOT used: they invent timestamps for audio.
-  // Total time budget: a slow/overloaded Gemini must not keep the user waiting for minutes
-  const deadline = Date.now() + 85000;
-  const perRequestMs = Math.min(90000, Math.max(35000, 20000 + (durationSec || 300) * 100));
-  const audioModels = ['gemini-3-flash-preview', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash'];
-  for (let ai = 0; ai < audioModels.length; ai++) {
-    const model = audioModels[ai];
-    if (dailyBlocked.has(model) || skipCooling(audioModels, ai)) continue;
+/** Has one clip transcribed by the best model available. Returns { lines, model } or null. */
+async function hearClip(youtubeId, clip, key, deadline, { models = AUDIO_MODELS, perRequest = 55000 } = {}) {
+  const hit = heardAlready(youtubeId, clip);
+  if (hit) return hit;
+
+  for (const model of pickAvailable(models)) {
     const remaining = deadline - Date.now();
-    if (remaining < 15000) { console.warn('[Gemini YouTube] Time budget used up, giving up.'); lastGeminiAudioIssue = lastGeminiAudioIssue || 'busy'; break; }
+    if (remaining < 12000) break;
     try {
-      console.log(`[Gemini YouTube] Transcribing ${youtubeId} with ${model}...`);
+      console.log(`[Gemini YouTube] ${youtubeId} ${clip.to ? `${clip.from}-${clip.to}s ` : ''}with ${model}...`);
+      const video = { file_data: { file_uri: `https://www.youtube.com/watch?v=${youtubeId}` } };
+      if (clip.to) video.video_metadata = { start_offset: `${clip.from}s`, end_offset: `${clip.to}s` };
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
-          contents: [{ parts: [
-            { file_data: { file_uri: `https://www.youtube.com/watch?v=${youtubeId}` } },
-            { text: prompt }
-          ] }],
+          contents: [{ parts: [video, { text: AUDIO_PROMPT }] }],
           generationConfig: {
-            responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 32000,
+            responseMimeType: 'application/json', responseSchema: AUDIO_SCHEMA, temperature: 0, maxOutputTokens: 32000,
             // writing down speech needs no long reasoning
             ...(model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: 'low' } } : {})
           }
         }),
-        signal: AbortSignal.timeout(Math.min(perRequestMs, remaining))
+        signal: AbortSignal.timeout(Math.min(perRequest, remaining))
       });
       if (!res.ok) {
-        console.warn(`[Gemini YouTube] ${model} HTTP ${res.status}`);
-        if (res.status === 429) {
-          const body = await res.text().catch(() => '');
-          if (/per day|PerDay/i.test(body)) {
-            console.warn(`[Gemini YouTube] Daily free-tier quota exhausted for ${model} — enable billing on the Gemini key to raise limits.`);
-            dailyBlocked.add(model);
-            lastGeminiAudioIssue = 'quota';
-            continue;
-          }
-          lastGeminiAudioIssue = lastGeminiAudioIssue || 'busy';
-          await new Promise(r => setTimeout(r, 4000));
-        } else if (res.status === 503) {
-          lastGeminiAudioIssue = lastGeminiAudioIssue || 'busy';
-          coolModel(model, 45000);
-          await new Promise(r => setTimeout(r, 1500));
-        }
+        const body = await res.text().catch(() => '');
+        const daily = res.status === 429 && /per ?day/i.test(body);
+        console.warn(`[Gemini YouTube] ${model} HTTP ${res.status}${daily ? ': daily free quota used up (enable billing on the Gemini key to raise limits)' : ''}`);
+        lastGeminiAudioIssue = daily ? 'quota' : lastGeminiAudioIssue || 'busy';
+        coolModel(model, daily ? 3600000 : res.status === 404 ? 86400000 : res.status === 429 ? 30000 : 45000);
         continue;
       }
       const data = await res.json();
-      const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-      let arr;
-      try { arr = JSON.parse(text); } catch (e) { continue; }
-      if (!Array.isArray(arr)) continue;
-
-      const sentences = [];
-      for (const it of arr) {
-        const t = cleanSpeechText(String(it.text || it.hanzi || ''));
-        const start = Number(it.start);
-        if (!t || !Number.isFinite(start)) continue;
-        const end = Number.isFinite(Number(it.end)) && Number(it.end) > start ? Number(it.end) : start + 3;
-        sentences.push({
-          id: sentences.length + 1,
-          startTime: parseFloat(start.toFixed(3)),
-          endTime: parseFloat(end.toFixed(3)),
-          duration: parseFloat((end - start).toFixed(3)),
-          text: t
-        });
+      const items = parseTimedJson((data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
+      const lines = items && clipLines(items, clip);
+      if (!lines) {
+        console.warn(`[Gemini YouTube] ${model}: unusable answer (bad JSON or times outside the clip)`);
+        continue;
       }
-      // Safety net: keep timings realistic even if the model returns long/overlapping ends
-      sentences.sort((a, b) => a.startTime - b.startTime);
-      for (let i = 0; i < sentences.length; i++) {
-        const cur = sentences[i];
-        // Estimated natural length of the line from its word/character count
-        const est = estimateSpeechSeconds(cur.text);
-        const modelDur = cur.endTime - cur.startTime;
-        let dur = modelDur;
-        if (modelDur > est * 2) dur = est * 1.3;      // model swallowed an instrumental gap
-        else if (modelDur < est * 0.6) dur = est;     // model cut the line too short
-        dur = Math.min(12, Math.max(2, dur));
-        let end = cur.startTime + dur;
-        if (i + 1 < sentences.length) end = Math.min(end, sentences[i + 1].startTime);
-        if (end <= cur.startTime) end = cur.startTime + 2;
-        cur.endTime = parseFloat(end.toFixed(3));
-        cur.duration = parseFloat((cur.endTime - cur.startTime).toFixed(3));
-        cur.id = i + 1;
-      }
-      if (sentences.length > 0) {
-        console.log(`[Gemini YouTube] Got ${sentences.length} sentences via ${model}.`);
-        return { lang: 'auto', source: `Gemini AI (nghe trực tiếp từ YouTube)`, sentences };
-      }
+      const heard = {
+        lines: lines.map(l => ({ ...l, text: cleanSpeechText(l.text) })).filter(l => l.text),
+        model,
+        t: Date.now()
+      };
+      if (clipCache.size >= 300) clipCache.delete(clipCache.keys().next().value);
+      clipCache.set(clipKey(youtubeId, clip), heard);
+      return heard;
     } catch (err) {
       console.warn(`[Gemini YouTube] ${model} error:`, err.message);
       coolModel(model, 60000);
@@ -1262,6 +1233,71 @@ export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
   return null;
 }
 
+const clock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+const TOO_LONG_TO_HEAR = 20 * 60;
+
+/** Indexes of the clips of this video that still have to be heard (none if listening is not possible). */
+export function clipsToHear(youtubeId, durationSec) {
+  if (!getGeminiApiKey() || durationSec > TOO_LONG_TO_HEAR) return [];
+  return planClips(durationSec).flatMap((clip, i) => (heardAlready(youtubeId, clip) ? [] : [i]));
+}
+
+/**
+ * Hears a single clip, with a request of its own: the page asks for the clips one by one, so a long
+ * video is not limited by how long one request may take. Without `anyModel` only the models with
+ * good timestamps are used.
+ */
+export async function listenToClip(urlOrId, index, { anyModel = false } = {}) {
+  const youtubeId = extractYouTubeId(urlOrId);
+  const key = getGeminiApiKey();
+  if (!youtubeId || !key) return { ok: false };
+  const { duration } = await fetchVideoMetadata(youtubeId);
+  const clip = duration <= TOO_LONG_TO_HEAR && planClips(duration)[index];
+  if (!clip) return { ok: false };
+  const heard = await hearClip(youtubeId, clip, key, Date.now() + 90000,
+    { models: anyModel ? AUDIO_MODELS : AUDIO_MODELS.slice(0, 3), perRequest: 75000 });
+  return { ok: !!heard };
+}
+
+/**
+ * Listens to the video through Gemini (by URL, so it works although YouTube blocks our server). A long
+ * video is heard in clips, a few at a time. Returns sentences with their times, `approximateTiming` if a
+ * model with poor timestamps had to be used, and the time ranges that could not be heard.
+ */
+export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0, { deadline = Date.now() + 85000 } = {}) {
+  lastGeminiAudioIssue = null;
+  const key = getGeminiApiKey();
+  if (!key) return null;
+  // Keep cost/latency bounded: very long videos are skipped
+  if (durationSec > TOO_LONG_TO_HEAR) {
+    console.log(`[Gemini YouTube] Video too long (${durationSec}s), skipping.`);
+    lastGeminiAudioIssue = 'long';
+    return null;
+  }
+
+  const clips = planClips(durationSec);
+  const heard = new Array(clips.length).fill(null);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(AUDIO_PARALLEL, clips.length) }, async () => {
+    while (next < clips.length) {
+      const i = next++;
+      heard[i] = await hearClip(youtubeId, clips[i], key, deadline);
+    }
+  }));
+
+  const lines = tidyTimings(mergeClips(clips.flatMap((clip, i) => (heard[i] ? [{ clip, lines: heard[i].lines }] : []))), estimateSpeechSeconds);
+  if (!lines.length) return null;
+  console.log(`[Gemini YouTube] Got ${lines.length} sentences from ${heard.filter(Boolean).length}/${clips.length} clip(s).`);
+  return {
+    lang: 'auto',
+    source: 'Gemini AI (nghe trực tiếp từ YouTube)',
+    approximateTiming: heard.some(h => h && !PRECISE_AUDIO.has(h.model)),
+    missing: clips.flatMap((c, i) => (heard[i] ? [] : [`${clock(c.keepFrom)}–${clock(Math.min(c.keepTo, durationSec))}`])),
+    sentences: lines.map((l, i) => ({ id: i + 1, startTime: l.start, endTime: l.end, duration: parseFloat((l.end - l.start).toFixed(3)), text: l.text }))
+  };
+}
+
 /**
  * MASTER ENTRYPOINT: Transcribe Any YouTube Video
  * Zero-Hallucination Guarantee.
@@ -1269,7 +1305,7 @@ export async function transcribeWithGeminiYouTube(youtubeId, durationSec = 0) {
 const lessonCache = new Map();
 const LESSON_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
-export async function processYouTubeVideo(urlOrId) {
+export async function processYouTubeVideo(urlOrId, { stepwise = false } = {}) {
   const id = extractYouTubeId(urlOrId);
   if (id) {
     const hit = lessonCache.get(id);
@@ -1278,18 +1314,19 @@ export async function processYouTubeVideo(urlOrId) {
       return hit.result;
     }
   }
-  const result = await processYouTubeVideoUncached(urlOrId);
+  const result = await processYouTubeVideoUncached(urlOrId, { stepwise });
+  if (result?.needsListening) return result;
   // Only cache good, AI-quality results (not the degraded auto-caption fallback of a non-Chinese video,
   // and not a result the AI was out of quota for: a later try may get the better models)
   const mostlyUntranslated = result?.sentences && result.sentences.filter(s => s.needsTranslation).length * 2 > result.sentences.length;
-  if (id && result && result.success && !mostlyUntranslated && !result.fallbackTranslation && !String(result.tierUsed || '').includes('Official Subtitles (vi)')) {
+  if (id && result && result.success && !mostlyUntranslated && !result.fallbackTranslation && !result.missingRanges?.length && !String(result.tierUsed || '').includes('Official Subtitles (vi)')) {
     if (lessonCache.size >= 60) lessonCache.delete(lessonCache.keys().next().value);
     lessonCache.set(id, { t: Date.now(), result });
   }
   return result;
 }
 
-async function processYouTubeVideoUncached(urlOrId) {
+async function processYouTubeVideoUncached(urlOrId, { stepwise = false } = {}) {
   const youtubeId = extractYouTubeId(urlOrId);
   if (!youtubeId) {
     return {
@@ -1328,8 +1365,14 @@ async function processYouTubeVideoUncached(urlOrId) {
 
   // Step 2b: Gemini reads the video directly by URL (works even when YouTube blocks our server IP)
   if (!transcriptionResult || !transcriptionResult.sentences || transcriptionResult.sentences.length === 0) {
+    // the page listens clip by clip first (see listenToClip), then asks again
+    const waiting = stepwise ? clipsToHear(youtubeId, meta.duration) : [];
+    if (waiting.length) {
+      return { success: true, needsListening: waiting, youtubeId, videoTitle: meta.title, duration: meta.duration };
+    }
     try {
-      transcriptionResult = await transcribeWithGeminiYouTube(youtubeId, meta.duration);
+      // the translation still has to fit in before the proxy cuts the request off at about 100s
+      transcriptionResult = await transcribeWithGeminiYouTube(youtubeId, meta.duration, { deadline: startedAt + 70000 });
     } catch (eGem) {
       console.warn(`[Video Transcriber] Gemini YouTube step warning:`, eGem.message);
     }
@@ -1350,6 +1393,12 @@ async function processYouTubeVideoUncached(urlOrId) {
       transcriptionResult = await transcribeAudioWithVAD(youtubeId, meta.language);
     } catch (eAudio) {
       console.error(`[Video Transcriber] Audio transcription error:`, eAudio.message);
+      if (lastGeminiAudioIssue === 'long') {
+        return {
+          success: false,
+          error: 'Video dài hơn 20 phút nên AI chưa nghe hết được. Bạn mở video trên YouTube, bấm "..." → "Hiện bản ghi lời", copy toàn bộ, dán vào ô bên dưới rồi bấm "Dịch Tiếng Trung" nhé (mốc thời gian sẽ đúng theo video).'
+        };
+      }
       if (lastGeminiAudioIssue === 'quota') {
         return {
           success: false,
@@ -1406,6 +1455,10 @@ async function processYouTubeVideoUncached(urlOrId) {
     isForeign,
     fallbackTranslation: fallback,
     tierUsed: transcriptionResult.source,
+    // times written down by the AI listening to the video, not taken from YouTube's captions
+    timedByAI: transcriptionResult.source.startsWith('Gemini'),
+    approximateTiming: !!transcriptionResult.approximateTiming,
+    missingRanges: transcriptionResult.missing || [],
     sentencesCount: enrichedSentences.length,
     totalSentences: rawSentences.length,
     sentences: enrichedSentences

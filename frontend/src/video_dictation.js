@@ -1,7 +1,7 @@
 import { DICTATION_LESSONS } from './dictation_data.js';
 import './particles.js';
 import { fetchCloudAppState, queueCloudAppStateSave, getCurrentUserEmail as getCloudUserEmail } from './cloud_state.js';
-import { PART_SIZE, isSubtitleFile, parseSubtitleCues, toTranslatableLines, timedLine, decodeSubtitleBytes, splitIntoParts, translateLines } from './dictation_subtitles.js';
+import { PART_SIZE, isSubtitleFile, parseSubtitleCues, toTranslatableLines, timedLine, decodeSubtitleBytes, splitIntoParts, translateLines, listenInParts } from './dictation_subtitles.js';
 import { estimateHskLevel, hskLevelFromTitle } from './hsk_level.js';
 /**
  * Tiếng Trung HongTai - Video Dictation & Shadowing Engine (Luyện Nghe Chép Chính Tả & Shadowing Video)
@@ -2405,6 +2405,24 @@ function refreshAutoLevelLabel() {
   option.textContent = level ? `✨ Tự động: HSK ${level}` : '✨ Tự động phân HSK';
 }
 
+// Tells where the sentence times of an AI import come from, and how to get exact ones
+function setTimingNote(data) {
+  const note = document.getElementById('custom-video-timing-note');
+  if (!note) return;
+  const lines = [];
+  if (data?.timedByAI) {
+    lines.push('⏱️ YouTube không cho máy chủ lấy phụ đề gốc, nên mốc thời gian do AI nghe video ghi lại: thường lệch dưới 1 giây, thỉnh thoảng 2–3 giây.');
+    if (data.approximateTiming) lines.push('⚠️ Lần này model ghi mốc tốt nhất đang bận hoặc hết lượt nên mốc có thể lệch nhiều hơn. Hãy nghe thử vài câu cuối trước khi lưu.');
+    if (data.missingRanges?.length) lines.push(`⚠️ AI chưa nghe được đoạn ${data.missingRanges.join(', ')}. Bấm nút AI lần nữa sau ít phút để bổ sung.`);
+    lines.push('Cần mốc đúng tuyệt đối: mở video trên YouTube → “...” → “Hiện bản ghi lời”, copy hết, dán đè vào ô này rồi bấm “Dịch Tiếng Trung”.');
+  }
+  note.textContent = lines.join('\n');
+  note.style.display = lines.length ? 'block' : 'none';
+}
+// pasted or emptied text no longer has the AI's times
+document.addEventListener('paste', e => { if (e.target?.id === 'custom-video-subtitles') setTimingNote(null); });
+document.addEventListener('input', e => { if (e.target?.id === 'custom-video-subtitles' && !e.target.value.trim()) setTimingNote(null); });
+
 // Subtitle & YouTube Fetcher Tools
 // Master All-in-One AI Generator: Auto Subtitles, Auto Voice Transcription, Auto HSK & Category Classification, 100% Proofreading
 window.autoGenerateAllWithAI = async function () {
@@ -2428,25 +2446,37 @@ window.autoGenerateAllWithAI = async function () {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> AI đang xử lý toàn diện...';
   }
 
+  setTimingNote(null);
   const steps = [
     { delay: 0, msg: '🔍 Đang phân tích video & kết nối AI...' },
-    { delay: 2500, msg: '🎙️ Whisper đang trích xuất giọng nói & căn mốc âm thanh...' },
+    { delay: 2500, msg: '🎧 Đang lấy lời thoại và mốc thời gian của video...' },
     { delay: 6000, msg: '🌐 AI đang dịch sang Chữ Hán, Pinyin & Tiếng Việt rồi rà soát lại...' }
   ];
   const toastTimers = steps.map(s => setTimeout(() => showToast(s.msg), s.delay));
+  const askForSubtitles = body => fetch('/api/dictation/fetch-subtitles', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
 
   try {
-    const res = await fetch('/api/dictation/fetch-subtitles', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ youtubeId: ytId, extractRawOnly: false })
-    });
-
+    let res = await askForSubtitles({ youtubeId: ytId, stepwise: true });
+    let data = await res.json().catch(() => ({}));
     toastTimers.forEach(t => clearTimeout(t));
 
+    // No captions from YouTube: the AI listens clip by clip, then the server puts the clips together
+    if (res.ok && data.needsListening?.length) {
+      showToast('🎧 AI đang nghe video theo từng đoạn 3 phút, video dài có thể mất vài phút. Bạn giữ trang này mở nhé!');
+      await listenInParts(ytId, data.needsListening, {
+        onProgress: (i, n) => { if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI đang nghe video: xong ${i}/${n} đoạn...`; }
+      });
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch và rà soát...';
+      res = await askForSubtitles({ youtubeId: ytId });
+      data = await res.json().catch(() => ({}));
+    }
+
     if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      const msg = errData.error || res.status;
+      const msg = data.error || res.status;
       showToast(`Lỗi máy chủ: ${msg}`, true);
       const textarea = document.getElementById('custom-video-subtitles');
       if (textarea && !textarea.value.trim()) {
@@ -2455,8 +2485,6 @@ window.autoGenerateAllWithAI = async function () {
       }
       return;
     }
-
-    const data = await res.json();
 
     if (data.success && Array.isArray(data.sentences) && data.sentences.length > 0) {
       if (data.duration && typeof data.duration === 'number' && data.duration > 0) {
@@ -2511,9 +2539,12 @@ window.autoGenerateAllWithAI = async function () {
       let longNote = lines.length > PART_SIZE ? ` Video dài: khi lưu sẽ chia thành ${Math.ceil(lines.length / PART_SIZE)} phần.` : '';
       if (data.totalSentences > lines.length) longNote += ` Video quá dài nên chỉ lấy ${lines.length}/${data.totalSentences} câu đầu.`;
       if (failedChunks) longNote += ' Còn vài câu chưa dịch được, bấm "Dịch Tiếng Trung" để dịch nốt.';
-      if (data.isForeign) longNote += ` Video nói ${data.language || 'tiếng nước ngoài'}: chữ Hán là bản dịch AI, câu gốc được giữ để đối chiếu.`;
+      // the language name is written by the AI: keep it plain text inside the toast
+      if (data.isForeign) longNote += ` Video nói ${String(data.language || 'tiếng nước ngoài').replace(/[<>&]/g, '')}: chữ Hán là bản dịch AI, câu gốc được giữ để đối chiếu.`;
       if (usedBackupAI) longNote += ' ⚠️ AI dịch chính đã hết lượt, bản này do AI dự phòng dịch nên hãy xem lại kỹ.';
-      showToast(`🎉 Xuất sắc! AI đã phân loại [${levelLabel}${catLabel}] và trích xuất thành công ${lines.length} câu thoại chuẩn xác!${longNote}`);
+      setTimingNote(data);
+      if (data.timedByAI) longNote += ' Xem ghi chú về mốc thời gian ngay dưới ô phụ đề.';
+      showToast(`🎉 Xong! AI đã phân loại [${levelLabel}${catLabel}] và lấy được ${lines.length} câu thoại.${longNote}`);
 
     } else {
       showToast(data.message || 'Không thể tạo tự động bài học. Vui lòng thử lại!', true);
@@ -2551,6 +2582,7 @@ window.handleSubtitleFileUpload = async function (event) {
   }
   input.value = ''; // choosing the same file again must fire "change" again
   window._lastExtractedVideoDuration = 0; // the file's own times decide the length
+  setTimingNote(null);
 
   if (!isSubtitleFile(content)) {
     textarea.value = content;
@@ -3843,6 +3875,7 @@ async function handleSaveCustomVideo(e) {
 
   // Reset form
   document.getElementById('custom-video-form').reset();
+  setTimingNote(null);
   const previewBox = document.getElementById('custom-video-preview-box');
   if (previewBox) previewBox.style.display = 'none';
 

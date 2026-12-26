@@ -108,6 +108,38 @@ export function splitIntoParts(items, size = PART_SIZE) {
   return Array.from({ length: count }, (_, i) => items.slice(at, (at += base + (i < extra ? 1 : 0))));
 }
 
+// When the server cannot get a video's captions the AI listens to it in 3-minute clips, one request
+// each and two at a time. A clip that fails is tried again, the third time with any model.
+export async function listenInParts(youtubeId, indexes, { onProgress, fetchImpl = (...args) => fetch(...args), wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  const queue = [...indexes];
+  let done = 0;
+  let failed = 0;
+  onProgress?.(0, indexes.length);
+  const worker = async () => {
+    while (queue.length) {
+      const index = queue.shift();
+      let ok = false;
+      for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
+        if (attempt > 1) await wait(8000);
+        try {
+          const res = await fetchImpl('/api/dictation/listen-clip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ youtubeId, index, anyModel: attempt === 3 })
+          });
+          ok = res.ok && !!(await res.json()).ok;
+        } catch (err) {
+          console.warn('[Dictation] Listening to a clip failed:', err);
+        }
+      }
+      if (!ok) failed++;
+      onProgress?.(++done, indexes.length);
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  return { failed };
+}
+
 // Translates in small requests, so a long file neither times out nor overflows the AI's answer.
 // Each request carries the video title and the lines just before, so the AI keeps the thread.
 // A chunk that fails keeps its original lines. `fallback` is true if a weaker backup AI was used.

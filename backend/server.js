@@ -37,7 +37,7 @@ import YTDlpWrap from 'yt-dlp-wrap';
 import { YoutubeTranscript } from 'youtube-transcript';
 import os from 'os';
 import * as XLSX from 'xlsx';
-import { processYouTubeVideo } from './services/youtube_transcriber.js';
+import { processYouTubeVideo, listenToClip } from './services/youtube_transcriber.js';
 import { translateSubtitleLines } from './services/translator.js';
 import { upsertDictationLesson } from './services/dictation_store.js';
 import { registerArenaRoutes } from './services/arena.js';
@@ -8145,16 +8145,30 @@ app.get('/api/dictation/debug-innertube', async (req, res) => {
   }
 });
 
+// POST /api/dictation/listen-clip — AI nghe một đoạn 3 phút (trang gọi lần lượt từng đoạn trước khi lấy phụ đề)
+app.post('/api/dictation/listen-clip', async (req, res) => {
+  const { youtubeId, index, anyModel } = req.body || {};
+  if (!youtubeId || !Number.isInteger(index) || index < 0) {
+    return res.status(400).json({ error: 'Thiếu youtubeId hoặc số đoạn' });
+  }
+  try {
+    res.json(await listenToClip(youtubeId, index, { anyModel: anyModel === true }));
+  } catch (err) {
+    console.error('Listen clip error:', err);
+    res.status(500).json({ error: 'Lỗi khi AI nghe video' });
+  }
+});
+
 // POST /api/dictation/fetch-subtitles — Lấy phụ đề / mốc giọng nói YouTube
 app.post('/api/dictation/fetch-subtitles', async (req, res) => {
-  const { youtubeId, url } = req.body || {};
+  const { youtubeId, url, stepwise } = req.body || {};
   const target = youtubeId || url;
   if (!target) {
     return res.status(400).json({ error: 'Thiếu link hoặc youtubeId' });
   }
 
   try {
-    const result = await processYouTubeVideo(target);
+    const result = await processYouTubeVideo(target, { stepwise: stepwise === true });
     if (!result.success) {
       return res.status(400).json(result);
     }
