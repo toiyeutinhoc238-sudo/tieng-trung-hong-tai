@@ -1200,10 +1200,11 @@
   </style>
     <!-- Kaiti WebFont for standard Chinese handwriting & textbook characters -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.1.0/style.css">
-  <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+  <script type="module" crossorigin src="/assets/presence-BD4zUA_x.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <script type="module" crossorigin src="/assets/global_sidebar-OapmTsdc.js"></script>
+  <script type="module" crossorigin src="/assets/vocab_fetch-D4gvJzzm.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-DFLSX6UX.css">
   <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 
@@ -1988,9 +1989,11 @@
       try {
         const t = localStorage.getItem('session_token');
         const headers = t ? { 'Authorization': `Bearer ${t}`, 'x-session-token': t } : {};
-        const res = await fetch(API_BASE_URL + '/api/vocabulary', { headers });
-        if (res.ok) {
-          const data = await res.json();
+        // the module scripts (vocab_fetch.js) have run once the page is parsed
+        if (document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
+        const res = window.htFetchVocabulary ? null : await fetch(API_BASE_URL + '/api/vocabulary', { headers });
+        if (!res || res.ok) {
+          const data = res ? await res.json() : await window.htFetchVocabulary(API_BASE_URL, headers);
           if (Array.isArray(data) && data.length > 0) {
             vocabData = data.map(w => ({
               ...w,

@@ -931,10 +931,11 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+  <script type="module" crossorigin src="/assets/presence-BD4zUA_x.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <script type="module" crossorigin src="/assets/global_sidebar-OapmTsdc.js"></script>
+  <script type="module" crossorigin src="/assets/vocab_fetch-D4gvJzzm.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-DFLSX6UX.css">
   <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
 
@@ -1091,11 +1092,11 @@
       try {
         const token = localStorage.getItem('session_token');
         const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-        const res = await fetch('/api/vocabulary', { headers });
-        if (res.ok) {
-          allVocab = await res.json();
+        if (window.htFetchVocabulary) {
+          allVocab = await window.htFetchVocabulary('', headers);
         } else {
-          allVocab = [];
+          const res = await fetch('/api/vocabulary', { headers });
+          allVocab = res.ok ? await res.json() : [];
         }
       } catch (err) {
         console.warn('Load vocab failed, falling back:', err);

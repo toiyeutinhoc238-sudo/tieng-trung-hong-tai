@@ -512,14 +512,15 @@
       }
     }
   </style>
-  <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+  <script type="module" crossorigin src="/assets/presence-BD4zUA_x.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
+  <script type="module" crossorigin src="/assets/global_sidebar-OapmTsdc.js"></script>
+  <script type="module" crossorigin src="/assets/vocab_fetch-D4gvJzzm.js"></script>
   <script type="module" crossorigin src="/assets/hsk-grammar-data-DLPb-ska.js"></script>
   <script type="module" crossorigin src="/assets/games-data-CSZw7iJR.js"></script>
   <script type="module" crossorigin src="/assets/vendor-pinyin-8j6EPWD4.js"></script>
-  <script type="module" crossorigin src="/assets/main-DJLffQhU.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <script type="module" crossorigin src="/assets/main-CjLgT0cz.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-DFLSX6UX.css">
   <link rel="stylesheet" crossorigin href="/assets/games-data-abIh7V8Z.css">
   <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
@@ -884,12 +885,16 @@
 
     async function fetchVocabulary() {
       try {
-        const response = await fetch(API_BASE_URL + '/api/vocabulary', {
-          headers: getAuthHeaders(),
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('Không thể tải từ vựng');
-        vocabList = await response.json();
+        if (window.htFetchVocabulary) { // vocab_fetch.js, loaded with main.js
+          vocabList = await window.htFetchVocabulary(API_BASE_URL, getAuthHeaders());
+        } else {
+          const response = await fetch(API_BASE_URL + '/api/vocabulary', {
+            headers: getAuthHeaders(),
+            credentials: 'include'
+          });
+          if (!response.ok) throw new Error('Không thể tải từ vựng');
+          vocabList = await response.json();
+        }
 
         // Clean pinyin
         vocabList.forEach(w => {

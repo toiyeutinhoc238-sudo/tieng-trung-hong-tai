@@ -122,6 +122,10 @@ let passageRecordingSeconds = 0;
 
 // YouTube Player Instance & Polling
 let ytPlayer = null;
+// đang xem video thì không tính là máy bỏ treo (presence.js)
+window.htMediaPlaying = () => {
+  try { return ytPlayer?.getPlayerState?.() === 1; } catch { return false; }
+};
 let isPlayerReady = false;
 let playbackWatcher = null;
 let isSentencePlaying = false;

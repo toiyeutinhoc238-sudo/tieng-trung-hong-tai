@@ -442,56 +442,66 @@ document.addEventListener('click', (e) => {
     } catch (e) { }
   }
 
+  function sendStudyTime(leaving = false) {
+    if (sessionSecs <= 0 || window.__hasMainStudyTimer) return;
+    const increment = sessionSecs;
+    sessionSecs = 0;
+    const todayStr = new Date().toLocaleDateString('sv'); // YYYY-MM-DD
+
+    recordLocalStudyTime(increment);
+
+    const token = localStorage.getItem('session_token');
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+      headers['x-session-token'] = token;
+    }
+
+    const toSend = increment + takePendingStudy();
+    fetch(API_BASE_URL + '/api/user/stats/sync', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({ incrementStudyTime: toSend, localDateStr: todayStr }),
+      credentials: 'include',
+      keepalive: leaving
+    }).then(res => {
+      if (res.status >= 500) keepPendingStudy(toSend);
+      return res.ok ? res.json() : null;
+    })
+      .then(stats => {
+        if (stats && stats.dailyHistory) {
+          let userEmail = null;
+          try {
+            const uRaw = localStorage.getItem('user');
+            if (uRaw) {
+              const u = JSON.parse(uRaw);
+              if (u && u.email) userEmail = u.email;
+            }
+          } catch (e) { }
+          if (userEmail) {
+            try {
+              localStorage.setItem(`daily_study_history_${userEmail}`, JSON.stringify(stats.dailyHistory));
+              localStorage.setItem(`user_stats_${userEmail}`, JSON.stringify({ streak: stats.streak, studyTime: stats.studyTime }));
+            } catch (e) { }
+          }
+        }
+      })
+      .catch(() => keepPendingStudy(toSend));
+  }
+
   setInterval(() => {
     if (window.__hasMainStudyTimer) return;
-    if (document.visibilityState === 'visible') {
+    // chỉ tính khi trang đang hiển thị và có người dùng (máy bỏ treo quá 5 phút thì dừng, xem presence.js)
+    if (document.visibilityState === 'visible' && !window.htIsIdle?.()) {
       sessionSecs++;
-      if (sessionSecs >= 15) {
-        const increment = sessionSecs;
-        sessionSecs = 0;
-        const todayStr = new Date().toLocaleDateString('sv'); // YYYY-MM-DD
-
-        recordLocalStudyTime(increment);
-
-        const token = localStorage.getItem('session_token');
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) {
-          headers['Authorization'] = `Bearer ${token}`;
-          headers['x-session-token'] = token;
-        }
-
-        const toSend = increment + takePendingStudy();
-        fetch(API_BASE_URL + '/api/user/stats/sync', {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({ incrementStudyTime: toSend, localDateStr: todayStr }),
-          credentials: 'include'
-        }).then(res => {
-          if (res.status >= 500) keepPendingStudy(toSend);
-          return res.ok ? res.json() : null;
-        })
-          .then(stats => {
-            if (stats && stats.dailyHistory) {
-              let userEmail = null;
-              try {
-                const uRaw = localStorage.getItem('user');
-                if (uRaw) {
-                  const u = JSON.parse(uRaw);
-                  if (u && u.email) userEmail = u.email;
-                }
-              } catch (e) { }
-              if (userEmail) {
-                try {
-                  localStorage.setItem(`daily_study_history_${userEmail}`, JSON.stringify(stats.dailyHistory));
-                  localStorage.setItem(`user_stats_${userEmail}`, JSON.stringify({ streak: stats.streak, studyTime: stats.studyTime }));
-                } catch (e) { }
-              }
-            }
-          })
-          .catch(() => keepPendingStudy(toSend));
-      }
+      if (sessionSecs >= 60) sendStudyTime();
     }
   }, 1000);
+  // ẩn hoặc đóng tab thì gửi nốt số giây còn lại
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') sendStudyTime(true);
+  });
+  window.addEventListener('pagehide', () => sendStudyTime(true));
 })();
 
 // Auto run when script loads

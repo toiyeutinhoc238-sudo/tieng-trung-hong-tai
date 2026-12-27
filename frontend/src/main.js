@@ -1,5 +1,6 @@
 // HSK Vocabulary Flashcard - Main Frontend Controller
 import { takePendingStudy, keepPendingStudy } from './pending_study.js';
+import { fetchMergedVocabulary } from './vocab_fetch.js';
 import {
   fetchCloudAppState,
   queueCloudAppStateSave,
@@ -926,13 +927,7 @@ async function fetchVocabulary() {
   }
 
   try {
-    const response = await fetch(API_BASE_URL + '/api/vocabulary', {
-      headers: getAuthHeaders(),
-      credentials: 'include',
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error('Không thể tải từ vựng từ API');
-    const freshData = await response.json();
+    const freshData = await fetchMergedVocabulary(API_BASE_URL, getAuthHeaders());
 
     processVocabData(freshData, { fromServer: true });
     syncMainAppStateFromCloud(false).catch(() => {});
@@ -12338,7 +12333,7 @@ function startStudyTimer() {
   if (activeTimer) clearInterval(activeTimer);
   if (!window.__studyFlushBound) {
     window.__studyFlushBound = true;
-    // Gửi nốt số giây còn lại khi ẩn/đóng tab (tránh mất tối đa 14s mỗi lần)
+    // Gửi nốt số giây còn lại khi ẩn/đóng tab (tránh mất tối đa 59s mỗi lần)
     const flushStudyTime = () => {
       const increment = sessionStudyTime;
       if (increment <= 0 || !currentUser) return;
@@ -12361,8 +12356,9 @@ function startStudyTimer() {
     window.addEventListener('pagehide', flushStudyTime);
   }
   activeTimer = setInterval(() => {
-    // Tính giờ khi tab đang hiển thị (không đòi focus, để xem video/iframe vẫn được tính)
-    if (document.visibilityState === 'visible') {
+    // Tính giờ khi tab đang hiển thị (không đòi focus, để xem video/iframe vẫn được tính) và có người dùng:
+    // máy bỏ treo quá 5 phút thì dừng đếm (presence.js)
+    if (document.visibilityState === 'visible' && !window.htIsIdle?.()) {
       sessionStudyTime++;
 
       const totalSecs = userStudyTime + sessionStudyTime;
@@ -12383,7 +12379,8 @@ function startStudyTimer() {
         renderWeeklyStudyChart();
       }
 
-      if (sessionStudyTime >= 15) {
+      // mỗi phút một lần là đủ: ẩn hoặc đóng tab thì phần còn lại được gửi ngay (flushStudyTime)
+      if (sessionStudyTime >= 60) {
         syncStudyStats();
       }
     }
@@ -17019,64 +17016,22 @@ window.fetchLiveCommunityStats = async function () {
   }
 };
 
-window.sendPresenceHeartbeat = async function () {
-  try {
-    const base = window.API_BASE_URL || '';
-    const token = localStorage.getItem('session_token') || localStorage.getItem('sessionToken') || '';
-    let clientId = localStorage.getItem('hongtai_client_id');
-    if (!clientId) {
-      clientId = 'client_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-      localStorage.setItem('hongtai_client_id', clientId);
-    }
-    const userEmail = (currentUser && currentUser.email) || '';
-    const headers = typeof getAuthHeaders === 'function'
-      ? getAuthHeaders({ 'Content-Type': 'application/json' })
-      : { 'Content-Type': 'application/json' };
+// Trang đang được nhìn và có người dùng: chỉ khi đó mới hỏi máy chủ định kỳ (đỡ tốn băng thông)
+function isPageInUse() {
+  return document.visibilityState === 'visible' && !window.htIsIdle?.();
+}
 
-    if (token && !headers['Authorization']) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    if (token && !headers['x-session-token']) {
-      headers['x-session-token'] = token;
-    }
-    if (userEmail && !headers['x-user-email']) {
-      headers['x-user-email'] = userEmail;
-    }
-    if (clientId) {
-      headers['x-client-id'] = clientId;
-    }
-
-    await fetch(`${base}/api/presence/heartbeat`, {
-      method: 'POST',
-      headers: headers,
-      credentials: 'include',
-      body: JSON.stringify({
-        clientId: clientId,
-        email: userEmail,
-        path: window.location.pathname,
-        ts: Date.now()
-      })
-    });
-  } catch (e) { }
-};
-
-// Start tracking immediately and periodic poll
+// Start tracking immediately and periodic poll. Who is online is reported by presence.js.
 if (typeof window !== 'undefined') {
   // Initial fetch
   setTimeout(() => {
     window.fetchLiveCommunityStats();
-    window.sendPresenceHeartbeat();
   }, 100);
 
   // Periodic poll for community stats
   setInterval(() => {
-    window.fetchLiveCommunityStats();
-  }, 25000);
-
-  // Periodic presence heartbeat ping (keeps online status active)
-  setInterval(() => {
-    window.sendPresenceHeartbeat();
-  }, 30000);
+    if (isPageInUse()) window.fetchLiveCommunityStats();
+  }, 60000);
 }
 
 // ==========================================================================
@@ -17128,10 +17083,10 @@ window.openDiscussionModal = function () {
 
     if (discussionSyncInterval) clearInterval(discussionSyncInterval);
     discussionSyncInterval = setInterval(() => {
-      if (modal.style.display !== 'none') {
+      if (modal.style.display !== 'none' && isPageInUse()) {
         window.fetchDiscussions(false);
       }
-    }, 15000);
+    }, 30000);
   }
 };
 
@@ -17651,10 +17606,11 @@ window.openAdminManagementModal = function () {
 
   if (adminSyncInterval) clearInterval(adminSyncInterval);
   adminSyncInterval = setInterval(() => {
-    if (modal.style.display !== 'none') {
+    // danh sách mọi tài khoản khá nặng: mỗi phút một lần, và chỉ khi đang xem
+    if (modal.style.display !== 'none' && isPageInUse()) {
       window.fetchAdminUsersList(false);
     }
-  }, 10000);
+  }, 60000);
 };
 
 window.closeAdminManagementModal = function () {
@@ -17902,6 +17858,8 @@ window.openAdminUserActionDropdown = function (event, targetEmail) {
   const isCurrentAdmin = currentUser && (!!currentUser.isAdmin || !!currentUser.isSuperAdmin || isUserAdmin(currentUser.email));
   const safeEmail = escapeHtml(user.email || '');
   const safeName = escapeHtml(user.name || 'Học viên');
+  const isSelf = String(currentUser?.email || '').toLowerCase() === String(user.email || '').toLowerCase();
+  const canSignOut = isCurrentAdmin && !isSelf && (isCurrentSuper || !user.isSuperAdmin);
   const roleText = user.isSuperAdmin ? 'Super Admin' : (user.role === 'teacher' ? 'Giáo viên' : (user.role === 'admin' ? 'Quản trị viên' : 'Học viên'));
 
   menu.setAttribute('data-email', targetEmail);
@@ -17942,8 +17900,19 @@ window.openAdminUserActionDropdown = function (event, targetEmail) {
         <i class="fa-solid fa-envelope" style="color: #a855f7;"></i>
         <span>Gửi email riêng</span>
       </button>
+
+      ${canSignOut ? `
+      <button type="button" class="admin-dropdown-item" data-action="force-logout">
+        <i class="fa-solid fa-right-from-bracket" style="color: #ef4444;"></i>
+        <span>Đăng xuất từ xa</span>
+      </button>
+      ` : ''}
     </div>
   `;
+  menu.querySelector('[data-action="force-logout"]')?.addEventListener('click', () => {
+    window.closeAdminUserActionDropdown();
+    window.forceLogoutUsers({ emails: [user.email] }, `Đăng xuất "${user.name || user.email}" khỏi mọi thiết bị? Họ sẽ phải đăng nhập lại.`);
+  });
 
   menu.style.display = 'block';
   menu.style.position = 'fixed';
@@ -17955,8 +17924,9 @@ window.openAdminUserActionDropdown = function (event, targetEmail) {
   let left = rect.right - menuWidth;
   if (left < 10) left = 10;
   let top = rect.bottom + 4;
-  if (top + 250 > window.innerHeight) {
-    top = Math.max(10, rect.top - 240);
+  const menuHeight = menu.offsetHeight || 280;
+  if (top + menuHeight > window.innerHeight) {
+    top = Math.max(10, rect.top - menuHeight - 4);
   }
 
   menu.style.left = `${left}px`;
@@ -18038,6 +18008,38 @@ function renderAdminPaginationButtons(currentPage, totalPages) {
   return btns;
 }
 
+const formatIdleMinutes = (mins) => (mins < 60 ? `${mins} phút` : `${Math.floor(mins / 60)} giờ${mins % 60 ? ` ${mins % 60} phút` : ''}`);
+
+// Đăng xuất từ xa: body là { emails: [...] } hoặc { idleMinutes: 15 }
+window.forceLogoutUsers = async function (body, question) {
+  if (!window.confirm(question)) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/users/force-logout`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      credentials: 'include',
+      body: JSON.stringify(body)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.error || 'Không đăng xuất được, bạn thử lại nhé.');
+    showToast(data.count ? `Đã đăng xuất ${data.count} tài khoản.` : 'Không có tài khoản nào cần đăng xuất.');
+    window.fetchAdminUsersList(false);
+  } catch (err) {
+    showToast(err.message || 'Lỗi khi đăng xuất từ xa', true);
+  }
+};
+
+window.forceLogoutIdle = function () {
+  const minutes = Number(document.getElementById('admin-idle-minutes')?.value) || 15;
+  const me = String(currentUser?.email || '').toLowerCase();
+  const count = adminCachedUsersList.filter(u => u.isOnline && (u.idleMinutes || 0) >= minutes && !u.isSuperAdmin && String(u.email || '').toLowerCase() !== me).length;
+  if (!count) {
+    showToast(`Không có ai treo máy từ ${minutes} phút trở lên.`);
+    return;
+  }
+  window.forceLogoutUsers({ idleMinutes: minutes }, `Đăng xuất ${count} tài khoản đang treo máy từ ${minutes} phút trở lên? Họ sẽ phải đăng nhập lại.`);
+};
+
 window.renderAdminUsersTable = function () {
   const container = document.getElementById('admin-users-table-container');
   if (!container) return;
@@ -18068,8 +18070,9 @@ window.renderAdminUsersTable = function () {
       valA = (a.name || a.email || '').toLowerCase();
       valB = (b.name || b.email || '').toLowerCase();
     } else if (adminSortColumn === 'status') {
-      valA = a.isOnline ? 1 : 0;
-      valB = b.isOnline ? 1 : 0;
+      // trong nhóm đang online, người treo máy lâu hơn đứng cao hơn
+      valA = a.isOnline ? 1 + (a.idleMinutes || 0) / 1e6 : 0;
+      valB = b.isOnline ? 1 + (b.idleMinutes || 0) / 1e6 : 0;
     } else if (adminSortColumn === 'role') {
       valA = a.role || 'user';
       valB = b.role || 'user';
@@ -18169,9 +18172,12 @@ window.renderAdminUsersTable = function () {
       : `<div style="width: 34px; height: 34px; border-radius: 50%; background: ${avatarBg}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">${initial}</div>`;
 
     // Status HTML
-    const statusHtml = u.isOnline
-      ? `<span class="admin-status-pill online"><span class="status-dot online"></span> Online</span>`
-      : `<span class="admin-status-pill offline"><span class="status-dot offline"></span> Offline</span>`;
+    const idle = u.isOnline ? (u.idleMinutes || 0) : 0;
+    const statusHtml = !u.isOnline
+      ? `<span class="admin-status-pill offline"><span class="status-dot offline"></span> Offline</span>`
+      : idle >= 5
+        ? `<span class="admin-status-pill idle" title="Trang vẫn mở nhưng không ai chạm chuột, bàn phím hay màn hình"><span class="status-dot idle"></span> Treo ${formatIdleMinutes(idle)}</span>`
+        : `<span class="admin-status-pill online"><span class="status-dot online"></span> Online</span>`;
 
     // Role HTML
     let roleBadge = '';
@@ -18307,7 +18313,7 @@ function initUserSessionTracking() {
 
     fetch(`${API_BASE}/api/user/session/heartbeat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: payload,
       credentials: 'include',
       keepalive: action === 'exit'
@@ -18319,10 +18325,10 @@ function initUserSessionTracking() {
   }
 
   setInterval(() => {
-    if (document.hasFocus() && currentUser && currentUser.email) {
+    if (document.hasFocus() && !window.htIsIdle?.() && currentUser && currentUser.email) {
       sendSessionBeat('ping');
     }
-  }, 20000);
+  }, 60000);
 
   window.addEventListener('beforeunload', () => sendSessionBeat('exit'));
   window.addEventListener('pagehide', () => sendSessionBeat('exit'));
@@ -18445,6 +18451,10 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
   const dates = Object.keys(dailyHistory).sort().reverse();
   const accessLogs = Array.isArray(user.accessLogs) ? user.accessLogs : [];
   const gameHistory = Array.isArray(user.gameHistory) ? user.gameHistory : [];
+  // Danh sách quản trị chỉ kèm số lượng; chi tiết được tải ngay bên dưới khi mở một học viên
+  const logCount = Array.isArray(user.accessLogs) ? accessLogs.length : (user.accessLogsCount || 0);
+  const gameCount = Array.isArray(user.gameHistory) ? gameHistory.length : (user.gamesCount || 0);
+  const noteRow = (cols, icon, text) => `<tr><td colspan="${cols}" style="text-align: center; padding: 28px; color: #94a3b8;"><i class="fa-solid ${icon}" style="margin-right: 8px;"></i>${text}</td></tr>`;
 
   function renderStudentAccessRows(logs) {
     if (!logs || !Array.isArray(logs) || logs.length === 0) {
@@ -18482,7 +18492,7 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
     }).join('');
   }
 
-  const accessLogsRowsHtml = renderStudentAccessRows(accessLogs);
+  const accessLogsRowsHtml = Array.isArray(user.accessLogs) ? renderStudentAccessRows(accessLogs) : noteRow(4, 'fa-spinner fa-spin', 'Đang tải lịch sử...');
 
   let dailyRowsHtml = '';
   if (dates.length === 0) {
@@ -18563,7 +18573,7 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
     }).join('');
   }
 
-  const gameHistoryRowsHtml = renderStudentGameRows(gameHistory);
+  const gameHistoryRowsHtml = Array.isArray(user.gameHistory) ? renderStudentGameRows(gameHistory) : noteRow(6, 'fa-spinner fa-spin', 'Đang tải lịch sử...');
   const totalMins = Math.round((user.studyTime || 0) / 60);
   const studentStreak = calculateStreakFromHistory(dailyHistory);
 
@@ -18599,21 +18609,21 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
         </div>
         <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px; text-align: center;">
           <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Phiên Vào Web</div>
-          <div id="student-kpi-sessions-count" style="font-size: 1.1rem; font-weight: 800; color: #10b981; margin-top: 2px;"><i class="fa-solid fa-door-open"></i> ${accessLogs.length} phiên</div>
+          <div id="student-kpi-sessions-count" style="font-size: 1.1rem; font-weight: 800; color: #10b981; margin-top: 2px;"><i class="fa-solid fa-door-open"></i> ${logCount} phiên</div>
         </div>
         <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px; text-align: center;">
           <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Lượt Chơi Game</div>
-          <div id="student-kpi-games-count" style="font-size: 1.1rem; font-weight: 800; color: #a855f7; margin-top: 2px;"><i class="fa-solid fa-gamepad"></i> ${gameHistory.length} lượt</div>
+          <div id="student-kpi-games-count" style="font-size: 1.1rem; font-weight: 800; color: #a855f7; margin-top: 2px;"><i class="fa-solid fa-gamepad"></i> ${gameCount} lượt</div>
         </div>
       </div>
 
       <!-- 2 Main Tabs: Lịch Sử Truy Cập & Lịch Sử Chơi Trò Chơi -->
       <div style="display: flex; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">
         <button type="button" id="btn-tab-access-logs" onclick="window.switchStudentDetailTab('logs')" style="padding: 9px 18px; font-size: 0.88rem; font-weight: 800; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1px solid #38bdf8; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-          <i class="fa-solid fa-door-open"></i> Lịch Sử Truy Cập (${accessLogs.length})
+          <i class="fa-solid fa-door-open"></i> Lịch Sử Truy Cập (${logCount})
         </button>
         <button type="button" id="btn-tab-game-history" onclick="window.switchStudentDetailTab('games')" style="padding: 9px 18px; font-size: 0.88rem; font-weight: 700; border-radius: 10px; background: rgba(255,255,255,0.06); color: #94a3b8; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.2s;">
-          <i class="fa-solid fa-gamepad"></i> Lịch Sử Chơi Trò Chơi (${gameHistory.length})
+          <i class="fa-solid fa-gamepad"></i> Lịch Sử Chơi Trò Chơi (${gameCount})
         </button>
       </div>
 
@@ -18622,7 +18632,7 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
         <!-- Sub-filter pills for Access tab -->
         <div style="display: flex; gap: 8px; align-items: center; justify-content: flex-start;">
           <button type="button" id="btn-sub-access-logs" onclick="window.switchAccessSubTab('logs')" style="padding: 5px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); cursor: pointer; transition: all 0.2s;">
-            <i class="fa-solid fa-door-open"></i> Phiên Vào / Thoát Web (${accessLogs.length})
+            <i class="fa-solid fa-door-open"></i> Phiên Vào / Thoát Web (${logCount})
           </button>
           <button type="button" id="btn-sub-access-daily" onclick="window.switchAccessSubTab('daily')" style="padding: 5px 12px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; background: transparent; color: #94a3b8; border: 1px solid transparent; cursor: pointer; transition: all 0.2s;">
             <i class="fa-regular fa-calendar-check"></i> Lịch Sử Học Theo Ngày (${dates.length})
@@ -18701,9 +18711,14 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
         if (badgeEl) badgeEl.innerHTML = `<i class="fa-solid fa-door-open"></i> Lịch Sử Truy Cập (${data.accessLogs.length})`;
         if (subBadgeEl) subBadgeEl.innerHTML = `<i class="fa-solid fa-door-open"></i> Phiên Vào / Thoát Web (${data.accessLogs.length})`;
         if (tbody) tbody.innerHTML = renderStudentAccessRows(data.accessLogs);
+      } else {
+        throw new Error('no access logs');
       }
     })
-    .catch(() => { });
+    .catch(() => {
+      const tbody = document.getElementById('student-access-logs-tbody');
+      if (tbody && !Array.isArray(user.accessLogs)) tbody.innerHTML = noteRow(4, 'fa-triangle-exclamation', 'Không tải được lịch sử. Bạn mở lại để thử lần nữa.');
+    });
 
   fetch(`${API_BASE_URL}/api/user/game-history?email=${encodeURIComponent(userEmail)}`, {
     headers: getAuthHeaders(),
@@ -18719,9 +18734,14 @@ window.openStudentHistoryDetail = function (userEmail, defaultTab = 'logs') {
         if (kpiEl) kpiEl.innerHTML = `<i class="fa-solid fa-gamepad"></i> ${gh.length} lượt`;
         if (tabBtn) tabBtn.innerHTML = `<i class="fa-solid fa-gamepad"></i> Lịch Sử Chơi Trò Chơi (${gh.length})`;
         if (tbody) tbody.innerHTML = renderStudentGameRows(gh);
+      } else {
+        throw new Error('no game history');
       }
     })
-    .catch(() => { });
+    .catch(() => {
+      const tbody = document.getElementById('student-game-history-tbody');
+      if (tbody && !Array.isArray(user.gameHistory)) tbody.innerHTML = noteRow(6, 'fa-triangle-exclamation', 'Không tải được lịch sử. Bạn mở lại để thử lần nữa.');
+    });
 
   // Switch to default tab if specified
   if (defaultTab === 'games') {

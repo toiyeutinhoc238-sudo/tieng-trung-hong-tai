@@ -42,7 +42,8 @@ import { translateSubtitleLines } from './services/translator.js';
 import { upsertDictationLesson } from './services/dictation_store.js';
 import { registerArenaRoutes } from './services/arena.js';
 import { createMongoGuard } from './services/mongo_guard.js';
-import { mergeSnapshot, mergeStats, mergeAppState, buildUserUpdate } from './services/user_store.js';
+import { mergeSnapshot, mergeStats, mergeAppState, buildUserUpdate, changedFields, rememberField } from './services/user_store.js';
+import { noteActivity, idleMinutes, signOutAccount, rememberSignOut, signedOutSince, isRevokedToken } from './services/presence_activity.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { Resend } from 'resend';
 
@@ -216,7 +217,9 @@ const userSchema = new mongoose.Schema({
   vipStatus: { type: String, default: 'normal' }, // 'normal', 'vip', 'expired'
   vipActivatedAt: { type: Date, default: null },
   vipExpiresAt: { type: Date, default: null },
-  vipPackage: { type: String, default: null } // 'trial_30d', '3_months', '6_months', '1_year', 'lifetime', 'custom'
+  vipPackage: { type: String, default: null }, // 'trial_30d', '3_months', '6_months', '1_year', 'lifetime', 'custom'
+  // Lần gần nhất quản trị viên đăng xuất tài khoản này từ xa
+  forceLogoutAt: { type: Date, default: null }
 }, { minimize: false });
 const User = mongoose.model('User', userSchema);
 
@@ -387,33 +390,28 @@ app.use('/vendor', express.static(path.join(PUBLIC_DIR, 'vendor'), {
 }));
 
 // 3. General static files
-app.use(express.static(DIST_DIR, {
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
-    } else {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-    }
+// Browsers keep these; a tag made from the content lets them check a file without downloading it
+// again, also after a deploy, which gives every file a new date. Bandwidth is limited on the host.
+const contentTags = new Map();
+function contentTag(filePath, stat) {
+  const known = contentTags.get(filePath);
+  if (known && known.mtimeMs === stat.mtimeMs && known.size === stat.size) return known.tag;
+  const tag = `"${crypto.createHash('sha1').update(fsSync.readFileSync(filePath)).digest('base64url')}"`;
+  contentTags.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, tag });
+  return tag;
+}
+function staticCacheHeaders(res, filePath, stat) {
+  res.setHeader('ETag', contentTag(filePath, stat));
+  if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0'); // always checked
+    return;
   }
-}));
-app.use(express.static(PUBLIC_DIR, {
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
-    } else {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-    }
-  }
-}));
-app.use(express.static(FRONTEND_DIR, {
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0');
-    } else {
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-    }
-  }
-}));
+  const media = /\.(mp3|mp4|m4a|ogg|wav|webm|jpe?g|png|webp|gif|svg|woff2?|ttf)$/i.test(filePath);
+  res.setHeader('Cache-Control', media ? 'public, max-age=604800' : 'public, max-age=86400');
+}
+for (const dir of [DIST_DIR, PUBLIC_DIR, FRONTEND_DIR]) {
+  app.use(express.static(dir, { lastModified: false, setHeaders: staticCacheHeaders }));
+}
 
 app.get('/favicon.ico', (req, res) => {
   const icoPath = path.join(PUBLIC_DIR, 'favicon.ico');
@@ -549,6 +547,7 @@ async function readUserData(forceRefresh = false) {
           if (u.quizHistory && u.quizHistory.length > 0) {
             quizHistory[u._id] = u.quizHistory;
           }
+          if (u.forceLogoutAt) rememberSignOut(u._id, u.forceLogoutAt);
           progress[u._id] = u.progress || {};
           customWords[u._id] = u.customWords || [];
           chats[u._id] = u.chats || [];
@@ -637,6 +636,7 @@ const dirtySessionTokens = new Set();
 let isPersistingToMongo = false;
 let isDiskWriteScheduled = false;
 const requestUser = new AsyncLocalStorage();
+const writtenHashes = new Map(); // what was last sent for the fields that are not read back
 const persistingKeys = new Set();   // đang ghi dở
 const lastTouched = new Map();      // email / token → lần sửa gần nhất trong RAM
 function markUserTouched(key) { lastTouched.set(key, Date.now()); }
@@ -716,7 +716,13 @@ async function processMongoPersistenceQueue() {
               data.users[email].appState = updateDoc.appState;
             }
           }
-          await User.updateOne({ _id: email }, { $set: updateDoc }, { upsert: true });
+          // only what changed: resending the whole profile used up the host's bandwidth
+          const { set, unset, remember } = changedFields(updateDoc, saved, writtenHashes, email);
+          const change = {};
+          if (Object.keys(set).length) change.$set = set;
+          if (Object.keys(unset).length) change.$unset = unset;
+          if (change.$set || change.$unset) await User.updateOne({ _id: email }, change, { upsert: true });
+          remember();
         } catch (err) {
           console.warn(`[MongoPersistence] Failed updating user ${email}:`, err.message);
           dirtyUserEmails.add(email); // thử lại cho tới khi ghi được, không bỏ
@@ -868,7 +874,7 @@ function getLoggedInUserEmail(req) {
     token = getSessionCookie(req);
   }
 
-  if (token && token !== 'null' && token !== 'undefined' && token !== 'guest') {
+  if (token && token !== 'null' && token !== 'undefined' && token !== 'guest' && !isRevokedToken(token)) {
     if (activeSessions.has(token)) {
       return activeSessions.get(token);
     }
@@ -882,10 +888,27 @@ function getLoggedInUserEmail(req) {
   // 4. Fallback to custom x-user-email header
   const customEmail = req.headers['x-user-email'];
   if (customEmail && typeof customEmail === 'string' && customEmail.includes('@')) {
-    return customEmail.toLowerCase().trim();
+    const named = customEmail.toLowerCase().trim();
+    return signedOutSince(named) ? null : named;
   }
 
   return null;
+}
+
+function requestToken(req) {
+  const auth = req.headers.authorization || '';
+  return (auth.startsWith('Bearer ') ? auth.substring(7) : null) || req.headers['x-session-token'] || getSessionCookie(req) || null;
+}
+
+// The account a session token belongs to
+function sessionEmail(token) {
+  if (!token || isRevokedToken(token)) return null;
+  return activeSessions.get(token) || cachedUserData?.sessions?.[token] || null;
+}
+
+// True while a request still comes from before an admin signed this account out
+function isSignedOut(email, req) {
+  return !!email && !!signedOutSince(email) && sessionEmail(requestToken(req)) !== email;
 }
 
 // Helper to decode Google JWT payload without external libraries
@@ -1208,6 +1231,7 @@ function trackPresence(req) {
     if (!email && req.body && req.body.email && typeof req.body.email === 'string' && req.body.email.includes('@')) {
       email = req.body.email.toLowerCase().trim();
     }
+    if (email && isSignedOut(email.toLowerCase().trim(), req)) return;
     const now = Date.now();
     if (email) {
       const normEmail = email.toLowerCase().trim();
@@ -1263,7 +1287,7 @@ function getOnlineUserEmails() {
   const onlineEmails = new Set();
 
   for (const [email, lastSeen] of userPresenceMap.entries()) {
-    if (now - lastSeen <= ONLINE_PRESENCE_THRESHOLD_MS) {
+    if (now - lastSeen <= ONLINE_PRESENCE_THRESHOLD_MS && signedOutSince(email) < lastSeen) {
       onlineEmails.add(email.toLowerCase().trim());
     }
   }
@@ -1272,7 +1296,7 @@ function getOnlineUserEmails() {
     for (const [email, u] of Object.entries(cachedUserData.users)) {
       if (u && u.lastSeenTime) {
         const t = new Date(u.lastSeenTime).getTime();
-        if (now - t <= ONLINE_PRESENCE_THRESHOLD_MS) {
+        if (now - t <= ONLINE_PRESENCE_THRESHOLD_MS && signedOutSince(email.toLowerCase().trim()) < t) {
           onlineEmails.add(email.toLowerCase().trim());
         }
       }
@@ -1284,8 +1308,14 @@ function getOnlineUserEmails() {
 
 // POST: Heartbeat ping from clients
 app.post('/api/presence/heartbeat', (req, res) => {
-  trackPresence(req);
-  res.json({ ok: true, timestamp: Date.now() });
+  const { email: claimed, idleSeconds, path: page } = req.body || {};
+  const email = String(getLoggedInUserEmail(req) || (typeof claimed === 'string' && claimed.includes('@') ? claimed : '')).toLowerCase().trim();
+  const signedOut = isSignedOut(email, req);
+  if (!signedOut) {
+    trackPresence(req);
+    noteActivity(email, idleSeconds, page);
+  }
+  res.json({ ok: true, signedOut, timestamp: Date.now() });
 });
 
 // Helper to get total users count with 15s cache to ensure 100% database freshness
@@ -1440,8 +1470,11 @@ async function handleAdminUsersRequest(req, res) {
       customWordsCount: (userData.customWords && userData.customWords[email] ? userData.customWords[email].length : 0),
       chatsCount: (userData.chats && userData.chats[email] ? userData.chats[email].length : 0),
       dailyHistory: stats.dailyHistory || {},
-      accessLogs: [...accessLogs].slice(-100).reverse(),
-      gameHistory: combinedGames
+      // the visit log and game history are fetched when one learner is opened: sent for everyone they
+      // made this list very large
+      accessLogsCount: accessLogs.length,
+      gamesCount: combinedGames.length,
+      idleMinutes: isOnline ? idleMinutes(email) : null
     });
   }
 
@@ -1473,6 +1506,45 @@ async function handleAdminUsersRequest(req, res) {
 // Register both admin endpoints to point to the unified handler
 app.get('/api/admin/users', handleAdminUsersRequest);
 app.get('/api/admin/users-activity', handleAdminUsersRequest);
+
+// POST /api/admin/users/force-logout — { emails: [...] } or { idleMinutes: 15 } (everyone idle that long)
+app.post('/api/admin/users/force-logout', async (req, res) => {
+  try {
+    const userData = (await readUserData()) || {};
+    // needs the admin's signed-in session
+    const adminEmail = sessionEmail(requestToken(req));
+    if (!adminEmail || !isUserAdmin(adminEmail, userData)) {
+      return res.status(403).json({ error: 'Phiên quản trị không còn hợp lệ. Bạn đăng xuất rồi đăng nhập lại nhé.' });
+    }
+
+    const { emails, idleMinutes: atLeast } = req.body || {};
+    let targets = [];
+    if (Array.isArray(emails)) targets = emails.map(e => String(e || '').toLowerCase().trim());
+    else if (Number.isFinite(atLeast) && atLeast >= 5) targets = [...getOnlineUserEmails()].filter(e => (idleMinutes(e) ?? -1) >= atLeast && !isSuperAdmin(e));
+    else return res.status(400).json({ error: 'Thiếu danh sách tài khoản hoặc số phút treo máy (từ 5 phút).' });
+    targets = [...new Set(targets)].filter(e => e.includes('@') && e !== adminEmail && (isSuperAdmin(adminEmail) || !isSuperAdmin(e)));
+
+    const sessions = userData.sessions || (userData.sessions = {});
+    for (const email of targets) {
+      const tokens = new Set(Object.keys(sessions).filter(t => sessions[t] === email));
+      for (const [token, owner] of activeSessions) if (owner === email) tokens.add(token);
+      signOutAccount(email, [...tokens]);
+      tokens.forEach(token => { activeSessions.delete(token); delete sessions[token]; });
+      userPresenceMap.delete(email);
+      livePresenceMap.delete(`user_${email}`);
+      if (mongoose.connection.readyState === 1) {
+        await Session.deleteMany({ email });
+        await User.updateOne({ _id: email }, { $set: { forceLogoutAt: new Date() } });
+      }
+    }
+    scheduleDiskWrite();
+    console.log(`[Admin] ${adminEmail} signed out ${targets.length} account(s) from a distance`);
+    res.json({ success: true, count: targets.length, emails: targets });
+  } catch (err) {
+    console.error('Force logout error:', err);
+    res.status(500).json({ error: 'Lỗi khi đăng xuất từ xa' });
+  }
+});
 
 // GET /api/admin/users/export-excel - Export full User Management Excel Report (.xlsx)
 app.get('/api/admin/users/export-excel', async (req, res) => {
@@ -2418,10 +2490,12 @@ async function saveUserAppState(email, patch, options = {}) {
   }
 
   let baseState = userData.users[email].appState || {};
+  let stored = null; // as the database has it, to send back only what differs
   if (mongoose.connection.readyState === 1) {
     try {
       const doc = await User.findById(email, { appState: 1 }).lean();
       if (doc && doc.appState && typeof doc.appState === 'object') {
+        stored = doc;
         baseState = mergeAppState(doc.appState, baseState);
       }
     } catch (e) { }
@@ -2434,7 +2508,10 @@ async function saveUserAppState(email, patch, options = {}) {
   let wroteMongo = false;
   if (mongoose.connection.readyState === 1) {
     try {
-      const r = await User.updateOne({ _id: email }, { $set: { appState: nextState, lastSeenTime: new Date() } }, { upsert: true });
+      const { set, unset } = changedFields({ appState: nextState }, stored, writtenHashes, email);
+      const change = { $set: { ...set, lastSeenTime: new Date() } };
+      if (Object.keys(unset).length) change.$unset = unset;
+      const r = await User.updateOne({ _id: email }, change, { upsert: true });
       wroteMongo = r.acknowledged;
     } catch (e) {
       console.warn('[appState] Direct Mongo write warn:', e.message);
@@ -2493,6 +2570,38 @@ app.post('/api/user/app-state', async (req, res) => {
 });
 
 // POST endpoint for user Session Heartbeat & Access Logs (Enter / Ping / Exit)
+// Writes only this visit's line: saving the whole profile on every beat used up the host's bandwidth
+async function saveVisit(email, userRecord, session, now) {
+  markUserTouched(email); // a reload of the cache must keep this change until it is stored
+  scheduleDiskWrite();
+  if (!mongoGuard.trusted() || mongoose.connection.readyState !== 1) {
+    dirtyUserEmails.add(email); // written with the rest once the database is back
+    return;
+  }
+  try {
+    const updated = await User.updateOne({ _id: email, 'accessLogs.sessionId': session.sessionId }, {
+      $set: {
+        'accessLogs.$.exitTime': session.exitTime,
+        'accessLogs.$.durationSeconds': session.durationSeconds,
+        'accessLogs.$.isClosed': session.isClosed,
+        lastSeenTime: now
+      }
+    });
+    if (!updated.matchedCount) {
+      await User.updateOne({ _id: email }, {
+        $push: { accessLogs: { $each: [session], $slice: -150 } },
+        $set: { lastSeenTime: now },
+        $setOnInsert: { name: userRecord.name || '', picture: userRecord.picture || '', role: userRecord.role || 'user' }
+      }, { upsert: true });
+    }
+    // not while other changes wait to be written: the full update must then still send the log
+    if (!dirtyUserEmails.has(email)) rememberField(writtenHashes, email, 'accessLogs', userRecord.accessLogs);
+  } catch (err) {
+    console.warn(`[Visit] Not saved for ${email}:`, err.message);
+    dirtyUserEmails.add(email);
+  }
+}
+
 app.post('/api/user/session/heartbeat', async (req, res) => {
   try {
     let email = getLoggedInUserEmail(req);
@@ -2501,6 +2610,9 @@ app.post('/api/user/session/heartbeat', async (req, res) => {
     }
     if (!email) {
       return res.json({ ok: false, error: 'Unauthenticated session' });
+    }
+    if (isSignedOut(email.toLowerCase().trim(), req)) {
+      return res.json({ ok: false, signedOut: true }); // an old tab of an account an admin signed out
     }
 
     const { sessionId, action, device, timestamp } = req.body || {};
@@ -2564,8 +2676,8 @@ app.post('/api/user/session/heartbeat', async (req, res) => {
       userRecord.accessLogs = userRecord.accessLogs.slice(-150);
     }
 
-    await writeUserData(userData, email);
-    return res.json({ ok: true, session });
+    await saveVisit(email, userRecord, session, now);
+    return res.json({ ok: true });
   } catch (err) {
     console.error("POST /api/user/session/heartbeat error:", err);
     return res.json({ ok: false, error: err.message });
@@ -3199,13 +3311,35 @@ app.post('/api/quiz/save', async (req, res) => {
 });
 
 
+// The signed-in user's marks on the words, small enough to fetch on every page load
+app.get('/api/user/word-states', async (req, res) => {
+  try {
+    const email = getLoggedInUserEmail(req);
+    if (!email) return res.json({ states: {}, customWords: [] });
+    const userData = (await readUserData()) || {};
+    const states = {};
+    for (const [id, s] of Object.entries(userData.progress?.[email] || {})) {
+      const bits = (s?.isMemorized ? 1 : 0) | (s?.isStarred ? 2 : 0) | (s?.isWrong ? 4 : 0) | (s?.isStudied ? 8 : 0);
+      if (bits) states[id] = bits;
+    }
+    const own = userData.customWords?.[email];
+    res.json({ states, customWords: Array.isArray(own) ? own : [] });
+  } catch (err) {
+    console.error('GET /api/user/word-states error:', err);
+    res.status(500).json({ error: 'Lỗi tải tiến độ từ vựng' });
+  }
+});
+
 // GET all vocabulary (merges built-in list with user-specific states and custom words)
 app.get('/api/vocabulary', async (req, res) => {
   try {
-    // Enable browser caching for 60s + stale-while-revalidate for 10m to drastically speed up page loads
-    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=600');
+    // ?master=1 is the shared word list alone: the browser keeps it and only asks whether it changed
+    // (a tiny "304" answer) instead of downloading some 2 MB on every page load
+    const masterOnly = req.query.master === '1';
+    res.setHeader('Cache-Control', masterOnly ? 'public, no-cache' : 'private, max-age=60, stale-while-revalidate=600');
+    if (masterOnly) { res.removeHeader('Pragma'); res.removeHeader('Expires'); }
     const masterList = await readDatabase();
-    const email = getLoggedInUserEmail(req);
+    const email = masterOnly ? null : getLoggedInUserEmail(req);
 
     const targetLevel = req.query.level;
     const targetLessonId = req.query.lessonId || req.query.lesson;

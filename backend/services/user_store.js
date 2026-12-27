@@ -1,6 +1,8 @@
 /**
  * Quy tắc giữ dữ liệu người dùng giữa bộ nhớ RAM và MongoDB (hàm thuần, thử được không cần database).
  */
+import { createHash } from 'crypto';
+
 const SECTIONS = ['users', 'progress', 'customWords', 'chats', 'quizHistory'];
 
 // Nạp bản mới từ database vào cache đang dùng, GIỮ NGUYÊN người dùng / phiên có thay đổi chưa chắc đã nằm trong bản đó.
@@ -178,4 +180,73 @@ export function buildUserUpdate(data, email, gameFields) {
   // dữ liệu game chỉ đồng bộ khi cache có (không bao giờ xoá)
   for (const field of gameFields) if (u[field]) update[field] = u[field];
   return update;
+}
+
+// Objects with the same content must compare equal whatever the order of their keys
+const stable = value => JSON.stringify(value, (key, v) => (v && typeof v === 'object' && !Array.isArray(v))
+  ? Object.fromEntries(Object.keys(v).sort().map(name => [name, v[name]]))
+  : v);
+const digest = value => createHash('sha1').update(stable(value) ?? '').digest('base64');
+
+// Objects of many entries: when a few change, only those are sent. The number is how deep to look:
+// progress.<word>, appState.<section>.<part> (saving a note must not resend the imported videos)
+const BY_ENTRY = { progress: 1, appState: 2 };
+// plain objects only: a date or an id is one value
+const isObject = value => !!value && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+// a "." or a leading "$" would mean something else in a database path
+const pathSafe = key => key !== '' && !key.includes('.') && !key.startsWith('$');
+
+/** The entries to set and remove so that `before` becomes `after`, or null when the whole value must be sent. */
+function changedEntries(path, before, after, depth) {
+  if (!isObject(before) || !isObject(after)) return null;
+  const set = {};
+  const unset = {};
+  for (const [key, value] of Object.entries(after)) {
+    if (value === undefined || stable(before[key]) === stable(value)) continue;
+    if (!pathSafe(key)) return null;
+    const deeper = depth > 1 && changedEntries(`${path}.${key}`, before[key], value, depth - 1);
+    if (deeper) {
+      Object.assign(set, deeper.set);
+      Object.assign(unset, deeper.unset);
+    } else set[`${path}.${key}`] = value;
+  }
+  for (const key of Object.keys(before)) {
+    if (after[key] !== undefined) continue;
+    if (!pathSafe(key)) return null;
+    unset[`${path}.${key}`] = '';
+  }
+  return { set, unset };
+}
+
+/**
+ * Of a full profile update, only what differs from the stored profile: everything sent to the database
+ * counts against the host's monthly bandwidth. `written` remembers what was last sent for the fields
+ * that are not read back (chats, visit log); call remember() once the write has succeeded.
+ */
+export function changedFields(update, saved, written, email) {
+  const set = {};
+  const unset = {};
+  const sent = [];
+  for (const [field, value] of Object.entries(update)) {
+    if (field === 'chats' || field === 'accessLogs') {
+      const hash = digest(value);
+      if (written.get(`${email}|${field}`) === hash) continue;
+      sent.push([`${email}|${field}`, hash]);
+    } else if (saved) {
+      const entries = Object.hasOwn(BY_ENTRY, field) && changedEntries(field, saved[field], value, BY_ENTRY[field]);
+      if (entries) {
+        Object.assign(set, entries.set);
+        Object.assign(unset, entries.unset);
+        continue;
+      }
+      if (stable(saved[field]) === stable(value)) continue;
+    }
+    set[field] = value;
+  }
+  return { set, unset, remember: () => sent.forEach(([key, hash]) => written.set(key, hash)) };
+}
+
+/** For a field written on its own, so that the next full update does not send it again. */
+export function rememberField(written, email, field, value) {
+  written.set(`${email}|${field}`, digest(value));
 }

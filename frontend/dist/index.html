@@ -241,14 +241,15 @@
   .boot-loader i { width: 46px; height: 46px; border: 5px solid rgba(148,163,184,.35); border-top-color: #38bdf8; border-radius: 50%; animation: bootspin .8s linear infinite; }
   @keyframes bootspin { to { transform: rotate(360deg); } }
 </style>
-  <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+  <script type="module" crossorigin src="/assets/presence-BD4zUA_x.js"></script>
   <script type="module" crossorigin src="/assets/vendor-BfYXEYrK.js"></script>
-  <script type="module" crossorigin src="/assets/global_sidebar-_nukvm98.js"></script>
+  <script type="module" crossorigin src="/assets/global_sidebar-OapmTsdc.js"></script>
+  <script type="module" crossorigin src="/assets/vocab_fetch-D4gvJzzm.js"></script>
   <script type="module" crossorigin src="/assets/hsk-grammar-data-DLPb-ska.js"></script>
   <script type="module" crossorigin src="/assets/games-data-CSZw7iJR.js"></script>
   <script type="module" crossorigin src="/assets/vendor-pinyin-8j6EPWD4.js"></script>
-  <script type="module" crossorigin src="/assets/main-DJLffQhU.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-CCZgMj3h.css">
+  <script type="module" crossorigin src="/assets/main-CjLgT0cz.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/global_sidebar-DFLSX6UX.css">
   <link rel="stylesheet" crossorigin href="/assets/games-data-abIh7V8Z.css">
   <link rel="stylesheet" href="/fonts/ht-kai.css">
 </head>
@@ -5659,7 +5660,19 @@
           </div>
 
           <!-- Right KPIs & Page Size -->
-          <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <!-- Đăng xuất từ xa những người đang để máy treo -->
+            <div class="admin-idle-tools">
+              <select id="admin-idle-minutes" class="admin-idle-select" aria-label="Treo máy bao lâu thì đăng xuất">
+                <option value="5">Treo từ 5 phút</option>
+                <option value="15" selected>Treo từ 15 phút</option>
+                <option value="30">Treo từ 30 phút</option>
+                <option value="60">Treo từ 1 giờ</option>
+              </select>
+              <button type="button" class="admin-idle-button" onclick="window.forceLogoutIdle()">
+                <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất máy treo
+              </button>
+            </div>
             <span
               style="font-size: 0.78rem; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.25); padding: 5px 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px;"
               title="Tổng thời gian học tập của toàn bộ học viên">
@@ -6038,7 +6051,7 @@ Chúc các bạn có những giờ học tập thật hào hứng và nhanh chó
       });
     })();
   </script>
-
+
 </body>
 
 </html>

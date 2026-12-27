@@ -875,12 +875,16 @@
 
     async function fetchVocabulary() {
       try {
-        const response = await fetch(API_BASE_URL + '/api/vocabulary', {
-          headers: getAuthHeaders(),
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('Không thể tải từ vựng');
-        vocabList = await response.json();
+        if (window.htFetchVocabulary) { // vocab_fetch.js, loaded with main.js
+          vocabList = await window.htFetchVocabulary(API_BASE_URL, getAuthHeaders());
+        } else {
+          const response = await fetch(API_BASE_URL + '/api/vocabulary', {
+            headers: getAuthHeaders(),
+            credentials: 'include'
+          });
+          if (!response.ok) throw new Error('Không thể tải từ vựng');
+          vocabList = await response.json();
+        }
 
         // Clean pinyin
         vocabList.forEach(w => {
@@ -1383,6 +1387,7 @@
   </script>
   <script type="module" src="/src/main.js"></script>
   <script type="module" src="/src/global_sidebar.js"></script>
+  <script type="module" src="/src/presence.js"></script>
 </body>
 
 </html>

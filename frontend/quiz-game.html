@@ -1984,9 +1984,11 @@
       try {
         const t = localStorage.getItem('session_token');
         const headers = t ? { 'Authorization': `Bearer ${t}`, 'x-session-token': t } : {};
-        const res = await fetch(API_BASE_URL + '/api/vocabulary', { headers });
-        if (res.ok) {
-          const data = await res.json();
+        // the module scripts (vocab_fetch.js) have run once the page is parsed
+        if (document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
+        const res = window.htFetchVocabulary ? null : await fetch(API_BASE_URL + '/api/vocabulary', { headers });
+        if (!res || res.ok) {
+          const data = res ? await res.json() : await window.htFetchVocabulary(API_BASE_URL, headers);
           if (Array.isArray(data) && data.length > 0) {
             vocabData = data.map(w => ({
               ...w,
@@ -3262,6 +3264,8 @@
     loadVocab();
   </script>
   <script type="module" src="/src/global_sidebar.js"></script>
+  <script type="module" src="/src/vocab_fetch.js"></script>
+  <script type="module" src="/src/presence.js"></script>
 </body>
 
 </html>
