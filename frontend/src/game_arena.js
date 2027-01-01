@@ -2,7 +2,8 @@
  * Trang Game (games.html): Game ôn tập · Game xếp hạng (1 người) · Game đối kháng (2 người) · Game nhập vai
  *   #            → 3 mục
  *   #thi-dau     → danh sách game xếp hạng (1 người)
- *   #doi-khang   → game đối kháng 2 người (sắp ra mắt)
+ *   #doi-khang   → game đối kháng 2 người (đang để "Sắp ra mắt", xem VERSUS_OPEN)
+ *   #doi-khang/<k>[/<mã phòng>] → sảnh ghép phòng (versus_client.js), chỉ khi đã mở
  *   #thi-dau/<k> → chọn cấp độ + bảng xếp hạng + Bắt đầu
  */
 import { CannonGameEngine } from './notebook_cannon_game.js';
@@ -13,6 +14,7 @@ import { RacingGameEngine } from './notebook_racing_game.js';
 import { ChickenGameEngine } from './notebook_chicken_game.js';
 import { MazeGameEngine } from './notebook_maze_game.js';
 import { UhonGameEngine } from './notebook_uhon_game.js';
+import { VERSUS_OPEN, VERSUS_GAMES, renderLobby, closeVersus } from './versus_client.js';
 
 const GAMES = [
   { key: 'quiz', name: 'Quizzy', desc: 'Trắc nghiệm chọn đáp án', icon: 'fa-gamepad', tone: 'blue', cover: 'quizzy', engine: QuizzyGameEngine },
@@ -23,11 +25,6 @@ const GAMES = [
   { key: 'chicken', name: 'Bắn Gà', desc: 'Kéo ná bắn gà mang đáp án đúng', icon: 'fa-crosshairs', tone: 'amber', cover: 'chicken', engine: ChickenGameEngine },
   { key: 'maze', name: 'Mê Cung', desc: 'Tìm cổng có đáp án đúng, né quái vật', icon: 'fa-dungeon', tone: 'green', cover: 'maze', engine: MazeGameEngine },
   { key: 'uhon', name: 'Đại Chiến U Hồn', desc: 'Đặt gấu trúc đúng hàng để hạ u hồn, lưu tiến trình theo chặng', icon: 'fa-ghost', tone: 'rose', cover: 'uhon', engine: UhonGameEngine }
-];
-
-const VERSUS_SOON = [
-  { name: 'Leo Trường Thành', desc: 'Trả lời A/B/C/D, ai leo cao hơn thắng', cover: 'climb' },
-  { name: 'Phá Thành', desc: 'Nhập pinyin để bắn, phá thành đối thủ', cover: 'siege' }
 ];
 
 const COMING_SOON = [
@@ -62,8 +59,8 @@ function toast(message, isError) {
 }
 
 function currentRoute() {
-  const [section, key] = location.hash.replace(/^#/, '').split('/');
-  if (section === 'doi-khang') return { name: 'versus' };
+  const [section, key, code] = location.hash.replace(/^#/, '').split('/');
+  if (section === 'doi-khang') return VERSUS_OPEN && VERSUS_GAMES.some(g => g.key === key) ? { name: 'lobby', key, code } : { name: 'versus' };
   if (section !== 'thi-dau') return { name: 'menu' };
   const game = GAMES.find(g => g.key === key);
   return game ? { name: 'arena', game } : { name: 'list' };
@@ -71,10 +68,12 @@ function currentRoute() {
 
 function render() {
   closePlay();
+  closeVersus();
   const route = currentRoute();
   if (route.name === 'menu') renderMenu();
   else if (route.name === 'list') renderList();
   else if (route.name === 'versus') renderVersus();
+  else if (route.name === 'lobby') { titleEl.textContent = 'Game đối kháng (2 người)'; renderLobby(view, route.key, route.code); }
   else renderArena(route.game);
   window.scrollTo(0, 0);
 }
@@ -100,11 +99,13 @@ function renderVersus() {
   titleEl.textContent = 'Game đối kháng (2 người)';
   view.innerHTML = `
     <div class="ga-games">
-      ${VERSUS_SOON.map(g => `
-        <div class="ga-game ga-game-soon ga-game-cover">
-          <img class="ga-cover" src="/assets/cover_${g.cover}.jpg" alt="" loading="lazy">
-          <span><strong>${g.name}</strong><small>${g.desc} · Sắp ra mắt</small></span>
-        </div>`).join('')}
+      ${VERSUS_GAMES.map(g => {
+        const body = `<img class="ga-cover" src="/assets/cover_${g.key}.jpg" alt="" loading="lazy">
+          <span><strong>${g.name}</strong><small>${g.desc}${VERSUS_OPEN ? '' : ' · Sắp ra mắt'}</small></span>`;
+        return VERSUS_OPEN
+          ? `<a class="ga-game ga-tone-${g.tone}" href="#doi-khang/${g.key}">${body}</a>`
+          : `<div class="ga-game ga-game-soon ga-game-cover">${body}</div>`;
+      }).join('')}
     </div>`;
 }
 
@@ -317,6 +318,7 @@ document.getElementById('ga-back').addEventListener('click', () => {
   if (session) closePlay();
   else if (route.name === 'arena') location.hash = 'thi-dau';
   else if (route.name === 'versus') location.hash = '';
+  else if (route.name === 'lobby') location.hash = 'doi-khang';
   else if (route.name === 'list') location.hash = '';
   else location.href = '/index.html';
 });

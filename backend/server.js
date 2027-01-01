@@ -41,6 +41,7 @@ import { processYouTubeVideo, listenToClip } from './services/youtube_transcribe
 import { translateSubtitleLines } from './services/translator.js';
 import { upsertDictationLesson } from './services/dictation_store.js';
 import { registerArenaRoutes } from './services/arena.js';
+import { attachVersus } from './services/versus.js';
 import { createMongoGuard } from './services/mongo_guard.js';
 import { mergeSnapshot, mergeStats, mergeAppState, buildUserUpdate, changedFields, rememberField } from './services/user_store.js';
 import { noteActivity, idleMinutes, signOutAccount, rememberSignOut, signedOutSince, isRevokedToken } from './services/presence_activity.js';
@@ -402,7 +403,8 @@ function contentTag(filePath, stat) {
 }
 function staticCacheHeaders(res, filePath, stat) {
   res.setHeader('ETag', contentTag(filePath, stat));
-  if (filePath.endsWith('.html') || filePath.endsWith('.json')) {
+  // .pck (dữ liệu game Godot) cũng hỏi lại mỗi lần: bản mới tới ngay, chưa đổi thì chỉ trả 304
+  if (filePath.endsWith('.html') || filePath.endsWith('.json') || filePath.endsWith('.pck')) {
     res.setHeader('Cache-Control', 'no-cache, must-revalidate, max-age=0'); // always checked
     return;
   }
@@ -8462,9 +8464,29 @@ app.get('/', (req, res) => {
   }
 });
 
+// ĐẤU 2 NGƯỜI (Leo Trường Thành · Phá Thành): người chơi và bộ từ cho services/versus.js
+async function versusPlayer(token) {
+  const userData = await readUserData();
+  const email = sessionEmail(token);
+  if (!email) return null;
+  const record = userData.users?.[email] || null;
+  return {
+    id: email, // chỉ dùng trong máy chủ, đối thủ không nhận được
+    name: record?.name || '',
+    picture: record?.picture || '',
+    vip: isUserAdmin(email, userData) || checkAndComputeUserVip(record, email).isVip
+  };
+}
+
+// cùng bộ từ với game xếp hạng: giáo trình HSK 3.0
+async function versusWords(level) {
+  return (await readDatabase()).filter(w => (w.curriculum || 'hsk') === 'hsk' && (w.hskVersion || '3.0') === '3.0'
+    && (String(w.level) === level || String(w.level) === `HSK ${level}`));
+}
+
 // Start Server
 if (process.env.NO_SERVER_LISTEN !== 'true') {
-  app.listen(PORT, () => {
+  const httpServer = app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
   }).on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
@@ -8473,4 +8495,5 @@ if (process.env.NO_SERVER_LISTEN !== 'true') {
       console.error('[Server] Listen error:', err);
     }
   });
+  attachVersus(httpServer, { authenticate: versusPlayer, getWords: versusWords });
 }
